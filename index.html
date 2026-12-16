@@ -2,604 +2,849 @@
 <html lang="te">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thodu (తోడు) — Real-Time Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Thodu (తోడు) — Real-Time Peer Support</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    :root {
+      --bg: #f4f1ea;
+      --card: #ffffff;
+      --card-soft: #faf8f4;
+      --border: #e5dfd3;
+      --text: #1c2421;
+      --muted: #616d68;
+      --primary: #143d33;
+      --primary-hover: #0e2e26;
+      --accent-soft: #e8f3ef;
+      --accent-text: #17614e;
+      --heavy-bg: #f9ebe4;
+      --heavy-border: #d9825b;
+      --sos: #dc5b3a;
+      --danger: #d94343;
+      --green: #16a34a;
     }
 
-    body {
-      background: #0d1117;
-      color: #e6edf3;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; padding: 12px; }
 
     .app-shell {
       width: 100%;
-      max-width: 520px;
-      min-height: 100vh;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      background: #161b22;
-      border-left: 1px solid #30363d;
-      border-right: 1px solid #30363d;
+      box-shadow: 0 10px 30px rgba(20, 61, 51, 0.08);
+      min-height: calc(100vh - 24px);
     }
 
-    header {
-      padding: 14px 16px;
-      background: #1f242d;
-      border-bottom: 1px solid #30363d;
+    /* Top Header */
+    .topbar {
+      padding: 14px 16px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .brand {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .brand-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #f0f6fc;
-    }
-
-    .status-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: #8b949e;
-      margin-top: 2px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #f85149;
-    }
-
-    .dot.online {
-      background: #3fb950;
-    }
-
-    .btn {
-      background: #21262d;
-      color: #e6edf3;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .btn:hover {
-      background: #30363d;
-    }
-
-    .btn-primary {
-      background: #238636;
-      border-color: #2ea043;
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    .btn-primary:hover {
-      background: #2ea043;
-    }
-
-    .panel {
-      margin: 12px;
-      padding: 14px;
-      background: #0d1117;
-      border: 1px solid #30363d;
-      border-radius: 12px;
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .panel.open {
-      display: flex;
-    }
-
-    .panel-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: #f0f6fc;
-    }
-
-    .hint {
-      font-size: 12px;
-      color: #8b949e;
-      line-height: 1.4;
-    }
-
-    input {
-      width: 100%;
-      background: #161b22;
-      color: #f0f6fc;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: #58a6ff;
-    }
-
-    .row-actions {
-      display: flex;
       gap: 8px;
-      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .brand-title { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .status-line { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #d97706; flex-shrink: 0; }
+    .dot.ok { background: var(--green); }
+    .dot.err { background: var(--danger); }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .lang-pill {
+      display: flex; align-items: center; background: var(--card-soft);
+      border: 1px solid var(--border); border-radius: 999px; padding: 2px;
+    }
+    .lang-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 11px; font-weight: 700; padding: 4px 7px; border-radius: 999px; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--primary); color: #fff; }
+
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--card-soft);
+      color: var(--text); font-size: 14px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sos-btn {
+      background: var(--sos); color: #fff; border: none;
+      border-radius: 999px; padding: 6px 11px;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; gap: 4px;
     }
 
-    .messages {
-      flex: 1;
+    /* Banner */
+    .cloud-banner {
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+      padding: 8px 14px;
+      font-size: 12px;
+      color: #78350f;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cloud-banner.connected {
+      background: #ecfdf5;
+      border-bottom-color: #a7f3d0;
+      color: #065f46;
+    }
+    .banner-link {
+      background: none; border: none; color: inherit;
+      font-weight: 800; text-decoration: underline; cursor: pointer; font-size: 12px; flex-shrink: 0;
+    }
+
+    /* Collapsible Panels (Settings / Account / Safety) */
+    .drawer {
+      display: none;
+      background: var(--card-soft);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      gap: 10px;
+      flex-direction: column;
+    }
+    .drawer.open { display: flex; }
+    .drawer h3 { font-size: 14px; font-weight: 800; color: var(--primary); }
+    .drawer p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .field-input {
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 13px;
+    }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+
+    /* Main Content Area */
+    .content { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+
+    /* Role Row */
+    .role-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .role-badge {
+      background: var(--accent-soft); color: var(--accent-text);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .switch-role-btn {
+      background: none; border: none; color: var(--muted);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Mood Section */
+    .section-box {
+      border: 1px solid var(--border);
+      border-radius: 18px;
       padding: 14px;
+      background: #fff;
+    }
+    .section-title { font-size: 14px; font-weight: 800; margin-bottom: 12px; color: var(--text); }
+    .mood-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mood-card {
+      border: 1.5px solid var(--border);
+      background: var(--card-soft);
+      border-radius: 14px;
+      padding: 12px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s ease;
+    }
+    .mood-card .emoji { font-size: 20px; flex-shrink: 0; }
+    .mood-card .label-main { font-size: 12px; font-weight: 800; color: var(--text); display: block; line-height: 1.25; }
+    .mood-card .label-sub { font-size: 11px; color: var(--muted); display: block; }
+    .mood-card.active {
+      background: var(--heavy-bg);
+      border-color: var(--heavy-border);
+    }
+
+    /* Matching Language Box */
+    .lang-box {
+      background: var(--accent-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .lang-box-label { font-size: 10px; font-weight: 800; letter-spacing: 0.5px; color: var(--muted); text-transform: uppercase; }
+    .lang-box-val { font-size: 14px; font-weight: 800; color: var(--primary); margin-top: 2px; }
+    .lang-hint { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    /* Room Code Input */
+    .room-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card-soft); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px;
+    }
+    .room-box span { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .room-box input {
+      border: none; background: transparent; font-size: 13px; font-weight: 800; color: var(--primary);
+      width: 100%; text-align: right; outline: none;
+    }
+
+    /* Primary Connect CTA */
+    .connect-cta {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: auto;
+      transition: 0.15s;
+    }
+    .connect-cta:hover { background: var(--primary-hover); }
+
+    /* Live Chat View */
+    .chat-view { display: none; flex-direction: column; flex: 1; min-height: 360px; }
+    .chat-view.active { display: flex; }
+    .lobby-view.hidden { display: none; }
+
+    .chat-header-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--accent-soft); padding: 10px 12px; border-radius: 12px; margin-bottom: 10px;
+    }
+    .chat-room-info { font-size: 12px; font-weight: 800; color: var(--primary); }
+    .chat-room-sub { font-size: 11px; color: var(--accent-text); }
+    .leave-btn {
+      background: #fff; border: 1px solid var(--border); color: var(--danger);
+      border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      overflow-y: auto;
+      gap: 8px;
+      padding: 4px 2px 10px;
+      max-height: 48vh;
     }
-
-    .msg {
+    .empty-chat {
+      text-align: center; color: var(--muted); font-size: 12px; padding: 28px 12px; line-height: 1.5;
+    }
+    .msg-bubble {
       max-width: 82%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #21262d;
-      border: 1px solid #30363d;
-      align-self: flex-start;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.4;
+      word-wrap: break-word;
     }
-
-    .msg.mine {
-      background: #1f3a5f;
-      border-color: #2f5b88;
+    .msg-bubble.me {
       align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
     }
-
+    .msg-bubble.other {
+      align-self: flex-start;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
     .msg-meta {
-      font-size: 11px;
-      color: #9da7b3;
-      margin-bottom: 4px;
+      font-size: 10px;
+      opacity: 0.78;
+      margin-bottom: 3px;
       display: flex;
       justify-content: space-between;
-      gap: 10px;
-    }
-
-    .msg-text {
-      font-size: 14px;
-      line-height: 1.45;
-      word-break: break-word;
-      white-space: pre-wrap;
+      gap: 8px;
     }
 
     .composer {
-      padding: 12px;
-      background: #1f242d;
-      border-top: 1px solid #30363d;
-      display: flex;
-      gap: 8px;
-      position: sticky;
-      bottom: 0;
+      display: flex; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);
     }
-
     .composer input {
-      flex: 1;
+      flex: 1; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card-soft); font-size: 13px; outline: none;
+    }
+    .composer button {
+      background: var(--primary); color: #fff; border: none; border-radius: 12px;
+      padding: 0 16px; font-size: 13px; font-weight: 800; cursor: pointer;
     }
 
-    .empty-state {
-      text-align: center;
-      color: #8b949e;
-      font-size: 13px;
-      margin-top: 32px;
-      line-height: 1.5;
+    /* Footer */
+    .footer-bar {
+      border-top: 1px solid var(--border);
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      background: var(--card-soft);
     }
+    .footer-left { color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 5px; }
+    .footer-links { display: flex; align-items: center; gap: 12px; }
+    .footer-link { background: none; border: none; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .footer-link.safety { color: var(--accent-text); }
+    .footer-link.logout { color: var(--danger); }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5);
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 20px; max-width: 390px; width: 100%;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-card h3 { font-size: 16px; font-weight: 800; color: var(--sos); }
+    .helpline-item {
+      background: var(--card-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; font-size: 13px;
+    }
+    .helpline-item strong { display: block; color: var(--text); }
+    .helpline-item span { color: var(--primary); font-weight: 800; }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <header>
+    <!-- Top Header -->
+    <div class="topbar">
       <div class="brand">
-        <div class="brand-title">Thodu (తోడు)</div>
-        <div class="status-row">
-          <span id="statusDot" class="dot"></span>
-          <span id="statusText">Connecting...</span>
+        <div class="brand-logo">♡</div>
+        <div>
+          <div class="brand-title">Thodu • తోడు</div>
+          <div class="status-line">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">Connecting to cloud...</span>
+          </div>
         </div>
       </div>
-      <div class="row-actions">
-        <button id="authToggleBtn" class="btn" type="button">Account</button>
-        <button id="settingsToggleBtn" class="btn" type="button">⚙️</button>
+      <div class="top-actions">
+        <div class="lang-pill">
+          <button class="lang-btn active" data-lang="te">తె</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="hi">हि</button>
+        </div>
+        <button class="icon-btn" id="toggleAccountBtn" title="Account & Login">👤</button>
+        <button class="icon-btn" id="toggleSettingsBtn" title="Firebase Setup">⚙️</button>
+        <button class="sos-btn" id="openSosBtn">● SOS</button>
       </div>
-    </header>
+    </div>
 
-    <!-- Firebase Config Panel -->
-    <section id="settingsPanel" class="panel">
-      <div class="panel-title">Firebase Connection Settings</div>
-      <p class="hint">
-        <code>thodu-app</code> details pre-fill chesi unnam. Screenshot lo cut ayina <code>apiKey</code> mariyu <code>appId</code> last characters full ga verify chesi <strong>Save &amp; Connect Cloud</strong> nokku[span_1](start_span)[span_1](end_span).
-      </p>
-      <input id="cfgApiKey" type="text" placeholder="apiKey (e.g. AIzaSy...)" />
-      <input id="cfgAuthDomain" type="text" placeholder="authDomain (e.g. thodu-app.firebaseapp.com)" />
-      <input id="cfgProjectId" type="text" placeholder="projectId (e.g. thodu-app)" />
-      <input id="cfgStorageBucket" type="text" placeholder="storageBucket (e.g. thodu-app.firebasestorage.app)" />
-      <input id="cfgMessagingSenderId" type="text" placeholder="messagingSenderId" />
-      <input id="cfgAppId" type="text" placeholder="appId (e.g. 1:380657407123:web:...)" />
-      <input id="cfgMeasurementId" type="text" placeholder="measurementId (optional)" />
-      <div class="row-actions">
-        <button id="saveConfigBtn" class="btn btn-primary" type="button">Save &amp; Connect Cloud</button>
-        <button id="resetConfigBtn" class="btn" type="button">Reset Default</button>
+    <!-- Cloud Banner -->
+    <div class="cloud-banner" id="cloudBanner">
+      <span id="bannerMsg">⚡ Connecting thodu-app cloud...</span>
+      <button class="banner-link" id="bannerSetupBtn">Setup</button>
+    </div>
+
+    <!-- Account / Login Drawer -->
+    <div class="drawer" id="accountDrawer">
+      <h3>👤 Account & Login Details</h3>
+      <p id="authStateInfo">Signed in as Anonymous Guest</p>
+      <input class="field-input" id="displayNameInput" placeholder="Your Nickname (e.g. CalmRiver_79)" />
+      <div class="btn-row">
+        <button class="btn primary" id="saveNameBtn">Save Nickname</button>
       </div>
-    </section>
-
-    <!-- Auth Panel -->
-    <section id="authPanel" class="panel">
-      <div class="panel-title">Sign In / Display Name</div>
-      <p id="userInfo" class="hint">Guest session active</p>
-      <input id="displayNameInput" type="text" placeholder="Your name (e.g. Shiva)" />
-      <input id="emailInput" type="email" placeholder="Email (optional for Email/Password login)" />
-      <input id="passwordInput" type="password" placeholder="Password (6+ chars)" />
-      <div class="row-actions">
-        <button id="saveNameBtn" class="btn" type="button">Save Name</button>
-        <button id="emailSignInBtn" class="btn btn-primary" type="button">Email Sign In / Sign Up</button>
-        <button id="anonSignInBtn" class="btn" type="button">Anonymous Login</button>
+      <hr style="border:none; border-top:1px solid var(--border);" />
+      <p>Optional Email/Password Login (cross-device account):</p>
+      <input class="field-input" id="emailInput" type="email" placeholder="Email address" />
+      <input class="field-input" id="passwordInput" type="password" placeholder="Password (6+ characters)" />
+      <div class="btn-row">
+        <button class="btn primary" id="emailLoginBtn">Sign In</button>
+        <button class="btn" id="emailSignupBtn">Create Account</button>
+        <button class="btn" id="anonLoginBtn">Guest Login</button>
       </div>
-    </section>
+    </div>
 
-    <!-- Messages Feed -->
-    <main id="messagesList" class="messages">
-      <div class="empty-state">
-        <strong>Thodu (తోడు)</strong> ready!<br />
-        Cloud connect ayyaka messages ikkada real-time lo kanipistayi.
+    <!-- Firebase Config Drawer -->
+    <div class="drawer" id="settingsDrawer">
+      <h3>⚙️ Firebase Connection Settings</h3>
+      <p>thodu-app keys pre-configured. Edit only if needed and tap Save & Connect.</p>
+      <input class="field-input" id="cfgApiKey" placeholder="apiKey" />
+      <input class="field-input" id="cfgAuthDomain" placeholder="authDomain" />
+      <input class="field-input" id="cfgProjectId" placeholder="projectId" />
+      <input class="field-input" id="cfgStorageBucket" placeholder="storageBucket" />
+      <input class="field-input" id="cfgSenderId" placeholder="messagingSenderId" />
+      <input class="field-input" id="cfgAppId" placeholder="appId" />
+      <div class="btn-row">
+        <button class="btn primary" id="saveConfigBtn">Save & Connect Cloud</button>
+        <button class="btn" id="resetConfigBtn">Reset Default</button>
       </div>
-    </main>
+    </div>
 
-    <!-- Message Composer -->
-    <form id="messageForm" class="composer">
-      <input id="messageInput" type="text" placeholder="Message rayi..." autocomplete="off" required />
-      <button class="btn btn-primary" type="submit">Send</button>
-    </form>
+    <!-- Safety Code Drawer -->
+    <div class="drawer" id="safetyDrawer">
+      <h3>🛡️ Safety Code & Guidelines</h3>
+      <p>• Evvariki personal phone number, address, OTP, or bank details share cheyyakandi.<br>
+         • Respectful ga, empathy tho matladandi—no judgment or abuse.<br>
+         • Emergency or severe distress unte top-right <strong>SOS</strong> button nokki 24/7 helpline ki call cheyyandi.</p>
+      <button class="btn primary" id="closeSafetyBtn">Got it</button>
+    </div>
+
+    <!-- Main Body -->
+    <div class="content">
+      <!-- Lobby View -->
+      <div class="lobby-view" id="lobbyView" style="display:flex; flex-direction:column; gap:14px; flex:1;">
+        <div class="role-row">
+          <div class="role-badge" id="roleBadge">🌱 Seeker: CalmRiver_79</div>
+          <button class="switch-role-btn" id="switchRoleBtn">Switch to Listener →</button>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title" id="moodPromptTitle">ఇప్పుడు మీ మనసు ఎలా ఉంది?</div>
+          <div class="mood-grid">
+            <button class="mood-card active" data-mood="Heavy">
+              <span class="emoji">🌧️</span>
+              <span>
+                <span class="label-main" data-i18n="moodHeavy">బాధగా ఉంది</span>
+                <span class="label-sub">(Heavy)</span>
+              </span>
+            </button>
+            <button class="mood-card" data-mood="Lonely">
+              <span class="emoji">👥</span>
+              <span>
+                <span class="label-main" data-i18n="moodLonely">ఒంటరిగా ఉంది</span>
+                <span class="label-sub">(Lonely)</span>
+              </span>
+            </button>
+            <button class="mood-card" data-mood="Stressed">
+              <span class="emoji">🌊</span>
+              <span>
+                <span class="label-main" data-i18n="moodStressed">ఒత్తిడిగా ఉంది</span>
+                <span class="label-sub">(Stressed)</span>
+              </span>
+            </button>
+            <button class="mood-card" data-mood="Just Talk">
+              <span class="emoji">💬</span>
+              <span>
+                <span class="label-main" data-i18n="moodTalk">మాట్లాడాలి అంతే</span>
+                <span class="label-sub">(Just Talk)</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lang-box">
+          <div>
+            <div class="lang-box-label">MATCHING LANGUAGE</div>
+            <div class="lang-box-val" id="selectedLangDisplay">తెలుగు (Telugu)</div>
+          </div>
+          <div class="lang-hint">Change at top bar ↑</div>
+        </div>
+
+        <div class="room-box">
+          <span>🔒 Room / Code:</span>
+          <input id="roomCodeInput" value="thodu-telugu-1" placeholder="Enter room code" />
+        </div>
+
+        <button class="connect-cta" id="startChatBtn">లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →</button>
+      </div>
+
+      <!-- Active Chat View -->
+      <div class="chat-view" id="chatView">
+        <div class="chat-header-bar">
+          <div>
+            <div class="chat-room-info" id="activeRoomTitle">Room: thodu-telugu-1 • Heavy</div>
+            <div class="chat-room-sub" id="activeRoleSub">Connected as Seeker</div>
+          </div>
+          <button class="leave-btn" id="leaveChatBtn">← Back</button>
+        </div>
+
+        <div class="messages-area" id="messagesArea">
+          <div class="empty-chat">Cloud room ready! Kindha message type chesi matladadam start cheyyandi.</div>
+        </div>
+
+        <form class="composer" id="messageForm">
+          <input id="messageInput" placeholder="Message rayi..." autocomplete="off" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer-bar">
+      <div class="footer-left">🔒 Anonymous & Safe</div>
+      <div class="footer-links">
+        <button class="footer-link safety" id="openSafetyBtn">Safety Code</button>
+        <button class="footer-link logout" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOS Helpline Modal -->
+  <div class="modal-backdrop" id="sosModal">
+    <div class="modal-card">
+      <h3>🆘 24/7 Free Support Helplines (India)</h3>
+      <p style="font-size:12px; color:var(--muted);">Ippudu chala baruvu ga or unsafe ga anipisthe, trained counselors tho free ga & confidential ga matladavachu:</p>
+      <div class="helpline-item">
+        <strong>Tele-MANAS (Govt. of India Mental Health)</strong>
+        <span>14416 / 1800-891-4416</span>
+      </div>
+      <div class="helpline-item">
+        <strong>Kiran Mental Health Helpline</strong>
+        <span>1800-599-0019</span>
+      </div>
+      <div class="helpline-item">
+        <strong>Sneha / AASRA Support</strong>
+        <span>+91-9820466726</span>
+      </div>
+      <button class="btn primary" id="closeSosBtn">Close</button>
+    </div>
   </div>
 
   <script type="module">
-    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth,
-      signInAnonymously,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      updateProfile,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+      getAuth, signInAnonymously, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore,
-      collection,
-      addDoc,
-      query,
-      orderBy,
-      limit,
-      onSnapshot,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-
-    const STORAGE_CFG_KEY = "thodu_firebase_config_v1";
-    const STORAGE_NAME_KEY = "thodu_display_name_v1";
+      getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const DEFAULT_CONFIG = {
-      apiKey: "AIzaSyC89UnxoQnprNrjv2wY-r",
+      apiKey: "AIzaSyC89UnxoQnprNrjv2wY-rtSRdg6h4toODs",
       authDomain: "thodu-app.firebaseapp.com",
       projectId: "thodu-app",
       storageBucket: "thodu-app.firebasestorage.app",
       messagingSenderId: "380657407123",
-      appId: "1:380657407123:web:7f1f4b27",
-      measurementId: "G-H52XE9N3X8"
+      appId: "1:380657407123:web:1b42e26166d4a6c1066966"
     };
 
-    let auth = null;
-    let db = null;
-    let unsubscribeMessages = null;
-    let unsubscribeAuth = null;
-
-    const statusDot = document.getElementById("statusDot");
-    const statusText = document.getElementById("statusText");
-    const settingsPanel = document.getElementById("settingsPanel");
-    const authPanel = document.getElementById("authPanel");
-    const messagesList = document.getElementById("messagesList");
-    const messageForm = document.getElementById("messageForm");
-    const messageInput = document.getElementById("messageInput");
-    const userInfo = document.getElementById("userInfo");
-    const displayNameInput = document.getElementById("displayNameInput");
-
-    const fields = {
-      apiKey: document.getElementById("cfgApiKey"),
-      authDomain: document.getElementById("cfgAuthDomain"),
-      projectId: document.getElementById("cfgProjectId"),
-      storageBucket: document.getElementById("cfgStorageBucket"),
-      messagingSenderId: document.getElementById("cfgMessagingSenderId"),
-      appId: document.getElementById("cfgAppId"),
-      measurementId: document.getElementById("cfgMeasurementId")
+    const LANG_DATA = {
+      te: {
+        name: "తెలుగు (Telugu)",
+        prompt: "ఇప్పుడు మీ మనసు ఎలా ఉంది?",
+        moodHeavy: "బాధగా ఉంది",
+        moodLonely: "ఒంటరిగా ఉంది",
+        moodStressed: "ఒత్తిడిగా ఉంది",
+        moodTalk: "మాట్లాడాలి అంతే",
+        ctaSeeker: "లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →",
+        ctaListener: "లైవ్ తెలుగు Seeker కి తోడుగా జాయిన్ అవ్వండి →",
+        roomDefault: "thodu-telugu-1"
+      },
+      en: {
+        name: "English",
+        prompt: "How is your heart feeling right now?",
+        moodHeavy: "Feeling Heavy",
+        moodLonely: "Feeling Lonely",
+        moodStressed: "Feeling Stressed",
+        moodTalk: "Just Want to Talk",
+        ctaSeeker: "Connect with Live English Listener →",
+        ctaListener: "Join as Live English Listener →",
+        roomDefault: "thodu-english-1"
+      },
+      hi: {
+        name: "हिंदी (Hindi)",
+        prompt: "अभी आपका मन कैसा महसूस कर रहा है?",
+        moodHeavy: "मन भारी है",
+        moodLonely: "अकेलापन लग रहा है",
+        moodStressed: "तनाव महसूस हो रहा है",
+        moodTalk: "बस बात करनी है",
+        ctaSeeker: "लाइव हिंदी Listener से जुड़ें →",
+        ctaListener: "लाइव हिंदी Seeker की मदद के लिए जुड़ें →",
+        roomDefault: "thodu-hindi-1"
+      }
     };
 
-    function setStatus(text, online = false) {
-      statusText.textContent = text;
-      statusDot.classList.toggle("online", online);
-    }
+    let state = {
+      lang: "te",
+      role: "Seeker",
+      mood: "Heavy",
+      nickname: localStorage.getItem("thodu_nick") || "CalmRiver_79",
+      user: null,
+      unsubMessages: null
+    };
+
+    let app = null, auth = null, db = null;
+
+    const $ = (id) => document.getElementById(id);
 
     function loadConfig() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_CFG_KEY) || "null");
-        return { ...DEFAULT_CONFIG, ...(saved || {}) };
+        const saved = JSON.parse(localStorage.getItem("thodu_fb_cfg") || "null");
+        return saved && saved.apiKey ? saved : DEFAULT_CONFIG;
       } catch {
-        return { ...DEFAULT_CONFIG };
+        return DEFAULT_CONFIG;
       }
     }
 
-    function populateConfigInputs(cfg) {
-      Object.keys(fields).forEach((key) => {
-        fields[key].value = cfg[key] || "";
-      });
+    function fillConfigInputs(cfg) {
+      $("cfgApiKey").value = cfg.apiKey || "";
+      $("cfgAuthDomain").value = cfg.authDomain || "";
+      $("cfgProjectId").value = cfg.projectId || "";
+      $("cfgStorageBucket").value = cfg.storageBucket || "";
+      $("cfgSenderId").value = cfg.messagingSenderId || "";
+      $("cfgAppId").value = cfg.appId || "";
     }
 
-    function readConfigFromInputs() {
-      return {
-        apiKey: fields.apiKey.value.trim(),
-        authDomain: fields.authDomain.value.trim(),
-        projectId: fields.projectId.value.trim(),
-        storageBucket: fields.storageBucket.value.trim(),
-        messagingSenderId: fields.messagingSenderId.value.trim(),
-        appId: fields.appId.value.trim(),
-        measurementId: fields.measurementId.value.trim()
-      };
+    function setStatus(type, text, bannerText) {
+      const dot = $("statusDot");
+      dot.className = "dot " + (type === "ok" ? "ok" : type === "err" ? "err" : "");
+      $("statusText").textContent = text;
+      const banner = $("cloudBanner");
+      banner.className = "cloud-banner" + (type === "ok" ? " connected" : "");
+      $("bannerMsg").textContent = bannerText || text;
     }
 
-    function getDisplayName() {
-      const saved = localStorage.getItem(STORAGE_NAME_KEY);
-      if (saved && saved.trim()) return saved.trim();
-      if (auth?.currentUser?.displayName) return auth.currentUser.displayName;
-      if (auth?.currentUser?.email) return auth.currentUser.email.split("@")[0];
-      return "Guest";
+    function updateUI() {
+      const t = LANG_DATA[state.lang];
+      $("selectedLangDisplay").textContent = t.name;
+      $("moodPromptTitle").textContent = t.prompt;
+      document.querySelector('[data-i18n="moodHeavy"]').textContent = t.moodHeavy;
+      document.querySelector('[data-i18n="moodLonely"]').textContent = t.moodLonely;
+      document.querySelector('[data-i18n="moodStressed"]').textContent = t.moodStressed;
+      document.querySelector('[data-i18n="moodTalk"]').textContent = t.moodTalk;
+
+      $("roleBadge").textContent = (state.role === "Seeker" ? "🌱 Seeker: " : "🤝 Listener: ") + state.nickname;
+      $("switchRoleBtn").textContent = state.role === "Seeker" ? "Switch to Listener →" : "Switch to Seeker →";
+      $("startChatBtn").textContent = state.role === "Seeker" ? t.ctaSeeker : t.ctaListener;
+      $("displayNameInput").value = state.nickname;
     }
 
-    function renderMessages(snapshot) {
-      const currentUid = auth?.currentUser?.uid || "";
-      if (snapshot.empty) {
-        messagesList.innerHTML = `<div class="empty-state">No messages yet. First message pampi chuddam!</div>`;
-        return;
-      }
-
-      const frag = document.createDocumentFragment();
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        const isMine = currentUid && data.uid === currentUid;
-
-        const card = document.createElement("div");
-        card.className = `msg${isMine ? " mine" : ""}`;
-
-        const meta = document.createElement("div");
-        meta.className = "msg-meta";
-
-        const sender = document.createElement("span");
-        sender.textContent = data.senderName || "User";
-
-        const time = document.createElement("span");
-        if (data.createdAt?.toDate) {
-          time.textContent = data.createdAt.toDate().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit"
-          });
-        } else {
-          time.textContent = "sending...";
-        }
-
-        meta.appendChild(sender);
-        meta.appendChild(time);
-
-        const text = document.createElement("div");
-        text.className = "msg-text";
-        text.textContent = data.text || "";
-
-        card.appendChild(meta);
-        card.appendChild(text);
-        frag.appendChild(card);
-      });
-
-      messagesList.innerHTML = "";
-      messagesList.appendChild(frag);
-      messagesList.scrollTop = messagesList.scrollHeight;
-    }
-
-    function subscribeToMessages() {
-      if (unsubscribeMessages) {
-        unsubscribeMessages();
-        unsubscribeMessages = null;
-      }
-      if (!db) return;
-
-      const q = query(
-        collection(db, "thodu_messages"),
-        orderBy("createdAt", "asc"),
-        limit(100)
-      );
-
-      unsubscribeMessages = onSnapshot(
-        q,
-        (snap) => {
-          setStatus(`Connected (${cfgProjectLabel()})`, true);
-          renderMessages(snap);
-        },
-        (err) => {
-          setStatus("Firestore error — check Rules/Config", false);
-          messagesList.innerHTML = `<div class="empty-state">Cloud sync issue: ${err.message}</div>`;
-        }
-      );
-    }
-
-    function cfgProjectLabel() {
-      return loadConfig().projectId || "thodu-app";
-    }
-
-    async function initCloud() {
-      const cfg = loadConfig();
-      populateConfigInputs(cfg);
-
-      if (!cfg.apiKey || !cfg.projectId || !cfg.appId) {
-        setStatus("Add Firebase keys in ⚙️ Settings", false);
-        return;
-      }
-
-      setStatus("Connecting to Firebase...", false);
-
-      if (unsubscribeAuth) {
-        unsubscribeAuth();
-        unsubscribeAuth = null;
-      }
-      if (unsubscribeMessages) {
-        unsubscribeMessages();
-        unsubscribeMessages = null;
-      }
-
-      for (const existingApp of getApps()) {
-        await deleteApp(existingApp);
-      }
-
+    async function initFirebase(cfg) {
       try {
-        const app = initializeApp(cfg);
+        for (const existing of getApps()) {
+          await deleteApp(existing);
+        }
+        app = initializeApp(cfg);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+        onAuthStateChanged(auth, async (user) => {
           if (user) {
-            const label = user.isAnonymous
-              ? `Anonymous (${getDisplayName()})`
-              : `${user.email} (${getDisplayName()})`;
-            userInfo.textContent = `Signed in: ${label}`;
-            subscribeToMessages();
+            state.user = user;
+            if (user.displayName) {
+              state.nickname = user.displayName;
+              localStorage.setItem("thodu_nick", state.nickname);
+            }
+            $("authStateInfo").textContent = user.isAnonymous
+              ? `Signed in anonymously • UID: ${user.uid.slice(0, 6)}...`
+              : `Signed in as ${user.email}`;
+            setStatus(
+              "ok",
+              `Connected (${cfg.projectId})`,
+              `✅ Cloud live (${cfg.projectId}) • Real-time peer sync active`
+            );
+            updateUI();
           } else {
             try {
               await signInAnonymously(auth);
             } catch (err) {
-              setStatus("Enable Anonymous Auth in Firebase", false);
-              userInfo.textContent = `Auth note: ${err.message}`;
+              setStatus("err", "Auth error", `⚠️ Auth error: ${err.message}`);
             }
           }
         });
       } catch (err) {
-        setStatus("Invalid Firebase Config", false);
-        userInfo.textContent = err.message;
+        setStatus("err", "Invalid Firebase Config", `⚠️ Config error: ${err.message}`);
       }
     }
 
-    document.getElementById("settingsToggleBtn").addEventListener("click", () => {
-      settingsPanel.classList.toggle("open");
-      authPanel.classList.remove("open");
-    });
-
-    document.getElementById("authToggleBtn").addEventListener("click", () => {
-      authPanel.classList.toggle("open");
-      settingsPanel.classList.remove("open");
-      displayNameInput.value = getDisplayName();
-    });
-
-    document.getElementById("saveConfigBtn").addEventListener("click", async () => {
-      const nextCfg = readConfigFromInputs();
-      localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(nextCfg));
-      settingsPanel.classList.remove("open");
-      await initCloud();
-    });
-
-    document.getElementById("resetConfigBtn").addEventListener("click", async () => {
-      localStorage.removeItem(STORAGE_CFG_KEY);
-      await initCloud();
-    });
-
-    document.getElementById("saveNameBtn").addEventListener("click", async () => {
-      const name = displayNameInput.value.trim();
-      if (!name) return;
-      localStorage.setItem(STORAGE_NAME_KEY, name);
-      if (auth?.currentUser) {
-        try {
-          await updateProfile(auth.currentUser, { displayName: name });
-        } catch {}
-      }
-      userInfo.textContent = `Display name updated: ${name}`;
-    });
-
-    document.getElementById("anonSignInBtn").addEventListener("click", async () => {
-      if (!auth) return;
-      try {
-        await signInAnonymously(auth);
-      } catch (err) {
-        userInfo.textContent = err.message;
-      }
-    });
-
-    document.getElementById("emailSignInBtn").addEventListener("click", async () => {
-      if (!auth) return;
-      const email = document.getElementById("emailInput").value.trim();
-      const password = document.getElementById("passwordInput").value;
-      if (!email || password.length < 6) {
-        userInfo.textContent = "Valid email & 6+ char password ivvu.";
+    function openChatRoom() {
+      if (!db || !state.user) {
+        alert("Cloud connection ready ayye varaku 2 seconds aagi malli try cheyyandi.");
         return;
       }
+      const room = ($("roomCodeInput").value || LANG_DATA[state.lang].roomDefault).trim();
+      $("lobbyView").classList.add("hidden");
+      $("chatView").classList.add("active");
+      $("activeRoomTitle").textContent = `Room: ${room} • ${state.mood}`;
+      $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
 
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-      } catch (err) {
-        if (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") {
-          try {
-            const cred = await createUserWithEmailAndPassword(auth, email, password);
-            const name = displayNameInput.value.trim();
-            if (name) {
-              localStorage.setItem(STORAGE_NAME_KEY, name);
-              await updateProfile(cred.user, { displayName: name });
-            }
-          } catch (createErr) {
-            userInfo.textContent = createErr.message;
-          }
-        } else {
-          userInfo.textContent = err.message;
+      if (state.unsubMessages) state.unsubMessages();
+
+      const msgsRef = collection(db, "rooms", room, "messages");
+      const q = query(msgsRef, orderBy("createdAt", "asc"), limit(100));
+
+      state.unsubMessages = onSnapshot(q, (snap) => {
+        const area = $("messagesArea");
+        area.innerHTML = "";
+        if (snap.empty) {
+          area.innerHTML = `<div class="empty-chat">Room <strong>${room}</strong> lo inka messages levu. Mee manasulo unnadhi ikkada share cheyyandi.</div>`;
+          return;
         }
-      }
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          const isMe = d.uid === state.user.uid;
+          const timeStr = d.createdAt?.toDate
+            ? d.createdAt.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            : "now";
+          const div = document.createElement("div");
+          div.className = "msg-bubble " + (isMe ? "me" : "other");
+          div.innerHTML = `
+            <div class="msg-meta">
+              <span>${d.sender || "Guest"} (${d.role || "Peer"})</span>
+              <span>${timeStr}</span>
+            </div>
+            <div>${escapeHtml(d.text || "")}</div>
+          `;
+          area.appendChild(div);
+        });
+        area.scrollTop = area.scrollHeight;
+      }, (err) => {
+        setStatus("err", "Firestore permission error", `⚠️ ${err.message}`);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.lang = btn.dataset.lang;
+        $("roomCodeInput").value = LANG_DATA[state.lang].roomDefault;
+        updateUI();
+      });
     });
 
-    messageForm.addEventListener("submit", async (e) => {
+    document.querySelectorAll(".mood-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".mood-card").forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        state.mood = card.dataset.mood;
+      });
+    });
+
+    $("switchRoleBtn").addEventListener("click", () => {
+      state.role = state.role === "Seeker" ? "Listener" : "Seeker";
+      updateUI();
+    });
+
+    $("startChatBtn").addEventListener("click", openChatRoom);
+
+    $("leaveChatBtn").addEventListener("click", () => {
+      if (state.unsubMessages) state.unsubMessages();
+      $("chatView").classList.remove("active");
+      $("lobbyView").classList.remove("hidden");
+    });
+
+    $("messageForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const text = messageInput.value.trim();
-      if (!text) return;
-
-      if (!db || !auth?.currentUser) {
-        setStatus("Cloud not connected yet", false);
-        return;
-      }
-
-      messageInput.value = "";
+      const input = $("messageInput");
+      const text = input.value.trim();
+      if (!text || !db || !state.user) return;
+      input.value = "";
+      const room = ($("roomCodeInput").value || LANG_DATA[state.lang].roomDefault).trim();
       try {
-        await addDoc(collection(db, "thodu_messages"), {
+        await addDoc(collection(db, "rooms", room, "messages"), {
           text,
-          uid: auth.currentUser.uid,
-          senderName: getDisplayName(),
+          sender: state.nickname,
+          role: state.role,
+          mood: state.mood,
+          uid: state.user.uid,
           createdAt: serverTimestamp()
         });
       } catch (err) {
-        setStatus("Send failed — check Firestore rules", false);
-        messageInput.value = text;
+        alert("Send failed: " + err.message);
       }
     });
 
-    initCloud();
+    // Drawers & Modals
+    $("toggleAccountBtn").addEventListener("click", () => $("accountDrawer").classList.toggle("open"));
+    $("toggleSettingsBtn").addEventListener("click", () => $("settingsDrawer").classList.toggle("open"));
+    $("bannerSetupBtn").addEventListener("click", () => $("settingsDrawer").classList.toggle("open"));
+    $("openSafetyBtn").addEventListener("click", () => $("safetyDrawer").classList.toggle("open"));
+    $("closeSafetyBtn").addEventListener("click", () => $("safetyDrawer").classList.remove("open"));
+    $("openSosBtn").addEventListener("click", () => $("sosModal").classList.add("open"));
+    $("closeSosBtn").addEventListener("click", () => $("sosModal").classList.remove("open"));
+
+    $("saveNameBtn").addEventListener("click", async () => {
+      const val = $("displayNameInput").value.trim();
+      if (!val) return;
+      state.nickname = val;
+      localStorage.setItem("thodu_nick", val);
+      if (auth?.currentUser) {
+        try { await updateProfile(auth.currentUser, { displayName: val }); } catch {}
+      }
+      updateUI();
+      $("accountDrawer").classList.remove("open");
+    });
+
+    $("emailLoginBtn").addEventListener("click", async () => {
+      const email = $("emailInput").value.trim();
+      const pass = $("passwordInput").value;
+      if (!email || !pass) return alert("Email and password enter cheyyandi.");
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        $("accountDrawer").classList.remove("open");
+      } catch (err) {
+        alert("Login error: " + err.message);
+      }
+    });
+
+    $("emailSignupBtn").addEventListener("click", async () => {
+      const email = $("emailInput").value.trim();
+      const pass = $("passwordInput").value;
+      if (!email || pass.length < 6) return alert("Valid email & 6+ char password enter cheyyandi.");
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        $("accountDrawer").classList.remove("open");
+      } catch (err) {
+        alert("Signup error: " + err.message);
+      }
+    });
+
+    $("anonLoginBtn").addEventListener("click", async () => {
+      try {
+        await signInAnonymously(auth);
+        $("accountDrawer").classList.remove("open");
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      if (!auth) return;
+      await signOut(auth);
+      alert("Logged out. Reconnecting guest session...");
+    });
+
+    $("saveConfigBtn").addEventListener("click", () => {
+      const cfg = {
+        apiKey: $("cfgApiKey").value.trim(),
+        authDomain: $("cfgAuthDomain").value.trim(),
+        projectId: $("cfgProjectId").value.trim(),
+        storageBucket: $("cfgStorageBucket").value.trim(),
+        messagingSenderId: $("cfgSenderId").value.trim(),
+        appId: $("cfgAppId").value.trim()
+      };
+      localStorage.setItem("thodu_fb_cfg", JSON.stringify(cfg));
+      $("settingsDrawer").classList.remove("open");
+      initFirebase(cfg);
+    });
+
+    $("resetConfigBtn").addEventListener("click", () => {
+      localStorage.removeItem("thodu_fb_cfg");
+      fillConfigInputs(DEFAULT_CONFIG);
+      initFirebase(DEFAULT_CONFIG);
+    });
+
+    // Boot
+    const initialCfg = loadConfig();
+    fillConfigInputs(initialCfg);
+    updateUI();
+    initFirebase(initialCfg);
   </script>
 </body>
 </html>

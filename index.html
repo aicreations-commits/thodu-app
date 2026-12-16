@@ -376,15 +376,25 @@
     .modal-backdrop.open { display: flex; }
     .modal-card {
       background: #fff; border-radius: 20px; max-width: 390px; width: 100%;
-      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      padding: 18px; display: flex; flex-direction: column; gap: 10px;
     }
     .modal-card h3 { font-size: 16px; font-weight: 800; color: var(--sos); }
     .helpline-item {
       background: var(--card-soft); border: 1px solid var(--border);
       border-radius: 12px; padding: 10px 12px; font-size: 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .helpline-item strong { display: block; color: var(--text); }
-    .helpline-item span { color: var(--primary); font-weight: 800; }
+    .helpline-item.urgent {
+      background: #fef2f2; border-color: #fecaca;
+    }
+    .helpline-item strong { display: block; color: var(--text); font-size: 12.5px; }
+    .helpline-item span { color: var(--primary); font-weight: 800; font-size: 12.5px; }
+    .helpline-item.urgent span { color: var(--danger); }
+    .dial-pill {
+      background: var(--primary); color: #fff; text-decoration: none;
+      padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; flex-shrink: 0;
+    }
+    .helpline-item.urgent .dial-pill { background: var(--danger); }
   </style>
 </head>
 <body>
@@ -471,7 +481,7 @@
       </div>
       <p>• Evvariki personal phone number, address, OTP, or bank details share cheyyakandi.<br>
          • Respectful ga, empathy tho matladandi—no judgment or abuse.<br>
-         • Emergency or severe distress unte top-right <strong>SOS</strong> button nokki 24/7 helpline ki call cheyyandi.</p>
+         • Emergency or immediate danger unte top-right <strong>SOS</strong> nokki <strong>Dial 100</strong> or 24/7 helpline ki call cheyyandi.</p>
     </div>
 
     <!-- Main Body -->
@@ -567,7 +577,7 @@
         <audio id="remoteAudio" autoplay playsinline></audio>
 
         <div class="messages-area" id="messagesArea">
-          <div class="empty-chat">Connected! Kindha message type chesi or top lo 📞 Call nokki matladandi.</div>
+          <div class="empty-chat">Connected! Kindha message type chesi or top lo <strong>📞 Call</strong> nokki matladandi.</div>
         </div>
 
         <form class="composer" id="messageForm">
@@ -587,22 +597,38 @@
     </div>
   </div>
 
-  <!-- SOS Helpline Modal -->
+  <!-- SOS Helpline Modal (Includes Dial 100) -->
   <div class="modal-backdrop" id="sosModal">
     <div class="modal-card">
-      <h3>🆘 24/7 Free Support Helplines (India)</h3>
-      <p style="font-size:12px; color:var(--muted);">Ippudu chala baruvu ga or unsafe ga anipisthe, trained counselors tho free ga & confidential ga matladavachu:</p>
-      <div class="helpline-item">
-        <strong>Tele-MANAS (Govt. of India Mental Health)</strong>
-        <span>14416 / 1800-891-4416</span>
+      <h3>🆘 24/7 Emergency & Support Helplines</h3>
+      <p style="font-size:12px; color:var(--muted);">Immediate emergency unte Police (100) ki, leda mental health support kosam trained counselors ki free ga call cheyyandi:</p>
+      <div class="helpline-item urgent">
+        <div>
+          <strong>🚨 Police Emergency Helpline</strong>
+          <span>Dial 100 (or 112)</span>
+        </div>
+        <a class="dial-pill" href="tel:100">📞 Call 100</a>
       </div>
       <div class="helpline-item">
-        <strong>Kiran Mental Health Helpline</strong>
-        <span>1800-599-0019</span>
+        <div>
+          <strong>Tele-MANAS (Govt. of India Mental Health)</strong>
+          <span>14416 / 1800-891-4416</span>
+        </div>
+        <a class="dial-pill" href="tel:14416">📞 Call 14416</a>
       </div>
       <div class="helpline-item">
-        <strong>Sneha / AASRA Support</strong>
-        <span>+91-9820466726</span>
+        <div>
+          <strong>Kiran Mental Health Helpline</strong>
+          <span>1800-599-0019</span>
+        </div>
+        <a class="dial-pill" href="tel:18005990019">📞 Call</a>
+      </div>
+      <div class="helpline-item">
+        <div>
+          <strong>Sneha / AASRA Support</strong>
+          <span>+91-9820466726</span>
+        </div>
+        <a class="dial-pill" href="tel:+919820466726">📞 Call</a>
       </div>
       <button class="btn primary" id="closeSosBtn">Close</button>
     </div>
@@ -880,7 +906,6 @@
           }
         });
 
-        // If someone already matched with me
         if (myDoc && myDoc.status === "matched" && myDoc.roomId) {
           const partnerName = myDoc.partnerName || targetRole;
           await cancelAutoMatch();
@@ -888,7 +913,6 @@
           return;
         }
 
-        // If a waiting peer is available, claim match
         if (candidate && myDoc && myDoc.status === "waiting") {
           const sharedRoom = candidate.roomId || generatedRoom;
           try {

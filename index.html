@@ -146,6 +146,7 @@
       background: #fff; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.ai-btn { background: var(--terracotta); color: #fff; border-color: var(--terracotta); }
 
     /* Main Content Area */
     .content { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
@@ -257,7 +258,7 @@
     }
 
     /* Lobby View (Unlocked only after login) */
-    .lobby-view { display: none; flex-direction: column; gap: 12px; flex: 1; }
+    .lobby-view { display: none; flex-direction: column; gap: 11px; flex: 1; }
     .lobby-view.active { display: flex; }
 
     /* Role Row */
@@ -305,7 +306,7 @@
     .lang-box {
       background: var(--accent-soft);
       border-radius: 14px;
-      padding: 11px 14px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -337,10 +338,33 @@
       font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
-      margin-top: auto;
       transition: 0.15s;
     }
     .connect-cta:hover { background: var(--primary-hover); }
+
+    /* Secondary Instant Backup Row (AI Thodu + Community Lounge) */
+    .backup-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .backup-btn {
+      background: var(--card-white);
+      border: 1.5px solid var(--border);
+      color: var(--primary);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+    }
+    .backup-btn.ai {
+      background: #fdf3ee;
+      border-color: #eab99f;
+      color: #9a4419;
+    }
 
     /* Waiting Overlay inside Lobby */
     .matching-box {
@@ -356,7 +380,7 @@
     .matching-box.active { display: flex; }
     .matching-title { font-size: 13.5px; font-weight: 800; color: #92400e; }
     .matching-sub { font-size: 12px; color: #78350f; line-height: 1.4; }
-    .matching-actions { display: flex; gap: 8px; justify-content: center; margin-top: 4px; }
+    .matching-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
 
     /* Live Chat & Voice Call View */
     .chat-view { display: none; flex-direction: column; flex: 1; min-height: 360px; }
@@ -376,6 +400,11 @@
       display: inline-flex; align-items: center; gap: 4px;
     }
     .call-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .switch-human-btn {
+      background: var(--terracotta); color: #fff; border: none;
+      border-radius: 8px; padding: 6px 9px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+      display: none;
+    }
     .leave-btn {
       background: #fff; border: 1px solid var(--border); color: var(--danger);
       border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
@@ -420,11 +449,11 @@
       text-align: center; color: var(--muted); font-size: 12px; padding: 28px 12px; line-height: 1.5;
     }
     .msg-bubble {
-      max-width: 82%;
+      max-width: 84%;
       padding: 9px 12px;
       border-radius: 14px;
       font-size: 13px;
-      line-height: 1.4;
+      line-height: 1.45;
       word-wrap: break-word;
     }
     .msg-bubble.me {
@@ -437,6 +466,13 @@
       align-self: flex-start;
       background: var(--card-white);
       border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-bubble.ai {
+      align-self: flex-start;
+      background: #fdf6f2;
+      border: 1px solid #ecc6b2;
       color: var(--text);
       border-bottom-left-radius: 4px;
     }
@@ -686,17 +722,24 @@
           <input id="roomCodeInput" value="" placeholder="Auto-Match (Leave empty)" />
         </div>
 
-        <!-- Auto-Match Waiting Box -->
+        <!-- Auto-Match Waiting Box with 15s AI Thodu & Common Lounge Fallback -->
         <div class="matching-box" id="matchingBox">
           <div class="matching-title" id="matchingTitle">🔍 Searching for an online Listener...</div>
-          <div class="matching-sub" id="matchingSub">Online lo unna Telugu Listener tho automatic ga connect chesthunnam.</div>
+          <div class="matching-sub" id="matchingSub">15 seconds lo human match avvakapothe AI Thodu or Open Lounge loki vellochu.</div>
           <div class="matching-actions">
-            <button class="btn primary" id="joinCommonRoomBtn">Join Common Lobby Now</button>
+            <button class="btn ai-btn" id="startAiMatchBtn">💚 Talk with AI Thodu</button>
+            <button class="btn primary" id="joinCommonRoomBtn">Open Lounge</button>
             <button class="btn" id="cancelMatchBtn">Cancel</button>
           </div>
         </div>
 
         <button class="connect-cta" id="startChatBtn">లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →</button>
+
+        <!-- Always-Available 24/7 Backup Options -->
+        <div class="backup-row" id="backupRow">
+          <button class="backup-btn ai" id="directAiBtn">💚 24/7 AI Thodu Chat</button>
+          <button class="backup-btn" id="directLoungeBtn">🌐 Open Group Lounge</button>
+        </div>
       </div>
 
       <!-- 3. ACTIVE CHAT & VOICE CALL VIEW -->
@@ -707,6 +750,7 @@
             <div class="chat-room-sub" id="activeRoleSub">Seeker: Guest</div>
           </div>
           <div class="chat-header-btns">
+            <button class="switch-human-btn" id="switchHumanBtn">🔔 Live Peer!</button>
             <button class="call-btn" id="startCallBtn">📞 Call</button>
             <button class="leave-btn" id="leaveChatBtn">← Back</button>
           </div>
@@ -849,6 +893,8 @@
       nickname: localStorage.getItem("thodu_nick") || "",
       user: null,
       activeRoom: "",
+      isAiMode: false,
+      aiTurnCount: 0,
       isMatching: false,
       unsubMessages: null,
       unsubCall: null,
@@ -859,7 +905,7 @@
 
     let app = null, auth = null, db = null;
     let pc = null, localStream = null, isMuted = false, callTimer = null, callSeconds = 0;
-    let toastTimeout = null, heartbeatTimer = null;
+    let toastTimeout = null, heartbeatTimer = null, matchFallbackTimer = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -868,7 +914,7 @@
       bar.textContent = msg;
       bar.classList.add("show");
       if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => bar.classList.remove("show"), 3200);
+      toastTimeout = setTimeout(() => bar.classList.remove("show"), 3400);
     }
 
     function setStatus(type, text, bannerText) {
@@ -948,14 +994,23 @@
         if (!state.user) return;
         const now = Date.now();
         let seekers = 0, listeners = 0;
+        const targetRole = state.role === "Seeker" ? "Listener" : "Seeker";
+        let targetOnline = false;
+
         snap.forEach((d) => {
           const v = d.data();
           if (now - (v.lastSeen || 0) < 70000) {
             if (v.role === "Listener") listeners++;
             else seekers++;
+            if (v.uid !== state.user.uid && v.role === targetRole && v.lang === state.lang) {
+              targetOnline = true;
+            }
           }
         });
         $("bannerMsg").textContent = `🟢 Live Now: ${seekers} Seekers • ${listeners} Listeners online`;
+        if (state.isAiMode) {
+          $("switchHumanBtn").style.display = targetOnline ? "inline-block" : "none";
+        }
       });
     }
 
@@ -999,11 +1054,115 @@
       }
     }
 
+    /* ================= 24/7 AI THODU COMPANION MODE ================= */
+    function getAiGreeting() {
+      const name = state.nickname || "Friend";
+      if (state.lang === "te") {
+        if (state.role === "Listener") {
+          return `Namaskaram ${name} garu! 💚 Prasthutham live Seekers queue khali ga undhi. Meelo unna patience & empathy ni warm-up cheyyadaniki nenu oka practice Seeker la matladana, leda mee manasulo emaina unte cheppandi—nenu vintunnanu.`;
+        }
+        const moodIntros = {
+          "Heavy": `Hi ${name}, manasu konchem baruvuga (heavy ga) undani telusthundhi. Live listener online ki vache varaku nenu mee AI Thodu ga ikkade unnanu—em jarigindho free ga cheppandi, nenu judgment lekunda vintanu. 💚`,
+          "Lonely": `Hi ${name}, ontariga feel avuthunnappudu oka thodu unte chala relief ga untundhi. Nenu mee pakkane unnanu—eeroju ela gadichindhi, em gurthosthundhi? Cheppandi.`,
+          "Stressed": `Hi ${name}, chala stress & pressure lo unnattu unnaru. Oka deep breath teesukondi... em vishayam mimmalni ekkuva ibbandi peduthundhi?`,
+          "Just Talk": `Hey ${name}! 💚 Matladataniki pedda karanam akkarledhu—nenu ready ga unnanu. Eeroju visheshalu enti, ela unnaru?`
+        };
+        return moodIntros[state.mood] || moodIntros["Just Talk"];
+      }
+      if (state.lang === "hi") {
+        return `Namaste ${name}! 💚 Abhi live listener available nahi hain, isliye main aapka AI Thodu ban kar aapke saath hoon. Aap jo bhi mehsoos kar rahe hain, bina kisi jhijhak ke share kijiye—main sun raha hoon.`;
+      }
+      return `Hi ${name}! 💚 Live peers are currently quiet, so I'm here as your 24/7 AI Thodu companion. Whatever is on your mind right now, share freely—I'm listening with zero judgment.`;
+    }
+
+    function generateAiReply(userText) {
+      const txt = userText.toLowerCase();
+      state.aiTurnCount++;
+      const name = state.nickname || "Friend";
+
+      if (state.lang === "te") {
+        if (txt.includes("job") || txt.includes("work") || txt.includes("office") || txt.includes("salary") || txt.includes("money")) {
+          return `Work & financial pressure chala exhausting ga untundhi ${name}. Meeru chala try chesthunnaru—prathi problem okate roju solve avvakapoyina, step-by-step bayatapadavachu. Ippudu deeni gurinchi mee mind lo ekkuva em run avthundhi?`;
+        }
+        if (txt.includes("love") || txt.includes("breakup") || txt.includes("miss") || txt.includes("alone") || txt.includes("ontari")) {
+          return `Manam care chesina vallu dooram ayinappudu or ontariga unnappudu aa badha chala deep ga untundhi ${name}. Mee feelings completely valid—lopala dachukokunda cheppandi, nenu vintunnanu. 💚`;
+        }
+        if (txt.includes("sleep") || txt.includes("nidra") || txt.includes("tired") || txt.includes("overthink")) {
+          return `Overthinking valla nidra kuda pattadhu ${name}. Konchem water taagi, shoulders relax cheyyandi. Mee manasuni ekkuva baruvu chesthunna aa oka vishayam enti?`;
+        }
+        const teReplies = [
+          `Nenu ardham chesukogalanu ${name}. Ala feel avvadam sahajame—inkonchem vivaranga cheppandi, mee manasu telikapaduthundhi. 💚`,
+          `Meeru chepthunna prathi mata nenu shraddhaga vintunnanu ${name}. Deeni valla meeru enni rojulu ga ibbandi paduthunnaru?`,
+          `Meeru ontari kadhu ${name}—Thodu eppudu mee pakkane untundhi. Ippudu meeku konchem relief ravali ante em jarigithe baguntundhi anipisthundhi?`,
+          `Chala dhairyam ga share chesukunnaru ${name}. Inkemaina cheppali anipisthe free ga rayandi—no rush at all.`
+        ];
+        return teReplies[state.aiTurnCount % teReplies.length];
+      }
+
+      if (state.lang === "hi") {
+        const hiReplies = [
+          `Main samajh sakta hoon ${name}. Aap jo mehsoos kar rahe hain woh bilkul valid hai—aur khul kar bataiye, main sun raha hoon. 💚`,
+          `Aap akele nahi hain ${name}. Thodu hamesha aapke saath hai—is baat ko lekar aapke mann mein sabse zyada kya chal raha hai?`,
+          `Apni baat share karne ke liye himmat chahiye hoti hai ${name}. Aaram se bataiye, yahan koi judge nahi karega.`
+        ];
+        return hiReplies[state.aiTurnCount % hiReplies.length];
+      }
+
+      const enReplies = [
+        `I hear you, ${name}, and what you're feeling is completely valid. Take your time—what part of this is weighing on you the most right now? 💚`,
+        `Thank you for trusting Thodu with this, ${name}. You don't have to carry it all alone—tell me a little more about what happened.`,
+        `That sounds genuinely exhausting, ${name}. Even small steps count when things feel heavy. What would bring you even a tiny bit of relief tonight?`
+      ];
+      return enReplies[state.aiTurnCount % enReplies.length];
+    }
+
+    function appendLocalBubble(sender, roleLabel, text, isMe, isAi = false) {
+      const area = $("messagesArea");
+      const empty = area.querySelector(".empty-chat");
+      if (empty) empty.remove();
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const div = document.createElement("div");
+      div.className = "msg-bubble " + (isMe ? "me" : isAi ? "ai" : "other");
+      div.innerHTML = `
+        <div class="msg-meta">
+          <span>${escapeHtml(sender)} (${escapeHtml(roleLabel)})</span>
+          <span>${timeStr}</span>
+        </div>
+        <div>${escapeHtml(text)}</div>
+      `;
+      area.appendChild(div);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    async function enterAiCompanionRoom() {
+      await cancelAutoMatch();
+      state.isAiMode = true;
+      state.activeRoom = "ai-thodu-companion";
+      state.aiTurnCount = 0;
+
+      $("welcomeScreen").classList.add("hidden");
+      $("loginGate").classList.remove("active");
+      $("lobbyView").classList.remove("active");
+      $("chatView").classList.add("active");
+
+      $("activeRoomTitle").textContent = `AI Thodu Companion • ${state.mood}`;
+      $("activeRoleSub").textContent = `${state.role}: ${state.nickname} • 24/7 Safe Mode`;
+      $("startCallBtn").style.display = "none";
+      $("switchHumanBtn").style.display = "none";
+
+      const area = $("messagesArea");
+      area.innerHTML = "";
+      appendLocalBubble("AI Thodu", "24/7 Companion", getAiGreeting(), false, true);
+    }
+
     /* ================= AUTOMATIC SEEKER <-> LISTENER MATCHING ================= */
     async function cancelAutoMatch() {
       state.isMatching = false;
+      if (matchFallbackTimer) { clearTimeout(matchFallbackTimer); matchFallbackTimer = null; }
       $("matchingBox").classList.remove("active");
       $("startChatBtn").style.display = "block";
+      $("backupRow").style.display = "grid";
       if (state.unsubQueue) { state.unsubQueue(); state.unsubQueue = null; }
       if (db && state.user) {
         try { await deleteDoc(doc(db, "match_queue", state.user.uid)); } catch {}
@@ -1025,13 +1184,22 @@
 
       state.isMatching = true;
       $("startChatBtn").style.display = "none";
+      $("backupRow").style.display = "none";
       $("matchingBox").classList.add("active");
 
       const targetRole = state.role === "Seeker" ? "Listener" : "Seeker";
       $("matchingTitle").textContent = state.role === "Seeker"
         ? "🔍 Searching for an online Listener..."
         : "🔍 Searching for a Seeker to support...";
-      $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo active ${targetRole} kosam chusthunnam...`;
+      $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo active ${targetRole} kosam chusthunnam... (Evaru lekapothe AI Thodu option use cheyyandi)`;
+
+      if (matchFallbackTimer) clearTimeout(matchFallbackTimer);
+      matchFallbackTimer = setTimeout(() => {
+        if (state.isMatching) {
+          $("matchingTitle").textContent = `⏳ Live ${targetRole}s prasthutham busy ga unnaru`;
+          $("matchingSub").textContent = `Meeru wait cheyyachu, leda ventane 💚 Talk with AI Thodu or Open Lounge loki vellochu!`;
+        }
+      }, 15000);
 
       const myQueueRef = doc(db, "match_queue", state.user.uid);
       const generatedRoom = `match-${state.lang}-${Date.now().toString(36)}`;
@@ -1216,7 +1384,7 @@
     }
 
     async function startVoiceCall() {
-      if (!db || !state.user || !state.activeRoom) return;
+      if (!db || !state.user || !state.activeRoom || state.isAiMode) return;
       try {
         const callDocRef = doc(db, "rooms", state.activeRoom, "calls", "active");
         showCallUI("outgoing", "📞 Calling peer...", "Waiting for peer to accept...");
@@ -1263,8 +1431,9 @@
 
     async function hangupVoiceCall(updateRemote = true) {
       const room = state.activeRoom;
+      const wasAi = state.isAiMode;
       resetCallUI();
-      if (updateRemote && db && room) {
+      if (updateRemote && !wasAi && db && room) {
         try {
           const callDocRef = doc(db, "rooms", room, "calls", "active");
           await setDoc(callDocRef, { status: "ended", endedAt: serverTimestamp() });
@@ -1293,6 +1462,7 @@
 
     /* ================= CHAT ROOM LOGIC ================= */
     function enterRoom(roomId, headerLabel) {
+      state.isAiMode = false;
       state.activeRoom = roomId;
       $("welcomeScreen").classList.add("hidden");
       $("loginGate").classList.remove("active");
@@ -1300,6 +1470,8 @@
       $("chatView").classList.add("active");
       $("activeRoomTitle").textContent = `${headerLabel} • ${state.mood}`;
       $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
+      $("startCallBtn").style.display = "inline-flex";
+      $("switchHumanBtn").style.display = "none";
 
       if (state.unsubMessages) state.unsubMessages();
       listenForRoomCalls(roomId);
@@ -1371,16 +1543,31 @@
 
     $("startChatBtn").addEventListener("click", handleConnectClick);
     $("cancelMatchBtn").addEventListener("click", cancelAutoMatch);
+    $("startAiMatchBtn").addEventListener("click", enterAiCompanionRoom);
+    $("directAiBtn").addEventListener("click", enterAiCompanionRoom);
+
     $("joinCommonRoomBtn").addEventListener("click", async () => {
       await cancelAutoMatch();
       const common = LANG_DATA[state.lang].commonRoom;
-      enterRoom(common, "Community Lobby");
+      enterRoom(common, "Community Lounge");
+    });
+
+    $("directLoungeBtn").addEventListener("click", () => {
+      const common = LANG_DATA[state.lang].commonRoom;
+      enterRoom(common, "Community Lounge");
+    });
+
+    $("switchHumanBtn").addEventListener("click", () => {
+      state.isAiMode = false;
+      showLobby();
+      handleConnectClick();
     });
 
     $("startCallBtn").addEventListener("click", startVoiceCall);
 
     $("leaveChatBtn").addEventListener("click", async () => {
       await hangupVoiceCall(true);
+      state.isAiMode = false;
       if (state.unsubMessages) state.unsubMessages();
       if (state.unsubCall) state.unsubCall();
       showLobby();
@@ -1390,7 +1577,20 @@
       e.preventDefault();
       const input = $("messageInput");
       const text = input.value.trim();
-      if (!text || !db || !state.user || !state.activeRoom) return;
+      if (!text) return;
+
+      if (state.isAiMode) {
+        input.value = "";
+        appendLocalBubble(state.nickname, state.role, text, true, false);
+        setTimeout(() => {
+          if (state.isAiMode) {
+            appendLocalBubble("AI Thodu", "24/7 Companion", generateAiReply(text), false, true);
+          }
+        }, 650);
+        return;
+      }
+
+      if (!db || !state.user || !state.activeRoom) return;
       input.value = "";
       try {
         await addDoc(collection(db, "rooms", state.activeRoom, "messages"), {
@@ -1487,6 +1687,7 @@
     $("logoutBtn").addEventListener("click", async () => {
       await cancelAutoMatch();
       await hangupVoiceCall(true);
+      state.isAiMode = false;
       if (state.unsubMessages) state.unsubMessages();
       if (state.unsubCall) state.unsubCall();
 

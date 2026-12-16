@@ -137,7 +137,7 @@
     .close-x { background: none; border: none; font-size: 16px; color: var(--muted); cursor: pointer; font-weight: 800; }
     .drawer p { font-size: 12px; color: var(--muted); line-height: 1.45; }
     .field-input {
-      width: 100%; padding: 9px 11px; border-radius: 10px;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
       border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 13px;
     }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -149,6 +149,51 @@
 
     /* Main Content Area */
     .content { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+
+    /* Login Gate Screen */
+    .login-gate {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      justify-content: center;
+    }
+    .login-gate.hidden { display: none; }
+    .hero-card {
+      background: var(--accent-soft);
+      border: 1px solid #cce3dc;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+    }
+    .hero-card h2 { font-size: 17px; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
+    .hero-card p { font-size: 12.5px; color: var(--accent-text); line-height: 1.45; }
+
+    .auth-card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      background: var(--card-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .auth-card-title { font-size: 13px; font-weight: 800; color: var(--text); }
+    .divider-text {
+      text-align: center; font-size: 11px; font-weight: 800; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.6px;
+    }
+    .full-btn {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: none;
+      background: var(--primary); color: #fff; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+    .full-btn.secondary {
+      background: #fff; color: var(--primary); border: 1.5px solid var(--primary);
+    }
+
+    /* Lobby View (Unlocked only after login) */
+    .lobby-view { display: none; flex-direction: column; gap: 12px; flex: 1; }
+    .lobby-view.active { display: flex; }
 
     /* Role Row */
     .role-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -251,7 +296,6 @@
     /* Live Chat & Voice Call View */
     .chat-view { display: none; flex-direction: column; flex: 1; min-height: 360px; }
     .chat-view.active { display: flex; }
-    .lobby-view.hidden { display: none; }
 
     .chat-header-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -407,7 +451,7 @@
           <div class="brand-title">Thodu • తోడు</div>
           <div class="status-line">
             <span class="dot" id="statusDot"></span>
-            <span id="statusText">Connecting...</span>
+            <span id="statusText">Login Required</span>
           </div>
         </div>
       </div>
@@ -425,7 +469,7 @@
 
     <!-- Live Online Presence Banner -->
     <div class="cloud-banner warn" id="cloudBanner">
-      <span id="bannerMsg">⚡ Connecting live peer network...</span>
+      <span id="bannerMsg">🔒 Login to unlock Chat & Voice Call</span>
       <button class="banner-link" id="bannerSetupBtn">Setup</button>
     </div>
 
@@ -435,22 +479,13 @@
     <!-- Account / Login Drawer -->
     <div class="drawer" id="accountDrawer">
       <div class="drawer-head">
-        <h3>👤 Account & Email Login</h3>
+        <h3>👤 Account & Nickname</h3>
         <button class="close-x" id="closeAccountBtn">✕</button>
       </div>
-      <p id="authStateInfo">Signed in as Anonymous Guest</p>
-      <input class="field-input" id="displayNameInput" placeholder="Your Nickname (e.g. Bhanu)" />
+      <p id="authStateInfo">Not signed in</p>
+      <input class="field-input" id="displayNameInput" placeholder="Your Nickname" />
       <div class="btn-row">
         <button class="btn primary" id="saveNameBtn">Save Nickname</button>
-      </div>
-      <hr style="border:none; border-top:1px solid var(--border);" />
-      <p>Email/Password Login (cross-device account):</p>
-      <input class="field-input" id="emailInput" type="email" placeholder="Email address" />
-      <input class="field-input" id="passwordInput" type="password" placeholder="Password (6+ characters)" />
-      <div class="btn-row">
-        <button class="btn primary" id="emailLoginBtn">Sign In</button>
-        <button class="btn" id="emailSignupBtn">Create Account</button>
-        <button class="btn" id="anonLoginBtn">Guest Login</button>
       </div>
     </div>
 
@@ -486,10 +521,36 @@
 
     <!-- Main Body -->
     <div class="content">
-      <!-- Lobby View -->
-      <div class="lobby-view" id="lobbyView" style="display:flex; flex-direction:column; gap:12px; flex:1;">
+      <!-- 1. LOGIN GATE SCREEN (Shown First Until User Logs In) -->
+      <div class="login-gate" id="loginGate">
+        <div class="hero-card">
+          <h2>Thodu (తోడు) కి స్వాగతం 💚</h2>
+          <p>మనసు విప్పి మాట్లాడటానికి Login అవ్వండి. Login అయిన తర్వాతే Chat & Voice Call options open అవుతాయి.</p>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-card-title">🌱 Quick Anonymous Guest Login</div>
+          <input class="field-input" id="gateNickInput" placeholder="Enter a Nickname (e.g. Kiran, Priya)" />
+          <button class="full-btn" id="gateGuestBtn">Continue as Guest →</button>
+        </div>
+
+        <div class="divider-text">— OR EMAIL ACCOUNT LOGIN —</div>
+
+        <div class="auth-card">
+          <div class="auth-card-title">🔐 Email & Password Login</div>
+          <input class="field-input" id="emailInput" type="email" placeholder="Email address" />
+          <input class="field-input" id="passwordInput" type="password" placeholder="Password (6+ characters)" />
+          <div class="btn-row">
+            <button class="btn primary" style="flex:1;" id="emailLoginBtn">Sign In</button>
+            <button class="btn" style="flex:1;" id="emailSignupBtn">Create Account</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. LOBBY VIEW (Unlocked ONLY After Login) -->
+      <div class="lobby-view" id="lobbyView">
         <div class="role-row">
-          <div class="role-badge" id="roleBadge">🌱 Seeker: Bhanu</div>
+          <div class="role-badge" id="roleBadge">🌱 Seeker: Guest</div>
           <button class="switch-role-btn" id="switchRoleBtn">Switch to Listener →</button>
         </div>
 
@@ -553,12 +614,12 @@
         <button class="connect-cta" id="startChatBtn">లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →</button>
       </div>
 
-      <!-- Active Chat & Voice Call View -->
+      <!-- 3. ACTIVE CHAT & VOICE CALL VIEW -->
       <div class="chat-view" id="chatView">
         <div class="chat-header-bar">
           <div>
             <div class="chat-room-info" id="activeRoomTitle">Connected • Heavy</div>
-            <div class="chat-room-sub" id="activeRoleSub">Seeker: Bhanu</div>
+            <div class="chat-room-sub" id="activeRoleSub">Seeker: Guest</div>
           </div>
           <div class="chat-header-btns">
             <button class="call-btn" id="startCallBtn">📞 Call</button>
@@ -592,7 +653,7 @@
       <div class="footer-left">🔒 Anonymous & Safe</div>
       <div class="footer-links">
         <button class="footer-link safety" id="openSafetyBtn">Safety Code</button>
-        <button class="footer-link logout" id="logoutBtn">Logout</button>
+        <button class="footer-link logout" id="logoutBtn" style="display:none;">Logout</button>
       </div>
     </div>
   </div>
@@ -696,11 +757,16 @@
       }
     };
 
+    function createNewGuestNickname() {
+      const code = Math.floor(100 + Math.random() * 900);
+      return `Guest_${code}`;
+    }
+
     let state = {
       lang: "te",
       role: "Seeker",
       mood: "Heavy",
-      nickname: localStorage.getItem("thodu_nick") || "Bhanu",
+      nickname: localStorage.getItem("thodu_nick") || createNewGuestNickname(),
       user: null,
       activeRoom: "",
       isMatching: false,
@@ -752,6 +818,22 @@
       if (bannerText) $("bannerMsg").textContent = bannerText;
     }
 
+    function showLoginGate() {
+      $("loginGate").classList.remove("hidden");
+      $("lobbyView").classList.remove("active");
+      $("chatView").classList.remove("active");
+      $("logoutBtn").style.display = "none";
+      $("gateNickInput").value = "";
+      setStatus("", "Login Required", "🔒 Login to unlock Chat & Voice Call");
+    }
+
+    function showLobby() {
+      $("loginGate").classList.add("hidden");
+      $("chatView").classList.remove("active");
+      $("lobbyView").classList.add("active");
+      $("logoutBtn").style.display = "inline-block";
+    }
+
     function updateUI() {
       const t = LANG_DATA[state.lang];
       $("selectedLangDisplay").textContent = t.name;
@@ -789,6 +871,7 @@
 
       if (state.unsubPresence) state.unsubPresence();
       state.unsubPresence = onSnapshot(collection(db, "presence"), (snap) => {
+        if (!state.user) return;
         const now = Date.now();
         let seekers = 0, listeners = 0;
         snap.forEach((d) => {
@@ -814,22 +897,30 @@
         onAuthStateChanged(auth, async (user) => {
           if (user) {
             state.user = user;
-            if (user.displayName) {
+            const storedNick = localStorage.getItem("thodu_nick");
+            if (storedNick) {
+              state.nickname = storedNick;
+            } else if (user.displayName) {
               state.nickname = user.displayName;
               localStorage.setItem("thodu_nick", state.nickname);
+            } else {
+              state.nickname = createNewGuestNickname();
+              localStorage.setItem("thodu_nick", state.nickname);
             }
+
             $("authStateInfo").textContent = user.isAnonymous
-              ? `Guest Session Active • UID: ${user.uid.slice(0, 6)}...`
+              ? `Guest Session Active • ${state.nickname}`
               : `Signed in as ${user.email}`;
             setStatus("ok", "Connected", "🟢 Live peer network connected");
+            showLobby();
             updateUI();
             startPresenceTracking();
           } else {
-            try {
-              await signInAnonymously(auth);
-            } catch (err) {
-              setStatus("err", "Auth error", `⚠️ Auth error: ${err.message}`);
-            }
+            state.user = null;
+            if (heartbeatTimer) clearInterval(heartbeatTimer);
+            if (state.unsubPresence) { state.unsubPresence(); state.unsubPresence = null; }
+            $("authStateInfo").textContent = "Not signed in";
+            showLoginGate();
           }
         });
       } catch (err) {
@@ -850,7 +941,8 @@
 
     async function handleConnectClick() {
       if (!db || !state.user) {
-        showToast("Cloud connecting... 2 seconds aagi malli tap cheyyandi.");
+        showToast("Mundhu login avvandi mama.");
+        showLoginGate();
         return;
       }
 
@@ -1097,7 +1189,7 @@
       if (state.unsubCall) state.unsubCall();
       const callDocRef = doc(db, "rooms", room, "calls", "active");
       state.unsubCall = onSnapshot(callDocRef, async (snap) => {
-        if (!snap.exists()) return;
+        if (!snap.exists() || !state.user) return;
         const data = snap.data();
 
         if (data.status === "ringing" && data.callerUid !== state.user.uid && !pc) {
@@ -1115,7 +1207,8 @@
     /* ================= CHAT ROOM LOGIC ================= */
     function enterRoom(roomId, headerLabel) {
       state.activeRoom = roomId;
-      $("lobbyView").classList.add("hidden");
+      $("loginGate").classList.add("hidden");
+      $("lobbyView").classList.remove("active");
       $("chatView").classList.add("active");
       $("activeRoomTitle").textContent = `${headerLabel} • ${state.mood}`;
       $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
@@ -1135,7 +1228,7 @@
         }
         snap.forEach((docSnap) => {
           const d = docSnap.data();
-          const isMe = d.uid === state.user.uid;
+          const isMe = state.user && d.uid === state.user.uid;
           const timeStr = d.createdAt?.toDate
             ? d.createdAt.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
             : "now";
@@ -1197,8 +1290,7 @@
       await hangupVoiceCall(true);
       if (state.unsubMessages) state.unsubMessages();
       if (state.unsubCall) state.unsubCall();
-      $("chatView").classList.remove("active");
-      $("lobbyView").classList.remove("hidden");
+      showLobby();
     });
 
     $("messageForm").addEventListener("submit", async (e) => {
@@ -1222,7 +1314,13 @@
     });
 
     // Drawers & Modals
-    $("toggleAccountBtn").addEventListener("click", () => $("accountDrawer").classList.toggle("open"));
+    $("toggleAccountBtn").addEventListener("click", () => {
+      if (!state.user) {
+        showToast("Kindha login form lo sign in avvandi.");
+        return;
+      }
+      $("accountDrawer").classList.toggle("open");
+    });
     $("closeAccountBtn").addEventListener("click", () => $("accountDrawer").classList.remove("open"));
     $("toggleSettingsBtn").addEventListener("click", () => $("settingsDrawer").classList.toggle("open"));
     $("closeSettingsBtn").addEventListener("click", () => $("settingsDrawer").classList.remove("open"));
@@ -1245,13 +1343,29 @@
       showToast(`Nickname saved: ${val}`);
     });
 
+    // Gate Guest Login
+    $("gateGuestBtn").addEventListener("click", async () => {
+      const entered = $("gateNickInput").value.trim();
+      const nick = entered || createNewGuestNickname();
+      state.nickname = nick;
+      localStorage.setItem("thodu_nick", nick);
+      try {
+        await signInAnonymously(auth);
+        showToast(`Welcome, ${nick}!`);
+      } catch (err) {
+        showToast("Login error: " + err.message);
+      }
+    });
+
     $("emailLoginBtn").addEventListener("click", async () => {
       const email = $("emailInput").value.trim();
       const pass = $("passwordInput").value;
       if (!email || !pass) return showToast("Email and password enter cheyyandi.");
       try {
+        const prefix = email.split("@")[0];
+        localStorage.setItem("thodu_nick", prefix);
+        state.nickname = prefix;
         await signInWithEmailAndPassword(auth, email, pass);
-        $("accountDrawer").classList.remove("open");
         showToast("Signed in successfully!");
       } catch (err) {
         showToast("Login error: " + err.message);
@@ -1263,21 +1377,13 @@
       const pass = $("passwordInput").value;
       if (!email || pass.length < 6) return showToast("Valid email & 6+ char password enter cheyyandi.");
       try {
+        const prefix = email.split("@")[0];
+        localStorage.setItem("thodu_nick", prefix);
+        state.nickname = prefix;
         await createUserWithEmailAndPassword(auth, email, pass);
-        $("accountDrawer").classList.remove("open");
         showToast("Account created & signed in!");
       } catch (err) {
         showToast("Signup error: " + err.message);
-      }
-    });
-
-    $("anonLoginBtn").addEventListener("click", async () => {
-      try {
-        await signInAnonymously(auth);
-        $("accountDrawer").classList.remove("open");
-        showToast("Switched to Guest session.");
-      } catch (err) {
-        showToast(err.message);
       }
     });
 
@@ -1286,13 +1392,16 @@
       await hangupVoiceCall(true);
       if (state.unsubMessages) state.unsubMessages();
       if (state.unsubCall) state.unsubCall();
-      $("chatView").classList.remove("active");
-      $("lobbyView").classList.remove("hidden");
+
+      localStorage.removeItem("thodu_nick");
+      state.nickname = createNewGuestNickname();
+
       if (auth) {
         try { await signOut(auth); } catch {}
       }
-      $("accountDrawer").classList.add("open");
-      showToast("Session reset. Sign in or continue as Guest.");
+      $("accountDrawer").classList.remove("open");
+      showLoginGate();
+      showToast("Logged out. Login again to chat or call.");
     });
 
     $("saveConfigBtn").addEventListener("click", () => {

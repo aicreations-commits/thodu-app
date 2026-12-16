@@ -187,9 +187,6 @@
       width: 100%; padding: 12px 14px; border-radius: 12px; border: none;
       background: var(--primary); color: #fff; font-size: 13.5px; font-weight: 800; cursor: pointer;
     }
-    .full-btn.secondary {
-      background: #fff; color: var(--primary); border: 1.5px solid var(--primary);
-    }
 
     /* Lobby View (Unlocked only after login) */
     .lobby-view { display: none; flex-direction: column; gap: 12px; flex: 1; }
@@ -525,12 +522,12 @@
       <div class="login-gate" id="loginGate">
         <div class="hero-card">
           <h2>Thodu (తోడు) కి స్వాగతం 💚</h2>
-          <p>మనసు విప్పి మాట్లాడటానికి Login అవ్వండి. Login అయిన తర్వాతే Chat & Voice Call options open అవుతాయి.</p>
+          <p>మనసు విప్పి మాట్లాడటానికి Login అవ్వండి. Nickname enter చేసి Login అయిన తర్వాతే Chat & Voice Call options open అవుతాయి.</p>
         </div>
 
         <div class="auth-card">
           <div class="auth-card-title">🌱 Quick Anonymous Guest Login</div>
-          <input class="field-input" id="gateNickInput" placeholder="Enter a Nickname (e.g. Kiran, Priya)" />
+          <input class="field-input" id="gateNickInput" placeholder="Enter your Nickname (Required)" />
           <button class="full-btn" id="gateGuestBtn">Continue as Guest →</button>
         </div>
 
@@ -757,16 +754,11 @@
       }
     };
 
-    function createNewGuestNickname() {
-      const code = Math.floor(100 + Math.random() * 900);
-      return `Guest_${code}`;
-    }
-
     let state = {
       lang: "te",
       role: "Seeker",
       mood: "Heavy",
-      nickname: localStorage.getItem("thodu_nick") || createNewGuestNickname(),
+      nickname: localStorage.getItem("thodu_nick") || "",
       user: null,
       activeRoom: "",
       isMatching: false,
@@ -843,16 +835,17 @@
       document.querySelector('[data-i18n="moodStressed"]').textContent = t.moodStressed;
       document.querySelector('[data-i18n="moodTalk"]').textContent = t.moodTalk;
 
-      $("roleBadge").textContent = (state.role === "Seeker" ? "🌱 Seeker: " : "🤝 Listener: ") + state.nickname;
+      const displayNick = state.nickname || "User";
+      $("roleBadge").textContent = (state.role === "Seeker" ? "🌱 Seeker: " : "🤝 Listener: ") + displayNick;
       $("switchRoleBtn").textContent = state.role === "Seeker" ? "Switch to Listener →" : "Switch to Seeker →";
       $("startChatBtn").textContent = state.role === "Seeker" ? t.ctaSeeker : t.ctaListener;
-      $("displayNameInput").value = state.nickname;
+      $("displayNameInput").value = displayNick;
       syncPresence();
     }
 
     /* ================= LIVE ONLINE PRESENCE ================= */
     async function syncPresence() {
-      if (!db || !state.user) return;
+      if (!db || !state.user || !state.nickname) return;
       try {
         await setDoc(doc(db, "presence", state.user.uid), {
           uid: state.user.uid,
@@ -895,18 +888,11 @@
         db = getFirestore(app);
 
         onAuthStateChanged(auth, async (user) => {
-          if (user) {
+          const storedNick = (localStorage.getItem("thodu_nick") || "").trim();
+          if (user && (storedNick || user.displayName || user.email)) {
             state.user = user;
-            const storedNick = localStorage.getItem("thodu_nick");
-            if (storedNick) {
-              state.nickname = storedNick;
-            } else if (user.displayName) {
-              state.nickname = user.displayName;
-              localStorage.setItem("thodu_nick", state.nickname);
-            } else {
-              state.nickname = createNewGuestNickname();
-              localStorage.setItem("thodu_nick", state.nickname);
-            }
+            state.nickname = storedNick || user.displayName || user.email.split("@")[0];
+            localStorage.setItem("thodu_nick", state.nickname);
 
             $("authStateInfo").textContent = user.isAnonymous
               ? `Guest Session Active • ${state.nickname}`
@@ -916,7 +902,11 @@
             updateUI();
             startPresenceTracking();
           } else {
+            if (user) {
+              try { await signOut(auth); } catch {}
+            }
             state.user = null;
+            state.nickname = "";
             if (heartbeatTimer) clearInterval(heartbeatTimer);
             if (state.unsubPresence) { state.unsubPresence(); state.unsubPresence = null; }
             $("authStateInfo").textContent = "Not signed in";
@@ -940,8 +930,8 @@
     }
 
     async function handleConnectClick() {
-      if (!db || !state.user) {
-        showToast("Mundhu login avvandi mama.");
+      if (!db || !state.user || !state.nickname) {
+        showToast("Mundhu nickname tho login avvandi mama.");
         showLoginGate();
         return;
       }
@@ -1316,7 +1306,7 @@
     // Drawers & Modals
     $("toggleAccountBtn").addEventListener("click", () => {
       if (!state.user) {
-        showToast("Kindha login form lo sign in avvandi.");
+        showToast("Kindha nickname enter chesi sign in avvandi.");
         return;
       }
       $("accountDrawer").classList.toggle("open");
@@ -1332,7 +1322,10 @@
 
     $("saveNameBtn").addEventListener("click", async () => {
       const val = $("displayNameInput").value.trim();
-      if (!val) return;
+      if (!val) {
+        showToast("Nickname empty ga undakudadhu mama!");
+        return;
+      }
       state.nickname = val;
       localStorage.setItem("thodu_nick", val);
       if (auth?.currentUser) {
@@ -1343,15 +1336,19 @@
       showToast(`Nickname saved: ${val}`);
     });
 
-    // Gate Guest Login
+    // Gate Guest Login (Nickname strictly required)
     $("gateGuestBtn").addEventListener("click", async () => {
       const entered = $("gateNickInput").value.trim();
-      const nick = entered || createNewGuestNickname();
-      state.nickname = nick;
-      localStorage.setItem("thodu_nick", nick);
+      if (!entered) {
+        $("gateNickInput").focus();
+        showToast("Mundhu mee nickname enter cheyyandi mama!");
+        return;
+      }
+      state.nickname = entered;
+      localStorage.setItem("thodu_nick", entered);
       try {
         await signInAnonymously(auth);
-        showToast(`Welcome, ${nick}!`);
+        showToast(`Welcome, ${entered}!`);
       } catch (err) {
         showToast("Login error: " + err.message);
       }
@@ -1394,14 +1391,14 @@
       if (state.unsubCall) state.unsubCall();
 
       localStorage.removeItem("thodu_nick");
-      state.nickname = createNewGuestNickname();
+      state.nickname = "";
 
       if (auth) {
         try { await signOut(auth); } catch {}
       }
       $("accountDrawer").classList.remove("open");
       showLoginGate();
-      showToast("Logged out. Login again to chat or call.");
+      showToast("Logged out. Nickname enter chesi malli login avvandi.");
     });
 
     $("saveConfigBtn").addEventListener("click", () => {

@@ -63,26 +63,26 @@
     .dot.ok { background: var(--green); }
     .dot.err { background: var(--danger); }
 
-    .top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .lang-pill {
       display: flex; align-items: center; background: var(--card-soft);
       border: 1px solid var(--border); border-radius: 999px; padding: 2px;
     }
     .lang-btn {
       border: none; background: transparent; color: var(--muted);
-      font-size: 10.5px; font-weight: 700; padding: 3px 6px; border-radius: 999px; cursor: pointer;
+      font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 999px; cursor: pointer;
     }
     .lang-btn.active { background: var(--primary); color: #fff; }
 
     .icon-btn {
-      width: 29px; height: 29px; border-radius: 50%;
+      width: 30px; height: 30px; border-radius: 50%;
       border: 1px solid var(--border); background: var(--card-soft);
       color: var(--text); font-size: 13px; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
     }
     .sos-btn {
       background: var(--sos); color: #fff; border: none;
-      border-radius: 999px; padding: 5px 9px;
+      border-radius: 999px; padding: 5px 10px;
       font-size: 10.5px; font-weight: 800; cursor: pointer;
       display: flex; align-items: center; gap: 3px;
     }
@@ -104,10 +104,6 @@
       background: #fffbeb;
       border-bottom-color: #fde68a;
       color: #78350f;
-    }
-    .banner-link {
-      background: none; border: none; color: inherit;
-      font-weight: 800; text-decoration: underline; cursor: pointer; font-size: 11.5px; flex-shrink: 0;
     }
 
     /* Inline Toast Message */
@@ -458,8 +454,7 @@
           <button class="lang-btn" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="hi">हि</button>
         </div>
-        <button class="icon-btn" id="toggleAccountBtn" title="Account & Login">👤</button>
-        <button class="icon-btn" id="toggleSettingsBtn" title="Firebase Setup">⚙️</button>
+        <button class="icon-btn" id="toggleAccountBtn" title="Account & Nickname">👤</button>
         <button class="sos-btn" id="openSosBtn">● SOS</button>
       </div>
     </div>
@@ -467,13 +462,12 @@
     <!-- Live Online Presence Banner -->
     <div class="cloud-banner warn" id="cloudBanner">
       <span id="bannerMsg">🔒 Login to unlock Chat & Voice Call</span>
-      <button class="banner-link" id="bannerSetupBtn">Setup</button>
     </div>
 
     <!-- Clean Inline Toast -->
     <div class="toast-bar" id="toastBar"></div>
 
-    <!-- Account / Login Drawer -->
+    <!-- Account / Nickname Drawer -->
     <div class="drawer" id="accountDrawer">
       <div class="drawer-head">
         <h3>👤 Account & Nickname</h3>
@@ -483,25 +477,6 @@
       <input class="field-input" id="displayNameInput" placeholder="Your Nickname" />
       <div class="btn-row">
         <button class="btn primary" id="saveNameBtn">Save Nickname</button>
-      </div>
-    </div>
-
-    <!-- Firebase Config Drawer -->
-    <div class="drawer" id="settingsDrawer">
-      <div class="drawer-head">
-        <h3>⚙️ Firebase Connection Settings</h3>
-        <button class="close-x" id="closeSettingsBtn">✕</button>
-      </div>
-      <p>thodu-app keys pre-configured. Edit only if needed and tap Save & Connect.</p>
-      <input class="field-input" id="cfgApiKey" placeholder="apiKey" />
-      <input class="field-input" id="cfgAuthDomain" placeholder="authDomain" />
-      <input class="field-input" id="cfgProjectId" placeholder="projectId" />
-      <input class="field-input" id="cfgStorageBucket" placeholder="storageBucket" />
-      <input class="field-input" id="cfgSenderId" placeholder="messagingSenderId" />
-      <input class="field-input" id="cfgAppId" placeholder="appId" />
-      <div class="btn-row">
-        <button class="btn primary" id="saveConfigBtn">Save & Connect Cloud</button>
-        <button class="btn" id="resetConfigBtn">Reset Default</button>
       </div>
     </div>
 
@@ -703,7 +678,7 @@
       query, where, orderBy, limit, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const DEFAULT_CONFIG = {
+    const FIREBASE_CONFIG = {
       apiKey: "AIzaSyC89UnxoQnprNrjv2wY-rtSRdg6h4toODs",
       authDomain: "thodu-app.firebaseapp.com",
       projectId: "thodu-app",
@@ -781,24 +756,6 @@
       bar.classList.add("show");
       if (toastTimeout) clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => bar.classList.remove("show"), 3200);
-    }
-
-    function loadConfig() {
-      try {
-        const saved = JSON.parse(localStorage.getItem("thodu_fb_cfg") || "null");
-        return saved && saved.apiKey ? saved : DEFAULT_CONFIG;
-      } catch {
-        return DEFAULT_CONFIG;
-      }
-    }
-
-    function fillConfigInputs(cfg) {
-      $("cfgApiKey").value = cfg.apiKey || "";
-      $("cfgAuthDomain").value = cfg.authDomain || "";
-      $("cfgProjectId").value = cfg.projectId || "";
-      $("cfgStorageBucket").value = cfg.storageBucket || "";
-      $("cfgSenderId").value = cfg.messagingSenderId || "";
-      $("cfgAppId").value = cfg.appId || "";
     }
 
     function setStatus(type, text, bannerText) {
@@ -914,7 +871,7 @@
           }
         });
       } catch (err) {
-        setStatus("err", "Config error", `⚠️ Config error: ${err.message}`);
+        setStatus("err", "Connection error", "⚠️ Unable to connect right now.");
       }
     }
 
@@ -1235,7 +1192,7 @@
         });
         area.scrollTop = area.scrollHeight;
       }, (err) => {
-        setStatus("err", "Rules error", `⚠️ ${err.message}`);
+        setStatus("err", "Sync error", "⚠️ Unable to load messages.");
       });
     }
 
@@ -1312,9 +1269,6 @@
       $("accountDrawer").classList.toggle("open");
     });
     $("closeAccountBtn").addEventListener("click", () => $("accountDrawer").classList.remove("open"));
-    $("toggleSettingsBtn").addEventListener("click", () => $("settingsDrawer").classList.toggle("open"));
-    $("closeSettingsBtn").addEventListener("click", () => $("settingsDrawer").classList.remove("open"));
-    $("bannerSetupBtn").addEventListener("click", () => $("settingsDrawer").classList.toggle("open"));
     $("openSafetyBtn").addEventListener("click", () => $("safetyDrawer").classList.toggle("open"));
     $("closeSafetyBtn").addEventListener("click", () => $("safetyDrawer").classList.remove("open"));
     $("openSosBtn").addEventListener("click", () => $("sosModal").classList.add("open"));
@@ -1336,7 +1290,6 @@
       showToast(`Nickname saved: ${val}`);
     });
 
-    // Gate Guest Login (Nickname strictly required)
     $("gateGuestBtn").addEventListener("click", async () => {
       const entered = $("gateNickInput").value.trim();
       if (!entered) {
@@ -1401,31 +1354,9 @@
       showToast("Logged out. Nickname enter chesi malli login avvandi.");
     });
 
-    $("saveConfigBtn").addEventListener("click", () => {
-      const cfg = {
-        apiKey: $("cfgApiKey").value.trim(),
-        authDomain: $("cfgAuthDomain").value.trim(),
-        projectId: $("cfgProjectId").value.trim(),
-        storageBucket: $("cfgStorageBucket").value.trim(),
-        messagingSenderId: $("cfgSenderId").value.trim(),
-        appId: $("cfgAppId").value.trim()
-      };
-      localStorage.setItem("thodu_fb_cfg", JSON.stringify(cfg));
-      $("settingsDrawer").classList.remove("open");
-      initFirebase(cfg);
-    });
-
-    $("resetConfigBtn").addEventListener("click", () => {
-      localStorage.removeItem("thodu_fb_cfg");
-      fillConfigInputs(DEFAULT_CONFIG);
-      initFirebase(DEFAULT_CONFIG);
-    });
-
     // Boot
-    const initialCfg = loadConfig();
-    fillConfigInputs(initialCfg);
     updateUI();
-    initFirebase(initialCfg);
+    initFirebase(FIREBASE_CONFIG);
   </script>
 </body>
 </html>

@@ -513,17 +513,13 @@
       <div class="brand">
         <div class="brand-logo" aria-label="Thodu Logo">
           <svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Top Sprout Leaves -->
             <path d="M108 42 C108 26, 94 18, 86 18 C86 30, 96 40, 108 42 Z" fill="#84a592"/>
             <path d="M112 40 C114 22, 128 12, 138 12 C136 26, 124 38, 112 40 Z" fill="#84a592"/>
-            <!-- Bottom Sprout Leaves -->
             <path d="M108 158 C104 174, 90 184, 80 184 C82 170, 94 160, 108 158 Z" fill="#84a592"/>
             <path d="M112 160 C116 172, 128 178, 136 178 C134 166, 124 160, 112 160 Z" fill="#84a592"/>
-            <!-- Left Forest Green Infinity Loop & Embracing Figure -->
             <path d="M104 46 C72 22, 24 44, 24 96 C24 146, 70 168, 106 138 L132 114 C144 102, 144 82, 130 72 L120 64" stroke="#143d33" stroke-width="14" stroke-linecap="round"/>
             <circle cx="66" cy="70" r="13" fill="#143d33"/>
             <path d="M48 134 C46 106, 54 88, 68 88 C78 88, 84 100, 98 112 C104 117, 102 124, 94 122 C84 119, 78 114, 74 110 L74 138 Z" fill="#143d33"/>
-            <!-- Right Terracotta Infinity Loop & Embracing Figure -->
             <path d="M116 154 C148 178, 196 156, 196 104 C196 54, 150 32, 114 62 L88 86 C76 98, 76 118, 90 128 L100 136" stroke="#d46a34" stroke-width="14" stroke-linecap="round"/>
             <circle cx="154" cy="70" r="13" fill="#d46a34"/>
             <path d="M172 134 C174 106, 166 88, 152 88 C142 88, 136 100, 122 112 C116 117, 118 124, 126 122 C136 119, 142 114, 146 110 L146 138 Z" fill="#d46a34"/>
@@ -586,24 +582,18 @@
       <div class="welcome-screen" id="welcomeScreen">
         <div class="welcome-emblem" aria-label="Thodu Embracing Heart Logo">
           <svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Top Sprout Leaves -->
             <path d="M108 42 C108 26, 94 18, 86 18 C86 30, 96 40, 108 42 Z" fill="#84a592"/>
             <path d="M112 40 C114 22, 128 12, 138 12 C136 26, 124 38, 112 40 Z" fill="#84a592"/>
-            <!-- Bottom Sprout Leaves -->
             <path d="M108 158 C104 174, 90 184, 80 184 C82 170, 94 160, 108 158 Z" fill="#84a592"/>
             <path d="M112 160 C116 172, 128 178, 136 178 C134 166, 124 160, 112 160 Z" fill="#84a592"/>
-            <!-- Left Forest Green Infinity Loop & Embracing Figure -->
             <path d="M104 46 C72 22, 24 44, 24 96 C24 146, 70 168, 106 138 L132 114 C144 102, 144 82, 130 72 L120 64" stroke="#143d33" stroke-width="13" stroke-linecap="round"/>
             <circle cx="66" cy="70" r="12.5" fill="#143d33"/>
             <path d="M48 134 C46 106, 54 88, 68 88 C78 88, 84 100, 98 112 C104 117, 102 124, 94 122 C84 119, 78 114, 74 110 L74 138 Z" fill="#143d33"/>
-            <!-- Left Supportive Hand -->
             <path d="M30 116 C36 128, 48 136, 62 140" stroke="#f9f6ef" stroke-width="3" stroke-linecap="round"/>
             <path d="M34 123 C40 133, 50 140, 61 144" stroke="#f9f6ef" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- Right Terracotta Infinity Loop & Embracing Figure -->
             <path d="M116 154 C148 178, 196 156, 196 104 C196 54, 150 32, 114 62 L88 86 C76 98, 76 118, 90 128 L100 136" stroke="#d46a34" stroke-width="13" stroke-linecap="round"/>
             <circle cx="154" cy="70" r="12.5" fill="#d46a34"/>
             <path d="M172 134 C174 106, 166 88, 152 88 C142 88, 136 100, 122 112 C116 117, 118 124, 126 122 C136 119, 142 114, 146 110 L146 138 Z" fill="#d46a34"/>
-            <!-- Right Supportive Hand -->
             <path d="M190 116 C184 128, 172 136, 158 140" stroke="#f9f6ef" stroke-width="3" stroke-linecap="round"/>
             <path d="M186 123 C180 133, 170 140, 159 144" stroke="#f9f6ef" stroke-width="2.5" stroke-linecap="round"/>
           </svg>
@@ -616,7 +606,7 @@
         <button class="welcome-cta" id="enterLoginBtn">Continue to Login →</button>
       </div>
 
-      <!-- 1. LOGIN GATE SCREEN (Shown After Clicking Continue to Login) -->
+      <!-- 1. LOGIN GATE SCREEN -->
       <div class="login-gate" id="loginGate">
         <div class="hero-card">
           <h2>Thodu (తోడు) కి స్వాగతం 💚</h2>
@@ -798,7 +788,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc,
-      query, where, orderBy, limit, onSnapshot, serverTimestamp
+      orderBy, limit, query, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const FIREBASE_CONFIG = {
@@ -1046,21 +1036,25 @@
       const myQueueRef = doc(db, "match_queue", state.user.uid);
       const generatedRoom = `match-${state.lang}-${Date.now().toString(36)}`;
 
-      await setDoc(myQueueRef, {
-        uid: state.user.uid,
-        role: state.role,
-        lang: state.lang,
-        mood: state.mood,
-        nickname: state.nickname,
-        status: "waiting",
-        roomId: generatedRoom,
-        createdAt: Date.now()
-      });
+      try {
+        await setDoc(myQueueRef, {
+          uid: state.user.uid,
+          role: state.role,
+          lang: state.lang,
+          mood: state.mood,
+          nickname: state.nickname,
+          status: "waiting",
+          roomId: generatedRoom,
+          createdAt: Date.now()
+        });
+      } catch (err) {
+        showToast("Queue error: " + err.message);
+        return;
+      }
 
       if (state.unsubQueue) state.unsubQueue();
-      const q = query(collection(db, "match_queue"), where("lang", "==", state.lang));
 
-      state.unsubQueue = onSnapshot(q, async (snap) => {
+      state.unsubQueue = onSnapshot(collection(db, "match_queue"), async (snap) => {
         if (!state.isMatching) return;
 
         let myDoc = null;
@@ -1071,9 +1065,10 @@
           if (data.uid === state.user.uid) {
             myDoc = data;
           } else if (
+            data.lang === state.lang &&
             data.status === "waiting" &&
             data.role === targetRole &&
-            Date.now() - (data.createdAt || 0) < 180000
+            Date.now() - (data.createdAt || 0) < 300000
           ) {
             candidate = data;
           }
@@ -1089,15 +1084,26 @@
         if (candidate && myDoc && myDoc.status === "waiting") {
           const sharedRoom = candidate.roomId || generatedRoom;
           try {
-            await updateDoc(doc(db, "match_queue", candidate.uid), {
+            await setDoc(doc(db, "match_queue", candidate.uid), {
+              ...candidate,
               status: "matched",
               roomId: sharedRoom,
               partnerName: state.nickname
             });
+            await setDoc(myQueueRef, {
+              ...myDoc,
+              status: "matched",
+              roomId: sharedRoom,
+              partnerName: candidate.nickname || targetRole
+            });
             await cancelAutoMatch();
             enterRoom(sharedRoom, `Connected with ${candidate.nickname || targetRole}`);
-          } catch {}
+          } catch (err) {
+            showToast("Match update blocked: " + err.message);
+          }
         }
+      }, (err) => {
+        showToast("Firestore rules error: " + err.message);
       });
     }
 

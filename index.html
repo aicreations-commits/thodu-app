@@ -832,7 +832,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc,
-      orderBy, limit, query, onSnapshot, serverTimestamp
+      limit, query, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const FIREBASE_CONFIG = {
@@ -1461,7 +1461,7 @@
       });
     }
 
-    /* ================= CHAT ROOM LOGIC ================= */
+    /* ================= CHAT ROOM LOGIC WITH CLIENT-SIDE SORT ================= */
     function enterRoom(roomId, headerLabel) {
       state.isAiMode = false;
       state.activeRoom = roomId;
@@ -1478,7 +1478,7 @@
       listenForRoomCalls(roomId);
 
       const msgsRef = collection(db, "rooms", roomId, "messages");
-      const q = query(msgsRef, orderBy("createdAt", "asc"), limit(100));
+      const q = query(msgsRef, limit(100));
 
       state.unsubMessages = onSnapshot(q, (snap) => {
         const area = $("messagesArea");
@@ -1487,12 +1487,18 @@
           area.innerHTML = `<div class="empty-chat">Connected! Kindha message type chesi or top lo <strong>📞 Call</strong> nokki matladandi.</div>`;
           return;
         }
-        snap.forEach((docSnap) => {
+        const sortedDocs = [...snap.docs].sort((a, b) => {
+          const ta = a.data().createdAt?.toMillis ? a.data().createdAt.toMillis() : (a.data().clientTs || Date.now());
+          const tb = b.data().createdAt?.toMillis ? b.data().createdAt.toMillis() : (b.data().clientTs || Date.now());
+          return ta - tb;
+        });
+
+        sortedDocs.forEach((docSnap) => {
           const d = docSnap.data();
           const isMe = state.user && d.uid === state.user.uid;
           const timeStr = d.createdAt?.toDate
             ? d.createdAt.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-            : "now";
+            : (d.clientTs ? new Date(d.clientTs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "now");
           const div = document.createElement("div");
           div.className = "msg-bubble " + (isMe ? "me" : "other");
           div.innerHTML = `
@@ -1600,6 +1606,7 @@
           role: state.role,
           mood: state.mood,
           uid: state.user.uid,
+          clientTs: Date.now(),
           createdAt: serverTimestamp()
         });
       } catch (err) {

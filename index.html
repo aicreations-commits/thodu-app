@@ -24,7 +24,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; padding: 12px; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; padding: 10px; }
 
     .app-shell {
       width: 100%;
@@ -36,54 +36,55 @@
       display: flex;
       flex-direction: column;
       box-shadow: 0 10px 30px rgba(20, 61, 51, 0.08);
-      min-height: calc(100vh - 24px);
+      min-height: calc(100vh - 20px);
     }
 
-    /* Top Header */
+    /* Top Header - Fixed Mobile Spacing */
     .topbar {
-      padding: 14px 16px 10px;
+      padding: 12px 12px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       border-bottom: 1px solid var(--border);
       background: var(--card);
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
     .brand-logo {
-      width: 40px; height: 40px; border-radius: 50%;
+      width: 34px; height: 34px; border-radius: 50%;
       background: var(--primary); color: #fff;
       display: flex; align-items: center; justify-content: center;
-      font-size: 18px; flex-shrink: 0;
+      font-size: 16px; flex-shrink: 0;
     }
-    .brand-title { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.2; }
-    .status-line { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #d97706; flex-shrink: 0; }
+    .brand-text { min-width: 0; }
+    .brand-title { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.15; white-space: nowrap; }
+    .status-line { font-size: 10.5px; color: var(--muted); display: flex; align-items: center; gap: 4px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #d97706; flex-shrink: 0; }
     .dot.ok { background: var(--green); }
     .dot.err { background: var(--danger); }
 
-    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .lang-pill {
       display: flex; align-items: center; background: var(--card-soft);
       border: 1px solid var(--border); border-radius: 999px; padding: 2px;
     }
     .lang-btn {
       border: none; background: transparent; color: var(--muted);
-      font-size: 11px; font-weight: 700; padding: 4px 7px; border-radius: 999px; cursor: pointer;
+      font-size: 10.5px; font-weight: 700; padding: 3px 6px; border-radius: 999px; cursor: pointer;
     }
     .lang-btn.active { background: var(--primary); color: #fff; }
 
     .icon-btn {
-      width: 32px; height: 32px; border-radius: 50%;
+      width: 29px; height: 29px; border-radius: 50%;
       border: 1px solid var(--border); background: var(--card-soft);
-      color: var(--text); font-size: 14px; cursor: pointer;
+      color: var(--text); font-size: 13px; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
     }
     .sos-btn {
       background: var(--sos); color: #fff; border: none;
-      border-radius: 999px; padding: 6px 11px;
-      font-size: 11px; font-weight: 800; cursor: pointer;
-      display: flex; align-items: center; gap: 4px;
+      border-radius: 999px; padding: 5px 9px;
+      font-size: 10.5px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; gap: 3px;
     }
 
     /* Banner */
@@ -91,7 +92,7 @@
       background: #fffbeb;
       border-bottom: 1px solid #fde68a;
       padding: 8px 14px;
-      font-size: 12px;
+      font-size: 11.5px;
       color: #78350f;
       display: flex;
       align-items: center;
@@ -105,8 +106,20 @@
     }
     .banner-link {
       background: none; border: none; color: inherit;
-      font-weight: 800; text-decoration: underline; cursor: pointer; font-size: 12px; flex-shrink: 0;
+      font-weight: 800; text-decoration: underline; cursor: pointer; font-size: 11.5px; flex-shrink: 0;
     }
+
+    /* Inline Toast Message (Replaces Browser Alert Popups) */
+    .toast-bar {
+      display: none;
+      background: #1c2421;
+      color: #fff;
+      font-size: 12px;
+      padding: 9px 14px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .toast-bar.show { display: block; }
 
     /* Collapsible Panels */
     .drawer {
@@ -118,7 +131,9 @@
       flex-direction: column;
     }
     .drawer.open { display: flex; }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; }
     .drawer h3 { font-size: 14px; font-weight: 800; color: var(--primary); }
+    .close-x { background: none; border: none; font-size: 16px; color: var(--muted); cursor: pointer; font-weight: 800; }
     .drawer p { font-size: 12px; color: var(--muted); line-height: 1.45; }
     .field-input {
       width: 100%; padding: 9px 11px; border-radius: 10px;
@@ -130,10 +145,9 @@
       background: #fff; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn.danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
 
     /* Main Content Area */
-    .content { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+    .content { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 13px; overflow-y: auto; }
 
     /* Role Row */
     .role-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -193,7 +207,7 @@
     /* Room Code Input */
     .room-box {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--card-soft); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px;
+      background: var(--card-soft); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
     }
     .room-box span { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
     .room-box input {
@@ -362,11 +376,11 @@
     <div class="topbar">
       <div class="brand">
         <div class="brand-logo">♡</div>
-        <div>
+        <div class="brand-text">
           <div class="brand-title">Thodu • తోడు</div>
           <div class="status-line">
             <span class="dot" id="statusDot"></span>
-            <span id="statusText">Connecting to cloud...</span>
+            <span id="statusText">Connecting...</span>
           </div>
         </div>
       </div>
@@ -388,16 +402,22 @@
       <button class="banner-link" id="bannerSetupBtn">Setup</button>
     </div>
 
+    <!-- Clean Inline Toast (No Browser Alert Popups) -->
+    <div class="toast-bar" id="toastBar"></div>
+
     <!-- Account / Login Drawer -->
     <div class="drawer" id="accountDrawer">
-      <h3>👤 Account & Login Details</h3>
+      <div class="drawer-head">
+        <h3>👤 Account & Email Login</h3>
+        <button class="close-x" id="closeAccountBtn">✕</button>
+      </div>
       <p id="authStateInfo">Signed in as Anonymous Guest</p>
-      <input class="field-input" id="displayNameInput" placeholder="Your Nickname (e.g. CalmRiver_79)" />
+      <input class="field-input" id="displayNameInput" placeholder="Your Nickname (e.g. Bhanu)" />
       <div class="btn-row">
         <button class="btn primary" id="saveNameBtn">Save Nickname</button>
       </div>
       <hr style="border:none; border-top:1px solid var(--border);" />
-      <p>Optional Email/Password Login (cross-device account):</p>
+      <p>Email/Password Login (cross-device account):</p>
       <input class="field-input" id="emailInput" type="email" placeholder="Email address" />
       <input class="field-input" id="passwordInput" type="password" placeholder="Password (6+ characters)" />
       <div class="btn-row">
@@ -409,7 +429,10 @@
 
     <!-- Firebase Config Drawer -->
     <div class="drawer" id="settingsDrawer">
-      <h3>⚙️ Firebase Connection Settings</h3>
+      <div class="drawer-head">
+        <h3>⚙️ Firebase Connection Settings</h3>
+        <button class="close-x" id="closeSettingsBtn">✕</button>
+      </div>
       <p>thodu-app keys pre-configured. Edit only if needed and tap Save & Connect.</p>
       <input class="field-input" id="cfgApiKey" placeholder="apiKey" />
       <input class="field-input" id="cfgAuthDomain" placeholder="authDomain" />
@@ -425,19 +448,21 @@
 
     <!-- Safety Code Drawer -->
     <div class="drawer" id="safetyDrawer">
-      <h3>🛡️ Safety Code & Guidelines</h3>
+      <div class="drawer-head">
+        <h3>🛡️ Safety Code & Guidelines</h3>
+        <button class="close-x" id="closeSafetyBtn">✕</button>
+      </div>
       <p>• Evvariki personal phone number, address, OTP, or bank details share cheyyakandi.<br>
          • Respectful ga, empathy tho matladandi—no judgment or abuse.<br>
          • Emergency or severe distress unte top-right <strong>SOS</strong> button nokki 24/7 helpline ki call cheyyandi.</p>
-      <button class="btn primary" id="closeSafetyBtn">Got it</button>
     </div>
 
     <!-- Main Body -->
     <div class="content">
       <!-- Lobby View -->
-      <div class="lobby-view" id="lobbyView" style="display:flex; flex-direction:column; gap:14px; flex:1;">
+      <div class="lobby-view" id="lobbyView" style="display:flex; flex-direction:column; gap:13px; flex:1;">
         <div class="role-row">
-          <div class="role-badge" id="roleBadge">🌱 Seeker: CalmRiver_79</div>
+          <div class="role-badge" id="roleBadge">🌱 Seeker: Bhanu</div>
           <button class="switch-role-btn" id="switchRoleBtn">Switch to Listener →</button>
         </div>
 
@@ -563,7 +588,7 @@
       createUserWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, addDoc, setDoc, getDoc, updateDoc, deleteDoc,
+      getFirestore, collection, doc, addDoc, setDoc, updateDoc,
       query, orderBy, limit, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -622,7 +647,7 @@
       lang: "te",
       role: "Seeker",
       mood: "Heavy",
-      nickname: localStorage.getItem("thodu_nick") || "CalmRiver_79",
+      nickname: localStorage.getItem("thodu_nick") || "Bhanu",
       user: null,
       activeRoom: "thodu-telugu-1",
       unsubMessages: null,
@@ -631,9 +656,17 @@
     };
 
     let app = null, auth = null, db = null;
-    let pc = null, localStream = null, isMuted = false, callTimer = null, callSeconds = 0;
+    let pc = null, localStream = null, isMuted = false, callTimer = null, callSeconds = 0, toastTimeout = null;
 
     const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const bar = $("toastBar");
+      bar.textContent = msg;
+      bar.classList.add("show");
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => bar.classList.remove("show"), 3200);
+    }
 
     function loadConfig() {
       try {
@@ -694,11 +727,11 @@
               localStorage.setItem("thodu_nick", state.nickname);
             }
             $("authStateInfo").textContent = user.isAnonymous
-              ? `Signed in anonymously • UID: ${user.uid.slice(0, 6)}...`
+              ? `Guest Session Active • UID: ${user.uid.slice(0, 6)}...`
               : `Signed in as ${user.email}`;
             setStatus(
               "ok",
-              `Connected (${cfg.projectId})`,
+              "Connected",
               `✅ Cloud live (${cfg.projectId}) • Chat & Voice Call ready`
             );
             updateUI();
@@ -711,7 +744,7 @@
           }
         });
       } catch (err) {
-        setStatus("err", "Invalid Firebase Config", `⚠️ Config error: ${err.message}`);
+        setStatus("err", "Config error", `⚠️ Config error: ${err.message}`);
       }
     }
 
@@ -842,7 +875,7 @@
         });
       } catch (err) {
         resetCallUI();
-        alert("Mic permission or call start error: " + err.message);
+        showToast("Mic permission or call error: " + err.message);
       }
     }
 
@@ -865,7 +898,7 @@
         });
       } catch (err) {
         resetCallUI();
-        alert("Call accept error: " + err.message);
+        showToast("Call accept error: " + err.message);
       }
     }
 
@@ -902,7 +935,7 @@
     /* ================= CHAT ROOM LOGIC ================= */
     function openChatRoom() {
       if (!db || !state.user) {
-        alert("Cloud connection ready ayye varaku 2 seconds aagi malli try cheyyandi.");
+        showToast("Connecting to cloud... 2 seconds aagi malli tap cheyyandi.");
         return;
       }
       const room = ($("roomCodeInput").value || LANG_DATA[state.lang].roomDefault).trim();
@@ -944,7 +977,7 @@
         });
         area.scrollTop = area.scrollHeight;
       }, (err) => {
-        setStatus("err", "Firestore permission error", `⚠️ ${err.message}`);
+        setStatus("err", "Rules error", `⚠️ ${err.message}`);
       });
     }
 
@@ -1003,13 +1036,15 @@
           createdAt: serverTimestamp()
         });
       } catch (err) {
-        alert("Send failed: " + err.message);
+        showToast("Send failed: " + err.message);
       }
     });
 
     // Drawers & Modals
     $("toggleAccountBtn").addEventListener("click", () => $("accountDrawer").classList.toggle("open"));
+    $("closeAccountBtn").addEventListener("click", () => $("accountDrawer").classList.remove("open"));
     $("toggleSettingsBtn").addEventListener("click", () => $("settingsDrawer").classList.toggle("open"));
+    $("closeSettingsBtn").addEventListener("click", () => $("settingsDrawer").classList.remove("open"));
     $("bannerSetupBtn").addEventListener("click", () => $("settingsDrawer").classList.toggle("open"));
     $("openSafetyBtn").addEventListener("click", () => $("safetyDrawer").classList.toggle("open"));
     $("closeSafetyBtn").addEventListener("click", () => $("safetyDrawer").classList.remove("open"));
@@ -1026,29 +1061,32 @@
       }
       updateUI();
       $("accountDrawer").classList.remove("open");
+      showToast(`Nickname saved: ${val}`);
     });
 
     $("emailLoginBtn").addEventListener("click", async () => {
       const email = $("emailInput").value.trim();
       const pass = $("passwordInput").value;
-      if (!email || !pass) return alert("Email and password enter cheyyandi.");
+      if (!email || !pass) return showToast("Email and password enter cheyyandi.");
       try {
         await signInWithEmailAndPassword(auth, email, pass);
         $("accountDrawer").classList.remove("open");
+        showToast("Signed in successfully!");
       } catch (err) {
-        alert("Login error: " + err.message);
+        showToast("Login error: " + err.message);
       }
     });
 
     $("emailSignupBtn").addEventListener("click", async () => {
       const email = $("emailInput").value.trim();
       const pass = $("passwordInput").value;
-      if (!email || pass.length < 6) return alert("Valid email & 6+ char password enter cheyyandi.");
+      if (!email || pass.length < 6) return showToast("Valid email & 6+ char password enter cheyyandi.");
       try {
         await createUserWithEmailAndPassword(auth, email, pass);
         $("accountDrawer").classList.remove("open");
+        showToast("Account created & signed in!");
       } catch (err) {
-        alert("Signup error: " + err.message);
+        showToast("Signup error: " + err.message);
       }
     });
 
@@ -1056,16 +1094,24 @@
       try {
         await signInAnonymously(auth);
         $("accountDrawer").classList.remove("open");
+        showToast("Switched to Guest session.");
       } catch (err) {
-        alert(err.message);
+        showToast(err.message);
       }
     });
 
+    // Clean Logout without browser alert popup
     $("logoutBtn").addEventListener("click", async () => {
       await hangupVoiceCall(true);
-      if (!auth) return;
-      await signOut(auth);
-      alert("Logged out. Reconnecting guest session...");
+      if (state.unsubMessages) state.unsubMessages();
+      if (state.unsubCall) state.unsubCall();
+      $("chatView").classList.remove("active");
+      $("lobbyView").classList.remove("hidden");
+      if (auth) {
+        try { await signOut(auth); } catch {}
+      }
+      $("accountDrawer").classList.add("open");
+      showToast("Session reset. Sign in or continue as Guest.");
     });
 
     $("saveConfigBtn").addEventListener("click", () => {

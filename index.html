@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thodu (తోడు) — Real-Time Chat</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: #0d1117;
+      color: #e6edf3;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #161b22;
+      border-left: 1px solid #30363d;
+      border-right: 1px solid #30363d;
+    }
+
+    header {
+      padding: 14px 16px;
+      background: #1f242d;
+      border-bottom: 1px solid #30363d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f0f6fc;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #8b949e;
+      margin-top: 2px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f85149;
+    }
+
+    .dot.online {
+      background: #3fb950;
+    }
+
+    .btn {
+      background: #21262d;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #30363d;
+    }
+
+    .btn-primary {
+      background: #238636;
+      border-color: #2ea043;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #2ea043;
+    }
+
+    .panel {
+      margin: 12px;
+      padding: 14px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel.open {
+      display: flex;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #f0f6fc;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #8b949e;
+      line-height: 1.4;
+    }
+
+    input {
+      width: 100%;
+      background: #161b22;
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #58a6ff;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .messages {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #21262d;
+      border: 1px solid #30363d;
+      align-self: flex-start;
+    }
+
+    .msg.mine {
+      background: #1f3a5f;
+      border-color: #2f5b88;
+      align-self: flex-end;
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      color: #9da7b3;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .msg-text {
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .composer {
+      padding: 12px;
+      background: #1f242d;
+      border-top: 1px solid #30363d;
+      display: flex;
+      gap: 8px;
+      position: sticky;
+      bottom: 0;
+    }
+
+    .composer input {
+      flex: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #8b949e;
+      font-size: 13px;
+      margin-top: 32px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-title">Thodu (తోడు)</div>
+        <div class="status-row">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">Connecting...</span>
+        </div>
+      </div>
+      <div class="row-actions">
+        <button id="authToggleBtn" class="btn" type="button">Account</button>
+        <button id="settingsToggleBtn" class="btn" type="button">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Firebase Config Panel -->
+    <section id="settingsPanel" class="panel">
+      <div class="panel-title">Firebase Connection Settings</div>
+      <p class="hint">
+        <code>thodu-app</code> details pre-fill chesi unnam. Screenshot lo cut ayina <code>apiKey</code> mariyu <code>appId</code> last characters full ga verify chesi <strong>Save &amp; Connect Cloud</strong> nokku[span_1](start_span)[span_1](end_span).
+      </p>
+      <input id="cfgApiKey" type="text" placeholder="apiKey (e.g. AIzaSy...)" />
+      <input id="cfgAuthDomain" type="text" placeholder="authDomain (e.g. thodu-app.firebaseapp.com)" />
+      <input id="cfgProjectId" type="text" placeholder="projectId (e.g. thodu-app)" />
+      <input id="cfgStorageBucket" type="text" placeholder="storageBucket (e.g. thodu-app.firebasestorage.app)" />
+      <input id="cfgMessagingSenderId" type="text" placeholder="messagingSenderId" />
+      <input id="cfgAppId" type="text" placeholder="appId (e.g. 1:380657407123:web:...)" />
+      <input id="cfgMeasurementId" type="text" placeholder="measurementId (optional)" />
+      <div class="row-actions">
+        <button id="saveConfigBtn" class="btn btn-primary" type="button">Save &amp; Connect Cloud</button>
+        <button id="resetConfigBtn" class="btn" type="button">Reset Default</button>
+      </div>
+    </section>
+
+    <!-- Auth Panel -->
+    <section id="authPanel" class="panel">
+      <div class="panel-title">Sign In / Display Name</div>
+      <p id="userInfo" class="hint">Guest session active</p>
+      <input id="displayNameInput" type="text" placeholder="Your name (e.g. Shiva)" />
+      <input id="emailInput" type="email" placeholder="Email (optional for Email/Password login)" />
+      <input id="passwordInput" type="password" placeholder="Password (6+ chars)" />
+      <div class="row-actions">
+        <button id="saveNameBtn" class="btn" type="button">Save Name</button>
+        <button id="emailSignInBtn" class="btn btn-primary" type="button">Email Sign In / Sign Up</button>
+        <button id="anonSignInBtn" class="btn" type="button">Anonymous Login</button>
+      </div>
+    </section>
+
+    <!-- Messages Feed -->
+    <main id="messagesList" class="messages">
+      <div class="empty-state">
+        <strong>Thodu (తోడు)</strong> ready!<br />
+        Cloud connect ayyaka messages ikkada real-time lo kanipistayi.
+      </div>
+    </main>
+
+    <!-- Message Composer -->
+    <form id="messageForm" class="composer">
+      <input id="messageInput" type="text" placeholder="Message rayi..." autocomplete="off" required />
+      <button class="btn btn-primary" type="submit">Send</button>
+    </form>
+  </div>
+
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      query,
+      orderBy,
+      limit,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const STORAGE_CFG_KEY = "thodu_firebase_config_v1";
+    const STORAGE_NAME_KEY = "thodu_display_name_v1";
+
+    const DEFAULT_CONFIG = {
+      apiKey: "AIzaSyC89UnxoQnprNrjv2wY-r",
+      authDomain: "thodu-app.firebaseapp.com",
+      projectId: "thodu-app",
+      storageBucket: "thodu-app.firebasestorage.app",
+      messagingSenderId: "380657407123",
+      appId: "1:380657407123:web:7f1f4b27",
+      measurementId: "G-H52XE9N3X8"
+    };
+
+    let auth = null;
+    let db = null;
+    let unsubscribeMessages = null;
+    let unsubscribeAuth = null;
+
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const settingsPanel = document.getElementById("settingsPanel");
+    const authPanel = document.getElementById("authPanel");
+    const messagesList = document.getElementById("messagesList");
+    const messageForm = document.getElementById("messageForm");
+    const messageInput = document.getElementById("messageInput");
+    const userInfo = document.getElementById("userInfo");
+    const displayNameInput = document.getElementById("displayNameInput");
+
+    const fields = {
+      apiKey: document.getElementById("cfgApiKey"),
+      authDomain: document.getElementById("cfgAuthDomain"),
+      projectId: document.getElementById("cfgProjectId"),
+      storageBucket: document.getElementById("cfgStorageBucket"),
+      messagingSenderId: document.getElementById("cfgMessagingSenderId"),
+      appId: document.getElementById("cfgAppId"),
+      measurementId: document.getElementById("cfgMeasurementId")
+    };
+
+    function setStatus(text, online = false) {
+      statusText.textContent = text;
+      statusDot.classList.toggle("online", online);
+    }
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_CFG_KEY) || "null");
+        return { ...DEFAULT_CONFIG, ...(saved || {}) };
+      } catch {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    function populateConfigInputs(cfg) {
+      Object.keys(fields).forEach((key) => {
+        fields[key].value = cfg[key] || "";
+      });
+    }
+
+    function readConfigFromInputs() {
+      return {
+        apiKey: fields.apiKey.value.trim(),
+        authDomain: fields.authDomain.value.trim(),
+        projectId: fields.projectId.value.trim(),
+        storageBucket: fields.storageBucket.value.trim(),
+        messagingSenderId: fields.messagingSenderId.value.trim(),
+        appId: fields.appId.value.trim(),
+        measurementId: fields.measurementId.value.trim()
+      };
+    }
+
+    function getDisplayName() {
+      const saved = localStorage.getItem(STORAGE_NAME_KEY);
+      if (saved && saved.trim()) return saved.trim();
+      if (auth?.currentUser?.displayName) return auth.currentUser.displayName;
+      if (auth?.currentUser?.email) return auth.currentUser.email.split("@")[0];
+      return "Guest";
+    }
+
+    function renderMessages(snapshot) {
+      const currentUid = auth?.currentUser?.uid || "";
+      if (snapshot.empty) {
+        messagesList.innerHTML = `<div class="empty-state">No messages yet. First message pampi chuddam!</div>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const isMine = currentUid && data.uid === currentUid;
+
+        const card = document.createElement("div");
+        card.className = `msg${isMine ? " mine" : ""}`;
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+
+        const sender = document.createElement("span");
+        sender.textContent = data.senderName || "User";
+
+        const time = document.createElement("span");
+        if (data.createdAt?.toDate) {
+          time.textContent = data.createdAt.toDate().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } else {
+          time.textContent = "sending...";
+        }
+
+        meta.appendChild(sender);
+        meta.appendChild(time);
+
+        const text = document.createElement("div");
+        text.className = "msg-text";
+        text.textContent = data.text || "";
+
+        card.appendChild(meta);
+        card.appendChild(text);
+        frag.appendChild(card);
+      });
+
+      messagesList.innerHTML = "";
+      messagesList.appendChild(frag);
+      messagesList.scrollTop = messagesList.scrollHeight;
+    }
+
+    function subscribeToMessages() {
+      if (unsubscribeMessages) {
+        unsubscribeMessages();
+        unsubscribeMessages = null;
+      }
+      if (!db) return;
+
+      const q = query(
+        collection(db, "thodu_messages"),
+        orderBy("createdAt", "asc"),
+        limit(100)
+      );
+
+      unsubscribeMessages = onSnapshot(
+        q,
+        (snap) => {
+          setStatus(`Connected (${cfgProjectLabel()})`, true);
+          renderMessages(snap);
+        },
+        (err) => {
+          setStatus("Firestore error — check Rules/Config", false);
+          messagesList.innerHTML = `<div class="empty-state">Cloud sync issue: ${err.message}</div>`;
+        }
+      );
+    }
+
+    function cfgProjectLabel() {
+      return loadConfig().projectId || "thodu-app";
+    }
+
+    async function initCloud() {
+      const cfg = loadConfig();
+      populateConfigInputs(cfg);
+
+      if (!cfg.apiKey || !cfg.projectId || !cfg.appId) {
+        setStatus("Add Firebase keys in ⚙️ Settings", false);
+        return;
+      }
+
+      setStatus("Connecting to Firebase...", false);
+
+      if (unsubscribeAuth) {
+        unsubscribeAuth();
+        unsubscribeAuth = null;
+      }
+      if (unsubscribeMessages) {
+        unsubscribeMessages();
+        unsubscribeMessages = null;
+      }
+
+      for (const existingApp of getApps()) {
+        await deleteApp(existingApp);
+      }
+
+      try {
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+          if (user) {
+            const label = user.isAnonymous
+              ? `Anonymous (${getDisplayName()})`
+              : `${user.email} (${getDisplayName()})`;
+            userInfo.textContent = `Signed in: ${label}`;
+            subscribeToMessages();
+          } else {
+            try {
+              await signInAnonymously(auth);
+            } catch (err) {
+              setStatus("Enable Anonymous Auth in Firebase", false);
+              userInfo.textContent = `Auth note: ${err.message}`;
+            }
+          }
+        });
+      } catch (err) {
+        setStatus("Invalid Firebase Config", false);
+        userInfo.textContent = err.message;
+      }
+    }
+
+    document.getElementById("settingsToggleBtn").addEventListener("click", () => {
+      settingsPanel.classList.toggle("open");
+      authPanel.classList.remove("open");
+    });
+
+    document.getElementById("authToggleBtn").addEventListener("click", () => {
+      authPanel.classList.toggle("open");
+      settingsPanel.classList.remove("open");
+      displayNameInput.value = getDisplayName();
+    });
+
+    document.getElementById("saveConfigBtn").addEventListener("click", async () => {
+      const nextCfg = readConfigFromInputs();
+      localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(nextCfg));
+      settingsPanel.classList.remove("open");
+      await initCloud();
+    });
+
+    document.getElementById("resetConfigBtn").addEventListener("click", async () => {
+      localStorage.removeItem(STORAGE_CFG_KEY);
+      await initCloud();
+    });
+
+    document.getElementById("saveNameBtn").addEventListener("click", async () => {
+      const name = displayNameInput.value.trim();
+      if (!name) return;
+      localStorage.setItem(STORAGE_NAME_KEY, name);
+      if (auth?.currentUser) {
+        try {
+          await updateProfile(auth.currentUser, { displayName: name });
+        } catch {}
+      }
+      userInfo.textContent = `Display name updated: ${name}`;
+    });
+
+    document.getElementById("anonSignInBtn").addEventListener("click", async () => {
+      if (!auth) return;
+      try {
+        await signInAnonymously(auth);
+      } catch (err) {
+        userInfo.textContent = err.message;
+      }
+    });
+
+    document.getElementById("emailSignInBtn").addEventListener("click", async () => {
+      if (!auth) return;
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      if (!email || password.length < 6) {
+        userInfo.textContent = "Valid email & 6+ char password ivvu.";
+        return;
+      }
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        if (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") {
+          try {
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            const name = displayNameInput.value.trim();
+            if (name) {
+              localStorage.setItem(STORAGE_NAME_KEY, name);
+              await updateProfile(cred.user, { displayName: name });
+            }
+          } catch (createErr) {
+            userInfo.textContent = createErr.message;
+          }
+        } else {
+          userInfo.textContent = err.message;
+        }
+      }
+    });
+
+    messageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text) return;
+
+      if (!db || !auth?.currentUser) {
+        setStatus("Cloud not connected yet", false);
+        return;
+      }
+
+      messageInput.value = "";
+      try {
+        await addDoc(collection(db, "thodu_messages"), {
+          text,
+          uid: auth.currentUser.uid,
+          senderName: getDisplayName(),
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        setStatus("Send failed — check Firestore rules", false);
+        messageInput.value = text;
+      }
+    });
+
+    initCloud();
+  </script>
+</body>
+</html>

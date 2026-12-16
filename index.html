@@ -108,7 +108,7 @@
       font-weight: 800; text-decoration: underline; cursor: pointer; font-size: 12px; flex-shrink: 0;
     }
 
-    /* Collapsible Panels (Settings / Account / Safety) */
+    /* Collapsible Panels */
     .drawer {
       display: none;
       background: var(--card-soft);
@@ -217,21 +217,55 @@
     }
     .connect-cta:hover { background: var(--primary-hover); }
 
-    /* Live Chat View */
+    /* Live Chat & Voice Call View */
     .chat-view { display: none; flex-direction: column; flex: 1; min-height: 360px; }
     .chat-view.active { display: flex; }
     .lobby-view.hidden { display: none; }
 
     .chat-header-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--accent-soft); padding: 10px 12px; border-radius: 12px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--accent-soft); padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
     }
     .chat-room-info { font-size: 12px; font-weight: 800; color: var(--primary); }
     .chat-room-sub { font-size: 11px; color: var(--accent-text); }
+    .chat-header-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .call-btn {
+      background: var(--green); color: #fff; border: none;
+      border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .call-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .leave-btn {
       background: #fff; border: 1px solid var(--border); color: var(--danger);
-      border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+      border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
+
+    /* Voice Call Bar */
+    .call-panel {
+      display: none;
+      background: #143d33;
+      color: #fff;
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .call-panel.active { display: flex; }
+    .call-panel.ringing { background: #1e3a8a; }
+    .call-status-title { font-size: 12px; font-weight: 800; }
+    .call-status-sub { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+    .call-controls { display: flex; align-items: center; gap: 6px; }
+    .c-ctrl {
+      border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .c-accept { background: #22c55e; color: #fff; }
+    .c-mute { background: rgba(255,255,255,0.18); color: #fff; }
+    .c-mute.muted { background: #f59e0b; color: #111; }
+    .c-end { background: #ef4444; color: #fff; }
 
     .messages-area {
       flex: 1;
@@ -240,7 +274,7 @@
       flex-direction: column;
       gap: 8px;
       padding: 4px 2px 10px;
-      max-height: 48vh;
+      max-height: 45vh;
     }
     .empty-chat {
       text-align: center; color: var(--muted); font-size: 12px; padding: 28px 12px; line-height: 1.5;
@@ -457,18 +491,31 @@
         <button class="connect-cta" id="startChatBtn">లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →</button>
       </div>
 
-      <!-- Active Chat View -->
+      <!-- Active Chat & Voice Call View -->
       <div class="chat-view" id="chatView">
         <div class="chat-header-bar">
           <div>
             <div class="chat-room-info" id="activeRoomTitle">Room: thodu-telugu-1 • Heavy</div>
             <div class="chat-room-sub" id="activeRoleSub">Connected as Seeker</div>
           </div>
-          <button class="leave-btn" id="leaveChatBtn">← Back</button>
+          <div class="chat-header-btns">
+            <button class="call-btn" id="startCallBtn">📞 Call</button>
+            <button class="leave-btn" id="leaveChatBtn">← Back</button>
+          </div>
         </div>
 
+        <!-- Live Voice Call Panel -->
+        <div class="call-panel" id="callPanel">
+          <div>
+            <div class="call-status-title" id="callStatusTitle">📞 Voice Call</div>
+            <div class="call-status-sub" id="callStatusSub">Connecting audio...</div>
+          </div>
+          <div class="call-controls" id="callControls"></div>
+        </div>
+        <audio id="remoteAudio" autoplay playsinline></audio>
+
         <div class="messages-area" id="messagesArea">
-          <div class="empty-chat">Cloud room ready! Kindha message type chesi matladadam start cheyyandi.</div>
+          <div class="empty-chat">Cloud room ready! Kindha message type chesi or top lo 📞 Call nokki matladandi.</div>
         </div>
 
         <form class="composer" id="messageForm">
@@ -516,7 +563,8 @@
       createUserWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp
+      getFirestore, collection, doc, addDoc, setDoc, getDoc, updateDoc, deleteDoc,
+      query, orderBy, limit, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const DEFAULT_CONFIG = {
@@ -526,6 +574,12 @@
       storageBucket: "thodu-app.firebasestorage.app",
       messagingSenderId: "380657407123",
       appId: "1:380657407123:web:1b42e26166d4a6c1066966"
+    };
+
+    const ICE_SERVERS = {
+      iceServers: [
+        { urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }
+      ]
     };
 
     const LANG_DATA = {
@@ -570,10 +624,14 @@
       mood: "Heavy",
       nickname: localStorage.getItem("thodu_nick") || "CalmRiver_79",
       user: null,
-      unsubMessages: null
+      activeRoom: "thodu-telugu-1",
+      unsubMessages: null,
+      unsubCall: null,
+      unsubCandidates: null
     };
 
     let app = null, auth = null, db = null;
+    let pc = null, localStream = null, isMuted = false, callTimer = null, callSeconds = 0;
 
     const $ = (id) => document.getElementById(id);
 
@@ -641,7 +699,7 @@
             setStatus(
               "ok",
               `Connected (${cfg.projectId})`,
-              `✅ Cloud live (${cfg.projectId}) • Real-time peer sync active`
+              `✅ Cloud live (${cfg.projectId}) • Chat & Voice Call ready`
             );
             updateUI();
           } else {
@@ -657,18 +715,205 @@
       }
     }
 
+    /* ================= WEBRTC VOICE CALL LOGIC ================= */
+    function formatDuration(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startCallTimer() {
+      stopCallTimer();
+      callSeconds = 0;
+      callTimer = setInterval(() => {
+        callSeconds++;
+        $("callStatusSub").textContent = `Connected • ${formatDuration(callSeconds)}`;
+      }, 1000);
+    }
+
+    function stopCallTimer() {
+      if (callTimer) clearInterval(callTimer);
+      callTimer = null;
+    }
+
+    function showCallUI(mode, title, sub, incomingData = null) {
+      const panel = $("callPanel");
+      const controls = $("callControls");
+      panel.classList.add("active");
+      panel.classList.toggle("ringing", mode === "incoming");
+      $("callStatusTitle").textContent = title;
+      $("callStatusSub").textContent = sub;
+      $("startCallBtn").disabled = true;
+
+      if (mode === "incoming") {
+        controls.innerHTML = `
+          <button class="c-ctrl c-accept" id="acceptCallBtn">Accept</button>
+          <button class="c-ctrl c-end" id="rejectCallBtn">Reject</button>
+        `;
+        $("acceptCallBtn").onclick = () => answerVoiceCall(incomingData);
+        $("rejectCallBtn").onclick = () => hangupVoiceCall(true);
+      } else {
+        controls.innerHTML = `
+          <button class="c-ctrl c-mute ${isMuted ? "muted" : ""}" id="muteCallBtn">${isMuted ? "Unmute" : "Mute"}</button>
+          <button class="c-ctrl c-end" id="endCallBtn">End</button>
+        `;
+        $("muteCallBtn").onclick = () => {
+          if (!localStream) return;
+          isMuted = !isMuted;
+          localStream.getAudioTracks().forEach((t) => (t.enabled = !isMuted));
+          const btn = $("muteCallBtn");
+          btn.textContent = isMuted ? "Unmute" : "Mute";
+          btn.classList.toggle("muted", isMuted);
+        };
+        $("endCallBtn").onclick = () => hangupVoiceCall(true);
+      }
+    }
+
+    function resetCallUI() {
+      stopCallTimer();
+      if (state.unsubCandidates) { state.unsubCandidates(); state.unsubCandidates = null; }
+      if (pc) { try { pc.close(); } catch {} pc = null; }
+      if (localStream) {
+        localStream.getTracks().forEach((t) => t.stop());
+        localStream = null;
+      }
+      isMuted = false;
+      $("remoteAudio").srcObject = null;
+      $("callPanel").classList.remove("active", "ringing");
+      $("startCallBtn").disabled = false;
+    }
+
+    async function setupPeerConnection(callDocRef, localCandColName, remoteCandColName) {
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      pc = new RTCPeerConnection(ICE_SERVERS);
+
+      localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
+
+      const remoteStream = new MediaStream();
+      $("remoteAudio").srcObject = remoteStream;
+      pc.ontrack = (event) => {
+        event.streams[0].getTracks().forEach((track) => remoteStream.addTrack(track));
+      };
+
+      const localCandRef = collection(callDocRef, localCandColName);
+      pc.onicecandidate = (event) => {
+        if (event.candidate) {
+          addDoc(localCandRef, event.candidate.toJSON()).catch(() => {});
+        }
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (!pc) return;
+        if (pc.connectionState === "connected") {
+          $("callPanel").classList.remove("ringing");
+          $("callStatusTitle").textContent = "🎙️ Live Voice Call Active";
+          startCallTimer();
+        } else if (["disconnected", "failed", "closed"].includes(pc.connectionState)) {
+          hangupVoiceCall(true);
+        }
+      };
+
+      const remoteCandRef = collection(callDocRef, remoteCandColName);
+      state.unsubCandidates = onSnapshot(remoteCandRef, (snap) => {
+        snap.docChanges().forEach((change) => {
+          if (change.type === "added" && pc) {
+            pc.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(() => {});
+          }
+        });
+      });
+    }
+
+    async function startVoiceCall() {
+      if (!db || !state.user) return;
+      try {
+        const callDocRef = doc(db, "rooms", state.activeRoom, "calls", "active");
+        showCallUI("outgoing", `📞 Calling room ${state.activeRoom}...`, "Waiting for peer to accept...");
+        await setupPeerConnection(callDocRef, "callerCandidates", "calleeCandidates");
+
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+
+        await setDoc(callDocRef, {
+          status: "ringing",
+          callerUid: state.user.uid,
+          callerName: state.nickname,
+          offer: { type: offer.type, sdp: offer.sdp },
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        resetCallUI();
+        alert("Mic permission or call start error: " + err.message);
+      }
+    }
+
+    async function answerVoiceCall(callData) {
+      if (!db || !state.user || !callData?.offer) return;
+      try {
+        const callDocRef = doc(db, "rooms", state.activeRoom, "calls", "active");
+        showCallUI("active", "🎙️ Connecting Voice...", "Setting up audio...");
+        await setupPeerConnection(callDocRef, "calleeCandidates", "callerCandidates");
+
+        await pc.setRemoteDescription(new RTCSessionDescription(callData.offer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+
+        await updateDoc(callDocRef, {
+          status: "connected",
+          calleeUid: state.user.uid,
+          calleeName: state.nickname,
+          answer: { type: answer.type, sdp: answer.sdp }
+        });
+      } catch (err) {
+        resetCallUI();
+        alert("Call accept error: " + err.message);
+      }
+    }
+
+    async function hangupVoiceCall(updateRemote = true) {
+      const room = state.activeRoom;
+      resetCallUI();
+      if (updateRemote && db && room) {
+        try {
+          const callDocRef = doc(db, "rooms", room, "calls", "active");
+          await setDoc(callDocRef, { status: "ended", endedAt: serverTimestamp() });
+        } catch {}
+      }
+    }
+
+    function listenForRoomCalls(room) {
+      if (state.unsubCall) state.unsubCall();
+      const callDocRef = doc(db, "rooms", room, "calls", "active");
+      state.unsubCall = onSnapshot(callDocRef, async (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+
+        if (data.status === "ringing" && data.callerUid !== state.user.uid && !pc) {
+          showCallUI("incoming", `📲 Incoming Call from ${data.callerName || "Peer"}`, "Tap Accept to talk", data);
+        } else if (data.status === "connected" && data.callerUid === state.user.uid && pc && data.answer && !pc.currentRemoteDescription) {
+          await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+        } else if (data.status === "ended") {
+          if (pc || $("callPanel").classList.contains("active")) {
+            resetCallUI();
+          }
+        }
+      });
+    }
+
+    /* ================= CHAT ROOM LOGIC ================= */
     function openChatRoom() {
       if (!db || !state.user) {
         alert("Cloud connection ready ayye varaku 2 seconds aagi malli try cheyyandi.");
         return;
       }
       const room = ($("roomCodeInput").value || LANG_DATA[state.lang].roomDefault).trim();
+      state.activeRoom = room;
       $("lobbyView").classList.add("hidden");
       $("chatView").classList.add("active");
       $("activeRoomTitle").textContent = `Room: ${room} • ${state.mood}`;
       $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
 
       if (state.unsubMessages) state.unsubMessages();
+      listenForRoomCalls(room);
 
       const msgsRef = collection(db, "rooms", room, "messages");
       const q = query(msgsRef, orderBy("createdAt", "asc"), limit(100));
@@ -677,7 +922,7 @@
         const area = $("messagesArea");
         area.innerHTML = "";
         if (snap.empty) {
-          area.innerHTML = `<div class="empty-chat">Room <strong>${room}</strong> lo inka messages levu. Mee manasulo unnadhi ikkada share cheyyandi.</div>`;
+          area.innerHTML = `<div class="empty-chat">Room <strong>${room}</strong> lo inka messages levu. Message rayandi leda top lo <strong>📞 Call</strong> nokkandi.</div>`;
           return;
         }
         snap.forEach((docSnap) => {
@@ -690,7 +935,7 @@
           div.className = "msg-bubble " + (isMe ? "me" : "other");
           div.innerHTML = `
             <div class="msg-meta">
-              <span>${d.sender || "Guest"} (${d.role || "Peer"})</span>
+              <span>${escapeHtml(d.sender || "Guest")} (${escapeHtml(d.role || "Peer")})</span>
               <span>${timeStr}</span>
             </div>
             <div>${escapeHtml(d.text || "")}</div>
@@ -732,9 +977,12 @@
     });
 
     $("startChatBtn").addEventListener("click", openChatRoom);
+    $("startCallBtn").addEventListener("click", startVoiceCall);
 
-    $("leaveChatBtn").addEventListener("click", () => {
+    $("leaveChatBtn").addEventListener("click", async () => {
+      await hangupVoiceCall(true);
       if (state.unsubMessages) state.unsubMessages();
+      if (state.unsubCall) state.unsubCall();
       $("chatView").classList.remove("active");
       $("lobbyView").classList.remove("hidden");
     });
@@ -745,9 +993,8 @@
       const text = input.value.trim();
       if (!text || !db || !state.user) return;
       input.value = "";
-      const room = ($("roomCodeInput").value || LANG_DATA[state.lang].roomDefault).trim();
       try {
-        await addDoc(collection(db, "rooms", room, "messages"), {
+        await addDoc(collection(db, "rooms", state.activeRoom, "messages"), {
           text,
           sender: state.nickname,
           role: state.role,
@@ -815,6 +1062,7 @@
     });
 
     $("logoutBtn").addEventListener("click", async () => {
+      await hangupVoiceCall(true);
       if (!auth) return;
       await signOut(auth);
       alert("Logged out. Reconnecting guest session...");

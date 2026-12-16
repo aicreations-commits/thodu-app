@@ -1156,7 +1156,7 @@
       appendLocalBubble("AI Thodu", "24/7 Companion", getAiGreeting(), false, true);
     }
 
-    /* ================= DETERMINISTIC SEEKER <-> LISTENER MATCHING ================= */
+    /* ================= DETERMINISTIC PEER MATCHING ================= */
     async function cancelAutoMatch() {
       state.isMatching = false;
       if (matchFallbackTimer) { clearTimeout(matchFallbackTimer); matchFallbackTimer = null; }
@@ -1191,13 +1191,13 @@
       $("matchingTitle").textContent = state.role === "Seeker"
         ? "🔍 Searching for an online Listener..."
         : "🔍 Searching for a Seeker to support...";
-      $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo active ${targetRole} kosam chusthunnam...`;
+      $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo active peer kosam chusthunnam...`;
 
       if (matchFallbackTimer) clearTimeout(matchFallbackTimer);
       matchFallbackTimer = setTimeout(() => {
         if (state.isMatching) {
-          $("matchingTitle").textContent = `⏳ Live ${targetRole}s prasthutham busy ga unnaru`;
-          $("matchingSub").textContent = `Meeru wait cheyyachu, leda ventane 💚 Talk with AI Thodu or Open Lounge loki vellochu!`;
+          $("matchingTitle").textContent = "⏳ Live peer connect avvadaniki konchem time paduthondi";
+          $("matchingSub").textContent = "Meeru 💚 Talk with AI Thodu or 🌐 Open Lounge loki ventane vellochu!";
         }
       }, 15000);
 
@@ -1225,29 +1225,31 @@
         if (!state.isMatching) return;
 
         let myDoc = null;
-        let candidate = null;
+        let preferredCandidate = null;
+        let anyOtherWaiting = null;
 
         snap.forEach((d) => {
           const data = d.data();
           if (data.uid === state.user.uid) {
             myDoc = data;
           } else if (
-            data.lang === state.lang &&
+            data.uid !== state.user.uid &&
             data.status === "waiting" &&
-            data.role === targetRole &&
-            Date.now() - (data.createdAt || 0) < 300000
+            data.lang === state.lang
           ) {
-            candidate = data;
+            if (!anyOtherWaiting) anyOtherWaiting = data;
+            if (data.role === targetRole) preferredCandidate = data;
           }
         });
 
         if (myDoc && myDoc.status === "matched" && myDoc.roomId) {
-          const partnerName = myDoc.partnerName || targetRole;
+          const partnerName = myDoc.partnerName || "Peer";
           await cancelAutoMatch();
           enterRoom(myDoc.roomId, `Connected with ${partnerName}`);
           return;
         }
 
+        const candidate = preferredCandidate || anyOtherWaiting;
         if (candidate && myDoc && myDoc.status === "waiting") {
           const sharedRoom = "room_" + [state.user.uid, candidate.uid].sort().join("_");
           try {
@@ -1261,12 +1263,12 @@
               ...myDoc,
               status: "matched",
               roomId: sharedRoom,
-              partnerName: candidate.nickname || targetRole
+              partnerName: candidate.nickname || "Peer"
             });
             await cancelAutoMatch();
-            enterRoom(sharedRoom, `Connected with ${candidate.nickname || targetRole}`);
+            enterRoom(sharedRoom, `Connected with ${candidate.nickname || "Peer"}`);
           } catch (err) {
-            showToast("Match update blocked: " + err.message);
+            showToast("Match update error: " + err.message);
           }
         }
       }, (err) => {

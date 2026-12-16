@@ -146,23 +146,69 @@
     /* Main Content Area */
     .content { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
 
-    /* Login Gate Screen */
-    .login-gate {
+    /* 0. Welcome Screen (First Screen on Open) */
+    .welcome-screen {
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex: 1;
+      gap: 14px;
+      padding: 20px 12px;
+    }
+    .welcome-screen.hidden { display: none; }
+    .welcome-logo-ring {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 0 0 10px var(--accent-soft), 0 14px 28px rgba(20, 61, 51, 0.18);
+      animation: softPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .welcome-title { font-size: 22px; font-weight: 800; color: var(--primary); letter-spacing: -0.2px; }
+    .welcome-sub { font-size: 13px; color: var(--muted); line-height: 1.5; max-width: 310px; }
+    .welcome-cta {
+      margin-top: 6px;
+      width: 100%;
+      max-width: 300px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .welcome-cta:hover { background: var(--primary-hover); }
+
+    /* 1. Login Gate Screen */
+    .login-gate {
+      display: none;
       flex-direction: column;
       gap: 12px;
       flex: 1;
       justify-content: center;
     }
-    .login-gate.hidden { display: none; }
+    .login-gate.active { display: flex; }
     .hero-card {
       background: var(--accent-soft);
       border: 1px solid #cce3dc;
       border-radius: 18px;
-      padding: 16px;
+      padding: 15px;
       text-align: center;
     }
-    .hero-card h2 { font-size: 17px; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
+    .hero-card h2 { font-size: 16.5px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
     .hero-card p { font-size: 12.5px; color: var(--accent-text); line-height: 1.45; }
 
     .auth-card {
@@ -444,7 +490,7 @@
           <div class="brand-title">Thodu • తోడు</div>
           <div class="status-line">
             <span class="dot" id="statusDot"></span>
-            <span id="statusText">Login Required</span>
+            <span id="statusText">Welcome</span>
           </div>
         </div>
       </div>
@@ -461,7 +507,7 @@
 
     <!-- Live Online Presence Banner -->
     <div class="cloud-banner warn" id="cloudBanner">
-      <span id="bannerMsg">🔒 Login to unlock Chat & Voice Call</span>
+      <span id="bannerMsg">✨ Welcome to Thodu • తోడు</span>
     </div>
 
     <!-- Clean Inline Toast -->
@@ -493,7 +539,15 @@
 
     <!-- Main Body -->
     <div class="content">
-      <!-- 1. LOGIN GATE SCREEN (Shown First Until User Logs In) -->
+      <!-- 0. WELCOME SPLASH SCREEN (Shown First on Open) -->
+      <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-logo-ring">♡</div>
+        <div class="welcome-title">Welcome to Thodu</div>
+        <div class="welcome-sub">మీ మనసులో ఉన్న మాటలు పంచుకోవడానికి ఒక సురక్షితమైన తోడు. ముందు Login అయ్యి Chat & Call లోకి వెళ్లండి.</div>
+        <button class="welcome-cta" id="enterLoginBtn">Continue to Login →</button>
+      </div>
+
+      <!-- 1. LOGIN GATE SCREEN (Shown After Clicking Continue to Login) -->
       <div class="login-gate" id="loginGate">
         <div class="hero-card">
           <h2>Thodu (తోడు) కి స్వాగతం 💚</h2>
@@ -767,8 +821,18 @@
       if (bannerText) $("bannerMsg").textContent = bannerText;
     }
 
+    function showWelcomeScreen() {
+      $("welcomeScreen").classList.remove("hidden");
+      $("loginGate").classList.remove("active");
+      $("lobbyView").classList.remove("active");
+      $("chatView").classList.remove("active");
+      $("logoutBtn").style.display = "none";
+      setStatus("", "Welcome", "✨ Welcome to Thodu • తోడు");
+    }
+
     function showLoginGate() {
-      $("loginGate").classList.remove("hidden");
+      $("welcomeScreen").classList.add("hidden");
+      $("loginGate").classList.add("active");
       $("lobbyView").classList.remove("active");
       $("chatView").classList.remove("active");
       $("logoutBtn").style.display = "none";
@@ -777,7 +841,8 @@
     }
 
     function showLobby() {
-      $("loginGate").classList.add("hidden");
+      $("welcomeScreen").classList.add("hidden");
+      $("loginGate").classList.remove("active");
       $("chatView").classList.remove("active");
       $("lobbyView").classList.add("active");
       $("logoutBtn").style.display = "inline-block";
@@ -867,7 +932,7 @@
             if (heartbeatTimer) clearInterval(heartbeatTimer);
             if (state.unsubPresence) { state.unsubPresence(); state.unsubPresence = null; }
             $("authStateInfo").textContent = "Not signed in";
-            showLoginGate();
+            showWelcomeScreen();
           }
         });
       } catch (err) {
@@ -1154,7 +1219,8 @@
     /* ================= CHAT ROOM LOGIC ================= */
     function enterRoom(roomId, headerLabel) {
       state.activeRoom = roomId;
-      $("loginGate").classList.add("hidden");
+      $("welcomeScreen").classList.add("hidden");
+      $("loginGate").classList.remove("active");
       $("lobbyView").classList.remove("active");
       $("chatView").classList.add("active");
       $("activeRoomTitle").textContent = `${headerLabel} • ${state.mood}`;
@@ -1199,6 +1265,11 @@
     function escapeHtml(str) {
       return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
+
+    // Welcome -> Login Gate button
+    $("enterLoginBtn").addEventListener("click", () => {
+      showLoginGate();
+    });
 
     // Event Listeners
     document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -1263,7 +1334,8 @@
     // Drawers & Modals
     $("toggleAccountBtn").addEventListener("click", () => {
       if (!state.user) {
-        showToast("Kindha nickname enter chesi sign in avvandi.");
+        showLoginGate();
+        showToast("Mundhu login details enter cheyyandi.");
         return;
       }
       $("accountDrawer").classList.toggle("open");
@@ -1350,8 +1422,8 @@
         try { await signOut(auth); } catch {}
       }
       $("accountDrawer").classList.remove("open");
-      showLoginGate();
-      showToast("Logged out. Nickname enter chesi malli login avvandi.");
+      showWelcomeScreen();
+      showToast("Logged out.");
     });
 
     // Boot

@@ -7,14 +7,17 @@
   <style>
     :root {
       --bg: #f4f1ea;
-      --card: #ffffff;
-      --card-soft: #faf8f4;
+      --card: #f9f6ef;
+      --card-white: #ffffff;
+      --card-soft: #f5f1e8;
       --border: #e5dfd3;
-      --text: #1c2421;
-      --muted: #616d68;
+      --text: #163a30;
+      --muted: #5a6a64;
       --primary: #143d33;
       --primary-hover: #0e2e26;
-      --accent-soft: #e8f3ef;
+      --terracotta: #d46a34;
+      --sage: #84a592;
+      --accent-soft: #e8f2ed;
       --accent-text: #17614e;
       --heavy-bg: #f9ebe4;
       --heavy-border: #d9825b;
@@ -41,21 +44,22 @@
 
     /* Top Header */
     .topbar {
-      padding: 12px 12px 10px;
+      padding: 11px 12px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       border-bottom: 1px solid var(--border);
-      background: var(--card);
+      background: var(--card-white);
     }
     .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
     .brand-logo {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: var(--primary); color: #fff;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--card); border: 1.5px solid #d7cfc0;
       display: flex; align-items: center; justify-content: center;
-      font-size: 16px; flex-shrink: 0;
+      flex-shrink: 0; overflow: hidden; padding: 3px;
     }
+    .brand-logo svg { width: 100%; height: 100%; display: block; }
     .brand-text { min-width: 0; }
     .brand-title { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.15; white-space: nowrap; }
     .status-line { font-size: 10.5px; color: var(--muted); display: flex; align-items: center; gap: 4px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -121,7 +125,7 @@
     /* Collapsible Panels */
     .drawer {
       display: none;
-      background: var(--card-soft);
+      background: var(--card-white);
       border-bottom: 1px solid var(--border);
       padding: 14px 16px;
       gap: 10px;
@@ -146,7 +150,7 @@
     /* Main Content Area */
     .content { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
 
-    /* 0. Welcome Screen (First Screen on Open) */
+    /* 0. WELCOME SCREEN WITH SIGNATURE THODU LOGO */
     .welcome-screen {
       display: flex;
       flex-direction: column;
@@ -154,41 +158,63 @@
       justify-content: center;
       text-align: center;
       flex: 1;
-      gap: 14px;
-      padding: 20px 12px;
+      gap: 10px;
+      padding: 18px 10px;
     }
     .welcome-screen.hidden { display: none; }
-    .welcome-logo-ring {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
+    .welcome-emblem {
+      width: 168px;
+      height: 148px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 36px;
-      box-shadow: 0 0 0 10px var(--accent-soft), 0 14px 28px rgba(20, 61, 51, 0.18);
-      animation: softPulse 2.4s ease-in-out infinite;
+      animation: gentleFloat 3s ease-in-out infinite;
     }
-    @keyframes softPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
+    .welcome-emblem svg { width: 100%; height: 100%; overflow: visible; }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
     }
-    .welcome-title { font-size: 22px; font-weight: 800; color: var(--primary); letter-spacing: -0.2px; }
-    .welcome-sub { font-size: 13px; color: var(--muted); line-height: 1.5; max-width: 310px; }
-    .welcome-cta {
-      margin-top: 6px;
-      width: 100%;
+    .welcome-kicker {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.2px;
+      margin-top: 2px;
+    }
+    .welcome-brand-en {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.05;
+      letter-spacing: -0.5px;
+    }
+    .welcome-brand-te {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+    .welcome-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
       max-width: 300px;
+      margin-bottom: 6px;
+    }
+    .welcome-cta {
+      width: 100%;
+      max-width: 310px;
       background: var(--primary);
       color: #fff;
       border: none;
       border-radius: 14px;
-      padding: 13px 16px;
-      font-size: 14px;
+      padding: 14px 18px;
+      font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 8px 20px rgba(20, 61, 51, 0.16);
     }
     .welcome-cta:hover { background: var(--primary-hover); }
 
@@ -205,7 +231,7 @@
       background: var(--accent-soft);
       border: 1px solid #cce3dc;
       border-radius: 18px;
-      padding: 15px;
+      padding: 14px;
       text-align: center;
     }
     .hero-card h2 { font-size: 16.5px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
@@ -215,7 +241,7 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 14px;
-      background: var(--card-soft);
+      background: var(--card-white);
       display: flex;
       flex-direction: column;
       gap: 9px;
@@ -251,13 +277,13 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 13px;
-      background: #fff;
+      background: var(--card-white);
     }
     .section-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; color: var(--text); }
     .mood-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .mood-card {
       border: 1.5px solid var(--border);
-      background: var(--card-soft);
+      background: var(--card);
       border-radius: 14px;
       padding: 11px 9px;
       display: flex;
@@ -292,7 +318,7 @@
     /* Optional Private Room Code Input */
     .room-box {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--card-soft); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px;
+      background: var(--card-white); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px;
     }
     .room-box span { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
     .room-box input {
@@ -409,7 +435,7 @@
     }
     .msg-bubble.other {
       align-self: flex-start;
-      background: var(--card-soft);
+      background: var(--card-white);
       border: 1px solid var(--border);
       color: var(--text);
       border-bottom-left-radius: 4px;
@@ -428,7 +454,7 @@
     }
     .composer input {
       flex: 1; padding: 11px 12px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--card-soft); font-size: 13px; outline: none;
+      border: 1px solid var(--border); background: var(--card-white); font-size: 13px; outline: none;
     }
     .composer button {
       background: var(--primary); color: #fff; border: none; border-radius: 12px;
@@ -443,7 +469,7 @@
       align-items: center;
       justify-content: space-between;
       font-size: 12px;
-      background: var(--card-soft);
+      background: var(--card-white);
     }
     .footer-left { color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 5px; }
     .footer-links { display: flex; align-items: center; gap: 12px; }
@@ -463,7 +489,7 @@
     }
     .modal-card h3 { font-size: 16px; font-weight: 800; color: var(--sos); }
     .helpline-item {
-      background: var(--card-soft); border: 1px solid var(--border);
+      background: var(--card); border: 1px solid var(--border);
       border-radius: 12px; padding: 10px 12px; font-size: 13px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
@@ -482,10 +508,27 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
+    <!-- Top Header with Signature Thodu Logo -->
     <div class="topbar">
       <div class="brand">
-        <div class="brand-logo">♡</div>
+        <div class="brand-logo" aria-label="Thodu Logo">
+          <svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Top Sprout Leaves -->
+            <path d="M108 42 C108 26, 94 18, 86 18 C86 30, 96 40, 108 42 Z" fill="#84a592"/>
+            <path d="M112 40 C114 22, 128 12, 138 12 C136 26, 124 38, 112 40 Z" fill="#84a592"/>
+            <!-- Bottom Sprout Leaves -->
+            <path d="M108 158 C104 174, 90 184, 80 184 C82 170, 94 160, 108 158 Z" fill="#84a592"/>
+            <path d="M112 160 C116 172, 128 178, 136 178 C134 166, 124 160, 112 160 Z" fill="#84a592"/>
+            <!-- Left Forest Green Infinity Loop & Embracing Figure -->
+            <path d="M104 46 C72 22, 24 44, 24 96 C24 146, 70 168, 106 138 L132 114 C144 102, 144 82, 130 72 L120 64" stroke="#143d33" stroke-width="14" stroke-linecap="round"/>
+            <circle cx="66" cy="70" r="13" fill="#143d33"/>
+            <path d="M48 134 C46 106, 54 88, 68 88 C78 88, 84 100, 98 112 C104 117, 102 124, 94 122 C84 119, 78 114, 74 110 L74 138 Z" fill="#143d33"/>
+            <!-- Right Terracotta Infinity Loop & Embracing Figure -->
+            <path d="M116 154 C148 178, 196 156, 196 104 C196 54, 150 32, 114 62 L88 86 C76 98, 76 118, 90 128 L100 136" stroke="#d46a34" stroke-width="14" stroke-linecap="round"/>
+            <circle cx="154" cy="70" r="13" fill="#d46a34"/>
+            <path d="M172 134 C174 106, 166 88, 152 88 C142 88, 136 100, 122 112 C116 117, 118 124, 126 122 C136 119, 142 114, 146 110 L146 138 Z" fill="#d46a34"/>
+          </svg>
+        </div>
         <div class="brand-text">
           <div class="brand-title">Thodu • తోడు</div>
           <div class="status-line">
@@ -539,11 +582,37 @@
 
     <!-- Main Body -->
     <div class="content">
-      <!-- 0. WELCOME SPLASH SCREEN (Shown First on Open) -->
+      <!-- 0. WELCOME SPLASH SCREEN WITH SIGNATURE THODU LOGO -->
       <div class="welcome-screen" id="welcomeScreen">
-        <div class="welcome-logo-ring">♡</div>
-        <div class="welcome-title">Welcome to Thodu</div>
-        <div class="welcome-sub">మీ మనసులో ఉన్న మాటలు పంచుకోవడానికి ఒక సురక్షితమైన తోడు. ముందు Login అయ్యి Chat & Call లోకి వెళ్లండి.</div>
+        <div class="welcome-emblem" aria-label="Thodu Embracing Heart Logo">
+          <svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Top Sprout Leaves -->
+            <path d="M108 42 C108 26, 94 18, 86 18 C86 30, 96 40, 108 42 Z" fill="#84a592"/>
+            <path d="M112 40 C114 22, 128 12, 138 12 C136 26, 124 38, 112 40 Z" fill="#84a592"/>
+            <!-- Bottom Sprout Leaves -->
+            <path d="M108 158 C104 174, 90 184, 80 184 C82 170, 94 160, 108 158 Z" fill="#84a592"/>
+            <path d="M112 160 C116 172, 128 178, 136 178 C134 166, 124 160, 112 160 Z" fill="#84a592"/>
+            <!-- Left Forest Green Infinity Loop & Embracing Figure -->
+            <path d="M104 46 C72 22, 24 44, 24 96 C24 146, 70 168, 106 138 L132 114 C144 102, 144 82, 130 72 L120 64" stroke="#143d33" stroke-width="13" stroke-linecap="round"/>
+            <circle cx="66" cy="70" r="12.5" fill="#143d33"/>
+            <path d="M48 134 C46 106, 54 88, 68 88 C78 88, 84 100, 98 112 C104 117, 102 124, 94 122 C84 119, 78 114, 74 110 L74 138 Z" fill="#143d33"/>
+            <!-- Left Supportive Hand -->
+            <path d="M30 116 C36 128, 48 136, 62 140" stroke="#f9f6ef" stroke-width="3" stroke-linecap="round"/>
+            <path d="M34 123 C40 133, 50 140, 61 144" stroke="#f9f6ef" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Right Terracotta Infinity Loop & Embracing Figure -->
+            <path d="M116 154 C148 178, 196 156, 196 104 C196 54, 150 32, 114 62 L88 86 C76 98, 76 118, 90 128 L100 136" stroke="#d46a34" stroke-width="13" stroke-linecap="round"/>
+            <circle cx="154" cy="70" r="12.5" fill="#d46a34"/>
+            <path d="M172 134 C174 106, 166 88, 152 88 C142 88, 136 100, 122 112 C116 117, 118 124, 126 122 C136 119, 142 114, 146 110 L146 138 Z" fill="#d46a34"/>
+            <!-- Right Supportive Hand -->
+            <path d="M190 116 C184 128, 172 136, 158 140" stroke="#f9f6ef" stroke-width="3" stroke-linecap="round"/>
+            <path d="M186 123 C180 133, 170 140, 159 144" stroke="#f9f6ef" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="welcome-kicker">Welcome to Thodu</div>
+        <div class="welcome-brand-en">Thodu</div>
+        <div class="welcome-brand-te">తోడు</div>
+        <div class="welcome-sub">మీ మనసులో ఉన్న మాటలు పంచుకోవడానికి ఒక సురక్షితమైన తోడు.</div>
         <button class="welcome-cta" id="enterLoginBtn">Continue to Login →</button>
       </div>
 

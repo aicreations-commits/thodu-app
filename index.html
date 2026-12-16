@@ -1156,7 +1156,7 @@
       appendLocalBubble("AI Thodu", "24/7 Companion", getAiGreeting(), false, true);
     }
 
-    /* ================= AUTOMATIC SEEKER <-> LISTENER MATCHING ================= */
+    /* ================= DETERMINISTIC SEEKER <-> LISTENER MATCHING ================= */
     async function cancelAutoMatch() {
       state.isMatching = false;
       if (matchFallbackTimer) { clearTimeout(matchFallbackTimer); matchFallbackTimer = null; }
@@ -1191,7 +1191,7 @@
       $("matchingTitle").textContent = state.role === "Seeker"
         ? "🔍 Searching for an online Listener..."
         : "🔍 Searching for a Seeker to support...";
-      $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo active ${targetRole} kosam chusthunnam... (Evaru lekapothe AI Thodu option use cheyyandi)`;
+      $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo active ${targetRole} kosam chusthunnam...`;
 
       if (matchFallbackTimer) clearTimeout(matchFallbackTimer);
       matchFallbackTimer = setTimeout(() => {
@@ -1202,7 +1202,6 @@
       }, 15000);
 
       const myQueueRef = doc(db, "match_queue", state.user.uid);
-      const generatedRoom = `match-${state.lang}-${Date.now().toString(36)}`;
 
       try {
         await setDoc(myQueueRef, {
@@ -1212,7 +1211,7 @@
           mood: state.mood,
           nickname: state.nickname,
           status: "waiting",
-          roomId: generatedRoom,
+          roomId: "",
           createdAt: Date.now()
         });
       } catch (err) {
@@ -1250,7 +1249,7 @@
         }
 
         if (candidate && myDoc && myDoc.status === "waiting") {
-          const sharedRoom = candidate.roomId || generatedRoom;
+          const sharedRoom = "room_" + [state.user.uid, candidate.uid].sort().join("_");
           try {
             await setDoc(doc(db, "match_queue", candidate.uid), {
               ...candidate,
@@ -1505,7 +1504,7 @@
         });
         area.scrollTop = area.scrollHeight;
       }, (err) => {
-        setStatus("err", "Sync error", "⚠️ Unable to load messages.");
+        showToast("Messages sync error: " + err.message);
       });
     }
 

@@ -809,8 +809,9 @@
 
         <div class="matching-box" id="matchingBox">
           <div class="matching-title" id="matchingTitle">🔍 Searching for a real online Listener...</div>
-          <div class="matching-sub" id="matchingSub">Real human peer connect ayye varaku wait chesthunnam...</div>
+          <div class="matching-sub" id="matchingSub">15 sec lopu peer dorikithe direct connect avtharu...</div>
           <div class="matching-actions">
+            <button class="btn ai-btn" id="startAiMatchBtn">💚 AI Thodu</button>
             <button class="btn primary" id="joinCommonRoomBtn">Open Lounge</button>
             <button class="btn" id="cancelMatchBtn">Cancel</button>
           </div>
@@ -1033,7 +1034,7 @@
 
     let app = null, auth = null, db = null;
     let pc = null, localStream = null, isMuted = false, isSpeaker = true, callTimer = null, callSeconds = 0;
-    let toastTimeout = null, heartbeatTimer = null, matchNudgeTimer = null, typingTimeout = null;
+    let toastTimeout = null, heartbeatTimer = null, matchFallbackTimer = null, typingTimeout = null;
     let breathInterval = null, deferredInstallPrompt = null;
 
     const $ = (id) => document.getElementById(id);
@@ -1379,12 +1380,12 @@
       }, (err) => showToast("Care Wall rules check: " + err.message));
     }
 
-    /* ================= AI THODU (ONLY WHEN EXPLICITLY OPENED) ================= */
+    /* ================= AI THODU ================= */
     function getAiGreeting() {
       const name = state.nickname || "Friend";
-      if (state.lang === "te") return `Hi ${name}! 💚 Nenu mee 24/7 AI Thodu. Em jarigindho free ga cheppandi, nenu judgment lekunda vintanu.`;
-      if (state.lang === "hi") return `Namaste ${name}! 💚 Main aapka 24/7 AI Thodu hoon. Jo bhi mann mein ho, bina jhijhak share kijiye.`;
-      return `Hi ${name}! 💚 I'm your 24/7 AI Thodu companion. Share whatever is on your mind—no judgment.`;
+      if (state.lang === "te") return `Hi ${name}! 💚 15s lo live peer raledhu—nenu mee AI Thodu. Evaraina online vasthe top lo 🔔 Peer! nokki vallaki shift avochu. Em cheppali anipistundho free ga cheppandi.`;
+      if (state.lang === "hi") return `Namaste ${name}! 💚 Main aapka AI Thodu hoon. Koi peer online aaye to upar 🔔 Peer! dabakar shift ho sakte hain. Jo mann mein ho share kijiye.`;
+      return `Hi ${name}! 💚 I'm your AI Thodu while we wait. If a peer comes online, tap 🔔 Peer! anytime to switch. Share what's on your mind.`;
     }
 
     function generateAiReply(userText) {
@@ -1429,21 +1430,22 @@
       $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
       $("startCallBtn").style.display = "none";
       $("shareRoomBtn").style.display = "none";
-      $("switchHumanBtn").style.display = "none";
+      $("switchHumanBtn").style.display = "inline-block";
       $("typingBar").textContent = "";
       $("messagesArea").innerHTML = "";
       appendLocalBubble("AI Thodu", "24/7 Companion", getAiGreeting(), false, true);
     }
 
-    /* ================= REAL HUMAN MATCHING ================= */
-    function clearMatchNudge() {
-      if (matchNudgeTimer) { clearTimeout(matchNudgeTimer); matchNudgeTimer = null; }
+    /* ================= 15s REAL HUMAN MATCHING + AUTO AI FALLBACK ================= */
+    function clearMatchFallback() {
+      if (matchFallbackTimer) { clearTimeout(matchFallbackTimer); matchFallbackTimer = null; }
+      $("startAiMatchBtn").classList.remove("nudge");
       $("joinCommonRoomBtn").classList.remove("nudge");
     }
 
     async function cancelAutoMatch(keepQueueDoc = false) {
       state.isMatching = false;
-      clearMatchNudge();
+      clearMatchFallback();
       $("matchingBox").classList.remove("active");
       $("startChatBtn").style.display = "block";
       $("backupRow").style.display = "grid";
@@ -1459,20 +1461,19 @@
       if (manualRoom) return enterRoom(manualRoom, `Private: ${manualRoom}`);
 
       state.isMatching = true;
-      clearMatchNudge();
+      clearMatchFallback();
       $("startChatBtn").style.display = "none";
       $("backupRow").style.display = "none";
       $("matchingBox").classList.add("active");
       const targetRole = state.role === "Seeker" ? "Listener" : "Seeker";
       $("matchingTitle").textContent = state.role === "Seeker" ? "🔍 Searching for a real online Listener..." : "🔍 Searching for a real online Seeker...";
-      $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo real human peer connect ayye varaku wait chesthunnam...`;
+      $("matchingSub").textContent = `15 sec lopu peer dorikithe direct connect avtharu...`;
 
-      matchNudgeTimer = setTimeout(() => {
+      matchFallbackTimer = setTimeout(() => {
         if (!state.isMatching) return;
-        $("matchingTitle").textContent = "⏳ Inka peer online raledhu...";
-        $("matchingSub").textContent = "Wait chesthu undachu leda 🌐 Open Lounge lo real users tho kalavachu.";
-        $("joinCommonRoomBtn").classList.add("nudge");
-      }, 12000);
+        showToast("15s ayindhi—AI Thodu ki shift avthunnam (peer vasthe 🔔 Peer! nokkandi)");
+        enterAiCompanionRoom();
+      }, 15000);
 
       const myQueueRef = doc(db, "match_queue", state.user.uid);
       try {
@@ -1733,6 +1734,7 @@
     $("switchRoleBtn").onclick = () => { state.role = state.role === "Seeker" ? "Listener" : "Seeker"; updateUI(); };
     $("startChatBtn").onclick = handleConnectClick;
     $("cancelMatchBtn").onclick = () => cancelAutoMatch(false);
+    $("startAiMatchBtn").onclick = enterAiCompanionRoom;
     $("directAiBtn").onclick = enterAiCompanionRoom;
     $("joinCommonRoomBtn").onclick = async () => { await cancelAutoMatch(false); enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge"); };
     $("directLoungeBtn").onclick = () => enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge");

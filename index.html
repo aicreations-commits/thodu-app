@@ -135,10 +135,12 @@
     }
 
     .cloud-banner {
+      display: none;
       background: #ecfdf5; border-bottom: 1px solid #a7f3d0;
       padding: 7px 14px; font-size: 11px; color: #065f46;
-      display: flex; align-items: center; justify-content: space-between; font-weight: 700;
+      align-items: center; justify-content: space-between; font-weight: 700;
     }
+    .cloud-banner.show { display: flex; }
     body.dark-mode .cloud-banner { background: #143329; border-bottom-color: #215746; color: #8ce0c5; }
     .cloud-banner.warn { background: #fffbeb; border-bottom-color: #fde68a; color: #78350f; }
     body.dark-mode .cloud-banner.warn { background: #302612; border-bottom-color: #6b531c; color: #fde68a; }
@@ -240,8 +242,8 @@
     .backup-btn { background: var(--card-white); border: 1.5px solid var(--border); color: var(--text); border-radius: 12px; padding: 9px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center; }
     .backup-btn.ai { background: var(--heavy-bg); border-color: var(--heavy-border); color: var(--terracotta); }
     .backup-btn.nudge { box-shadow: 0 0 0 2px #f59e0b; }
-    .install-home-btn { grid-column: span 2; background: var(--primary); color: #fff; border: none; border-radius: 13px; padding: 11px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-    .install-home-btn.installed { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .install-home-btn { display: none; grid-column: span 2; background: var(--primary); color: #fff; border: none; border-radius: 13px; padding: 11px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .install-home-btn.ready { display: block; }
     .matching-box { display: none; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 16px; padding: 13px; text-align: center; flex-direction: column; gap: 8px; }
     .matching-box.active { display: flex; }
     .matching-title { font-size: 13px; font-weight: 800; color: #92400e; }
@@ -278,7 +280,6 @@
     .msg-bubble.other { background: var(--card-white); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
     .msg-bubble.ai { background: var(--heavy-bg); border: 1px solid var(--heavy-border); color: var(--text); border-bottom-left-radius: 4px; }
     .msg-meta { font-size: 9.5px; opacity: 0.78; margin-bottom: 3px; }
-    .typing-bar { font-size: 11px; color: var(--accent-text); font-weight: 700; min-height: 16px; padding: 0 4px 4px; }
     .quick-chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 6px; scrollbar-width: none; }
     .quick-chips::-webkit-scrollbar { display: none; }
     .q-chip { flex-shrink: 0; background: var(--card-white); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
@@ -335,7 +336,7 @@
 <body>
   <div class="app-shell">
     <div class="inapp-banner" id="inappBanner">
-      ⚠️ Best experience & Home Screen install kosam top-right <strong>⋮</strong> nokki <strong>Open in Chrome / Safari</strong> lo open cheyyandi.
+      ⚠️ Best experience kosam top-right <strong>⋮</strong> nokki <strong>Open in Chrome / Safari</strong> lo open cheyyandi.
     </div>
 
     <div class="topbar">
@@ -365,7 +366,7 @@
       </div>
     </div>
 
-    <div class="cloud-banner warn" id="cloudBanner"><span id="bannerMsg">✨ Welcome to Thodu • తోడు</span></div>
+    <div class="cloud-banner" id="cloudBanner"><span id="bannerMsg">🟢 Active Now: 0</span></div>
     <div class="toast-bar" id="toastBar"></div>
 
     <div class="drawer" id="accountDrawer">
@@ -493,7 +494,6 @@
         </div>
         <audio id="remoteAudio" autoplay playsinline></audio>
         <div class="messages-area" id="messagesArea"></div>
-        <div class="typing-bar" id="typingBar"></div>
         <div class="quick-chips">
           <button type="button" class="q-chip">Nenu vintunnanu 💚</button>
           <button type="button" class="q-chip">Take your time</button>
@@ -523,17 +523,6 @@
       <div class="call-peer-timer" id="callPeerTimer">Connecting...</div>
     </div>
     <div class="call-controls-grid" id="callControlsGrid"></div>
-  </div>
-
-  <div class="modal-backdrop" id="installModal">
-    <div class="modal-card">
-      <h3>📲 Add Thodu to Home Screen</h3>
-      <p style="font-size:12px; color:var(--muted); text-align:left; line-height:1.5;">
-        <strong>Android (Chrome):</strong> Top-right <strong>⋮</strong> → <strong>Add to Home screen / Install app</strong>.<br><br>
-        <strong>iPhone (Safari):</strong> Bottom <strong>Share (↑)</strong> → <strong>Add to Home Screen</strong>.
-      </p>
-      <button class="btn primary" id="closeInstallBtn">Got It</button>
-    </div>
   </div>
 
   <div class="modal-backdrop" id="breathModal">
@@ -604,6 +593,10 @@
 
     const $ = (id) => document.getElementById(id);
 
+    function setBannerVisibility(isVisible) {
+      $("cloudBanner").classList.toggle("show", Boolean(isVisible));
+    }
+
     function replayWelcomeAnimation() {
       const ws = $("welcomeScreen");
       ws.classList.remove("hidden");
@@ -644,22 +637,28 @@
     }
 
     function setupPwa() {
-      window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; });
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+      if (isStandalone) $("installHomeBtn").classList.remove("ready");
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        $("installHomeBtn").classList.add("ready");
+      });
+
       window.addEventListener("appinstalled", () => {
         deferredInstallPrompt = null;
-        $("installHomeBtn").textContent = "✅ Installed on Home Screen";
-        $("installHomeBtn").classList.add("installed");
+        $("installHomeBtn").classList.remove("ready");
+        showToast("Thodu home screen lo add ayindhi!");
       });
     }
 
     async function handleInstallClick() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        if (choice.outcome === "accepted") return;
-      }
-      $("installModal").classList.add("open");
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      $("installHomeBtn").classList.remove("ready");
     }
 
     function showToast(msg) {
@@ -668,11 +667,9 @@
       toastTimeout = setTimeout(() => bar.classList.remove("show"), 3200);
     }
 
-    function setStatus(type, text, bannerText) {
+    function setStatus(type, text) {
       $("statusDot").className = "dot " + (type === "ok" ? "ok" : type === "err" ? "err" : "");
       $("statusText").textContent = text;
-      $("cloudBanner").className = "cloud-banner" + (type === "ok" ? "" : " warn");
-      if (bannerText) $("bannerMsg").textContent = bannerText;
     }
 
     function showWelcomeScreen() {
@@ -680,6 +677,7 @@
       $("wallView").classList.remove("active"); $("chatView").classList.remove("active");
       $("welcomeScreen").classList.remove("hidden");
       $("enterLoginBtn").textContent = state.user ? "Continue to Thodu →" : "Continue to Login →";
+      setBannerVisibility(false);
       replayWelcomeAnimation();
     }
 
@@ -687,6 +685,7 @@
       state.hasSeenWelcomeInSession = true;
       $("welcomeScreen").classList.add("hidden"); $("loginGate").classList.add("active");
       $("lobbyView").classList.remove("active"); $("logoutBtn").style.display = "none";
+      setBannerVisibility(false);
     }
 
     function showLobby() {
@@ -694,6 +693,7 @@
       $("welcomeScreen").classList.add("hidden"); $("loginGate").classList.remove("active");
       $("wallView").classList.remove("active"); $("chatView").classList.remove("active");
       $("lobbyView").classList.add("active"); $("logoutBtn").style.display = "inline-block";
+      setBannerVisibility(true);
     }
 
     function updateUI() {
@@ -938,7 +938,7 @@
       state.isAiMode = false; state.activeRoom = roomId;
       $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.add("active");
       $("activeRoomTitle").textContent = `${label} • ${state.mood}`; $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
-      $("startCallBtn").style.display = "inline-flex"; listenForRoomCalls(roomId);
+      $("startCallBtn").style.display = "inline-flex"; setBannerVisibility(true); listenForRoomCalls(roomId);
       if (state.unsubMessages) state.unsubMessages();
       let firstLoad = true;
       state.unsubMessages = onSnapshot(query(collection(db, "rooms", roomId, "messages"), limit(100)), (snap) => {
@@ -960,11 +960,13 @@
       await cancelAutoMatch(false);
       state.isAiMode = true; $("lobbyView").classList.remove("active"); $("chatView").classList.add("active");
       $("activeRoomTitle").textContent = `AI Thodu • ${state.mood}`; $("startCallBtn").style.display = "none";
+      setBannerVisibility(true);
       $("messagesArea").innerHTML = `<div class="msg-wrap ai"><div class="msg-bubble ai">Hi ${escapeHtml(state.nickname)}! 💚 Nenu mee 24/7 AI Thodu. Em jarigindho share cheyyandi.</div></div>`;
     }
 
     function openCareWall() {
       $("lobbyView").classList.remove("active"); $("wallView").classList.add("active");
+      setBannerVisibility(true);
       if (state.unsubWall) state.unsubWall();
       state.unsubWall = onSnapshot(query(collection(db, "care_wall"), limit(50)), (snap) => {
         const list = $("wallList"); list.innerHTML = "";
@@ -993,7 +995,6 @@
     $("startCallBtn").onclick = startVoiceCall;
     $("leaveChatBtn").onclick = async () => { await hangupVoiceCall(true); showLobby(); $("feedbackModal").classList.add("open"); };
     $("installHomeBtn").onclick = handleInstallClick;
-    $("closeInstallBtn").onclick = () => $("installModal").classList.remove("open");
     $("shareInviteBtn").onclick = () => navigator.share ? navigator.share({ title: "Thodu", url: location.href }) : navigator.clipboard.writeText(location.href).then(() => showToast("Link copied!"));
     $("shareRoomBtn").onclick = () => navigator.clipboard.writeText(`${location.href.split("?")[0]}?room=${encodeURIComponent(state.activeRoom)}`).then(() => showToast("Room link copied!"));
     $("openBreathLobbyBtn").onclick = () => $("breathModal").classList.add("open");

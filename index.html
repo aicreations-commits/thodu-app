@@ -237,7 +237,25 @@
     .backup-btn.ai { background: #fdf3ee; border-color: #eab99f; color: #9a4419; }
     .backup-btn.calm { background: #eef7f5; border-color: #b7dbd1; color: #145344; }
     .backup-btn.wall { background: #f8f5ff; border-color: #d6c8f5; color: #4c2d8a; }
-    .backup-btn.share { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; grid-column: span 2; }
+    .backup-btn.share { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
+    .install-home-btn {
+      grid-column: span 2;
+      background: #143d33;
+      color: #ffffff;
+      border: none;
+      border-radius: 13px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(20, 61, 51, 0.14);
+    }
+    .install-home-btn.installed {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      box-shadow: none;
+    }
     .backup-btn.nudge { box-shadow: 0 0 0 2px #f59e0b; }
 
     .matching-box {
@@ -485,7 +503,7 @@
         </div>
       </div>
 
-      <!-- 2. LOBBY VIEW -->
+      <!-- 2. LOBBY VIEW (After Login) -->
       <div class="lobby-view" id="lobbyView">
         <div class="role-row">
           <div class="role-badge" id="roleBadge">🌱 Seeker: Guest</div>
@@ -543,13 +561,14 @@
 
         <button class="connect-cta" id="startChatBtn">లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →</button>
 
-        <!-- 24/7 Backup + Calm + Care Wall + Share Link Grid -->
+        <!-- 24/7 Backup + Calm + Care Wall + Share + Install to Home Screen -->
         <div class="backup-row" id="backupRow">
           <button class="backup-btn ai" id="directAiBtn">💚 24/7 AI Thodu</button>
           <button class="backup-btn" id="directLoungeBtn">🌐 Open Lounge</button>
           <button class="backup-btn calm" id="openBreathLobbyBtn">🫁 Calm Down (4-4-4)</button>
           <button class="backup-btn wall" id="openWallBtn">🧱 Care Wall</button>
-          <button class="backup-btn share" id="shareInviteBtn">🔗 Share Thodu / Room Link</button>
+          <button class="backup-btn share" style="grid-column: span 2;" id="shareInviteBtn">🔗 Share Thodu / Room Link</button>
+          <button class="install-home-btn" id="installHomeBtn">📲 Click to Install & Add to Home Screen</button>
         </div>
       </div>
 
@@ -623,6 +642,19 @@
         <button class="footer-link safety" id="openSafetyBtn">Safety Code</button>
         <button class="footer-link logout" id="logoutBtn" style="display:none;">Logout</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Add to Home Screen Guide Modal -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal-card">
+      <h3>📲 Add Thodu to Home Screen</h3>
+      <p style="font-size:12px; color:var(--muted); line-height:1.5; text-align:left;">
+        Browser address bar lekunda direct app la open avvadaniki:<br><br>
+        <strong>Android (Chrome):</strong> Top-right <strong>⋮ (3 dots)</strong> nokki <strong>Add to Home screen</strong> or <strong>Install app</strong> tap cheyyandi.<br><br>
+        <strong>iPhone (Safari):</strong> Bottom lo <strong>Share (↑)</strong> nokki <strong>Add to Home Screen</strong> tap cheyyandi.
+      </p>
+      <button class="btn primary" id="closeInstallBtn">Got It</button>
     </div>
   </div>
 
@@ -741,11 +773,11 @@
     let app = null, auth = null, db = null;
     let pc = null, localStream = null, isMuted = false, callTimer = null, callSeconds = 0;
     let toastTimeout = null, heartbeatTimer = null, matchNudgeTimer = null, typingTimeout = null;
-    let breathInterval = null;
+    let breathInterval = null, deferredInstallPrompt = null;
 
     const $ = (id) => document.getElementById(id);
 
-    /* ================= INLINE PWA MANIFEST & ICON ================= */
+    /* ================= INLINE PWA MANIFEST & INSTALL HANDLER ================= */
     function setupInlinePwa() {
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#143d33"/><circle cx="60" cy="60" r="34" fill="#f9f6ef"/><path d="M44 62 C44 48, 76 48, 76 62 C76 76, 60 86, 60 86 C60 86, 44 76, 44 62 Z" fill="#d46a34"/></svg>`;
       const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
@@ -769,6 +801,39 @@
       manifestLink.rel = "manifest";
       manifestLink.href = URL.createObjectURL(blob);
       document.head.appendChild(manifestLink);
+
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+      if (isStandalone) {
+        $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen";
+        $("installHomeBtn").classList.add("installed");
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen";
+        $("installHomeBtn").classList.add("installed");
+        showToast("Thodu home screen lo add ayindhi! 💚");
+      });
+    }
+
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice.outcome === "accepted") {
+          $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen";
+          $("installHomeBtn").classList.add("installed");
+          showToast("Home screen lo add avthundhi! 💚");
+          return;
+        }
+      }
+      $("installModal").classList.add("open");
     }
 
     function applyUrlRoomParam() {
@@ -1315,6 +1380,8 @@
     $("startCallBtn").onclick = startVoiceCall;
     $("shareInviteBtn").onclick = () => shareLink();
     $("shareRoomBtn").onclick = () => shareLink(state.activeRoom);
+    $("installHomeBtn").onclick = handleInstallClick;
+    $("closeInstallBtn").onclick = () => $("installModal").classList.remove("open");
 
     // Breathing Modal Events
     $("openBreathLobbyBtn").onclick = () => $("breathModal").classList.add("open");

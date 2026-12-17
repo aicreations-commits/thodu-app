@@ -454,16 +454,18 @@
     .leave-btn { background: #fff; border: 1px solid var(--border); color: var(--danger); border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
 
     /* Voice Call Bar */
-    .call-panel { display: none; background: #143d33; color: #fff; border-radius: 14px; padding: 10px 12px; margin-bottom: 6px; align-items: center; justify-content: space-between; gap: 8px; }
+    .call-panel { display: none; background: #143d33; color: #fff; border-radius: 14px; padding: 10px 12px; margin-bottom: 6px; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .call-panel.active { display: flex; }
     .call-panel.ringing { background: #1e3a8a; }
     .call-status-title { font-size: 12px; font-weight: 800; }
     .call-status-sub { font-size: 11px; opacity: 0.85; margin-top: 1px; }
-    .call-controls { display: flex; align-items: center; gap: 6px; }
-    .c-ctrl { border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .call-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .c-ctrl { border: none; border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 800; cursor: pointer; }
     .c-accept { background: #22c55e; color: #fff; }
     .c-mute { background: rgba(255,255,255,0.18); color: #fff; }
     .c-mute.muted { background: #f59e0b; color: #111; }
+    .c-speaker { background: rgba(255,255,255,0.18); color: #fff; }
+    .c-speaker.on { background: #0ea5e9; color: #fff; }
     .c-end { background: #ef4444; color: #fff; }
 
     .messages-area {
@@ -945,7 +947,7 @@
     };
 
     let app = null, auth = null, db = null;
-    let pc = null, localStream = null, isMuted = false, callTimer = null, callSeconds = 0;
+    let pc = null, localStream = null, isMuted = false, isSpeaker = true, callTimer = null, callSeconds = 0;
     let toastTimeout = null, heartbeatTimer = null, matchNudgeTimer = null, typingTimeout = null;
     let breathInterval = null, deferredInstallPrompt = null;
 
@@ -1385,7 +1387,7 @@
       });
     }
 
-    /* ================= WEBRTC VOICE CALL ================= */
+    /* ================= WEBRTC VOICE CALL (MUTE + SPEAKER + END CALL) ================= */
     function formatDuration(sec) {
       return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
     }
@@ -1395,6 +1397,21 @@
     }
     function stopCallTimer() { if (callTimer) clearInterval(callTimer); callTimer = null; }
 
+    async function applySpeakerMode() {
+      const audioEl = $("remoteAudio");
+      audioEl.volume = isSpeaker ? 1.0 : 0.65;
+      if (typeof audioEl.setSinkId === "function") {
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const outputs = devices.filter((d) => d.kind === "audiooutput");
+          const target = isSpeaker
+            ? outputs.find((d) => /speaker|loud/i.test(d.label)) || outputs.find((d) => d.deviceId === "default")
+            : outputs.find((d) => /earpiece|receiver|headset|wired/i.test(d.label));
+          if (target) await audioEl.setSinkId(target.deviceId);
+        } catch {}
+      }
+    }
+
     function showCallUI(mode, title, sub, incomingData = null) {
       const panel = $("callPanel"), controls = $("callControls");
       panel.classList.add("active");
@@ -1403,17 +1420,29 @@
       $("callStatusSub").textContent = sub;
       $("startCallBtn").disabled = true;
       if (mode === "incoming") {
-        controls.innerHTML = `<button class="c-ctrl c-accept" id="acceptCallBtn">Accept</button><button class="c-ctrl c-end" id="rejectCallBtn">Reject</button>`;
+        controls.innerHTML = `<button class="c-ctrl c-accept" id="acceptCallBtn">Accept</button><button class="c-ctrl c-end" id="rejectCallBtn">End</button>`;
         $("acceptCallBtn").onclick = () => answerVoiceCall(incomingData);
         $("rejectCallBtn").onclick = () => hangupVoiceCall(true);
       } else {
-        controls.innerHTML = `<button class="c-ctrl c-mute ${isMuted ? "muted" : ""}" id="muteCallBtn">${isMuted ? "Unmute" : "Mute"}</button><button class="c-ctrl c-end" id="endCallBtn">End</button>`;
+        controls.innerHTML = `
+          <button class="c-ctrl c-mute ${isMuted ? "muted" : ""}" id="muteCallBtn">${isMuted ? "🔇 Unmute" : "🎙️ Mute"}</button>
+          <button class="c-ctrl c-speaker ${isSpeaker ? "on" : ""}" id="speakerCallBtn">${isSpeaker ? "🔊 Speaker" : "🔈 Earpiece"}</button>
+          <button class="c-ctrl c-end" id="endCallBtn">📴 End Call</button>
+        `;
         $("muteCallBtn").onclick = () => {
           if (!localStream) return;
           isMuted = !isMuted;
           localStream.getAudioTracks().forEach((t) => (t.enabled = !isMuted));
-          $("muteCallBtn").textContent = isMuted ? "Unmute" : "Mute";
+          $("muteCallBtn").textContent = isMuted ? "🔇 Unmute" : "🎙️ Mute";
           $("muteCallBtn").classList.toggle("muted", isMuted);
+          showToast(isMuted ? "Mic muted" : "Mic unmuted");
+        };
+        $("speakerCallBtn").onclick = async () => {
+          isSpeaker = !isSpeaker;
+          await applySpeakerMode();
+          $("speakerCallBtn").textContent = isSpeaker ? "🔊 Speaker" : "🔈 Earpiece";
+          $("speakerCallBtn").classList.toggle("on", isSpeaker);
+          showToast(isSpeaker ? "Speaker ON" : "Earpiece mode");
         };
         $("endCallBtn").onclick = () => hangupVoiceCall(true);
       }
@@ -1424,7 +1453,8 @@
       if (state.unsubCandidates) { state.unsubCandidates(); state.unsubCandidates = null; }
       if (pc) { try { pc.close(); } catch {} pc = null; }
       if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
-      isMuted = false; $("remoteAudio").srcObject = null;
+      isMuted = false; isSpeaker = true;
+      $("remoteAudio").srcObject = null;
       $("callPanel").classList.remove("active", "ringing");
       $("startCallBtn").disabled = false;
     }
@@ -1435,7 +1465,11 @@
       localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
       const remoteStream = new MediaStream();
       $("remoteAudio").srcObject = remoteStream;
-      pc.ontrack = (e) => e.streams[0].getTracks().forEach((t) => remoteStream.addTrack(t));
+      await applySpeakerMode();
+      pc.ontrack = (e) => {
+        e.streams[0].getTracks().forEach((t) => remoteStream.addTrack(t));
+        $("remoteAudio").play().catch(() => {});
+      };
       pc.onicecandidate = (e) => { if (e.candidate) addDoc(collection(callDocRef, localCandCol), e.candidate.toJSON()).catch(() => {}); };
       pc.onconnectionstatechange = () => {
         if (!pc) return;

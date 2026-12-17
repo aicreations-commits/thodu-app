@@ -466,7 +466,15 @@
     .c-mute.muted { background: #f59e0b; color: #111; }
     .c-end { background: #ef4444; color: #fff; }
 
-    .messages-area { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px 6px; max-height: 41vh; }
+    .messages-area {
+      flex: 1;
+      min-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 4px 2px 8px;
+    }
     .empty-chat { text-align: center; color: var(--muted); font-size: 12px; padding: 24px 12px; line-height: 1.5; }
     .msg-wrap { display: flex; flex-direction: column; max-width: 85%; }
     .msg-wrap.me { align-self: flex-end; align-items: flex-end; }

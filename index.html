@@ -32,22 +32,6 @@
       --radius-sm: 12px;
     }
 
-    body.dark {
-      --bg: #0f1715;
-      --surface: #17221f;
-      --surface-2: #1f2e2a;
-      --ink: #eef4f1;
-      --muted: #9eb0aa;
-      --brand: #3b7d70;
-      --brand-2: #4f9688;
-      --accent: #e07d5c;
-      --accent-soft: rgba(224, 125, 92, 0.16);
-      --ok: #38b282;
-      --danger: #e0534b;
-      --border: rgba(238, 244, 241, 0.12);
-      --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
-    }
-
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -119,7 +103,6 @@
       font-weight: 600;
     }
 
-    /* Top Header */
     .topbar {
       display: flex;
       align-items: center;
@@ -466,7 +449,6 @@
       color: var(--danger);
     }
 
-    /* Subpage Screen */
     .page-head {
       display: flex;
       align-items: center;
@@ -486,6 +468,16 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .human-status-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 12px;
     }
 
     .mode-switch-row {
@@ -541,6 +533,12 @@
       background: var(--brand);
       color: #fff;
       align-self: flex-end;
+    }
+
+    .msg.other-human {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      align-self: flex-start;
     }
 
     .composer-row {
@@ -641,12 +639,12 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Login Gate -->
+    <!-- Login Screen -->
     <div class="card login-card" id="loginScreen">
       <div class="login-logo">తొ</div>
       <h1 style="margin:0 0 4px; font-size:22px; font-weight:800;">Thodu • తోడు</h1>
       <p style="margin:0 0 18px; font-size:13px; color:var(--muted);">
-        Telugu • English • Hindi Listener Space
+        Real Human Listener Space • Telugu • English • Hindi
       </p>
 
       <div class="field-group">
@@ -664,7 +662,7 @@
       </button>
     </div>
 
-    <!-- Main Home Screen (Exact 110492.jpg layout) -->
+    <!-- Main Home Screen -->
     <div class="card" id="mainAppScreen" style="display:none;">
       <div class="topbar">
         <div class="brand-box">
@@ -734,7 +732,7 @@
                style="border:none; background:transparent; color:var(--muted); font-weight:600; text-align:right; width:52%; outline:none;" />
       </div>
 
-      <button class="primary-cta" id="connectBtn" onclick="openConnectPage('chat', 'Live Listener')">
+      <button class="primary-cta" id="connectBtn" onclick="openConnectPage('chat', 'Real Human Listener')">
         లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →
       </button>
 
@@ -772,7 +770,30 @@
     </div>
   </div>
 
+  <!-- Firebase Compat SDKs for real multi-user human rooms when configured -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <script>
+    // Paste your Firebase config object here to connect real human users across different phones:
+    const FIREBASE_CONFIG = {
+      // apiKey: "YOUR_API_KEY",
+      // authDomain: "YOUR_PROJECT.firebaseapp.com",
+      // databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+      // projectId: "YOUR_PROJECT",
+      // appId: "YOUR_APP_ID"
+    };
+
+    let rtdb = null;
+    let activeRoomUnsub = null;
+
+    if (FIREBASE_CONFIG && FIREBASE_CONFIG.databaseURL && window.firebase) {
+      try {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        rtdb = firebase.database();
+      } catch (_) {}
+    }
+
     (function setupPWA() {
       const iconSvg = encodeURIComponent(`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -865,13 +886,13 @@
     ];
     let langIdx = 0;
 
-    let activeSpace = "Live Listener";
+    let activeSpace = "Real Human Listener";
     let activeMode = "chat";
     let callTimer = null;
     let callSeconds = 0;
     let isMuted = false;
     let breathInterval = null;
-    const chatThreads = {};
+    const localRoomMessages = {};
     const careWallPosts = [];
 
     function loadSession() {
@@ -892,6 +913,7 @@
 
     function logoutSession() {
       cleanupTimers();
+      detachRoomListener();
       session = null;
       try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
       applyScreenVisibility();
@@ -899,6 +921,7 @@
 
     function goHome() {
       cleanupTimers();
+      detachRoomListener();
       applyScreenVisibility();
     }
 
@@ -966,33 +989,62 @@
       el.classList.add("selected");
     }
 
+    function buildRoomId() {
+      const code = document.getElementById("privateCodeInput").value.trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+      if (code) return `private_${code}`;
+      return `queue_${langCycle[langIdx].code}_${selectedMood.replace(/\s+/g, "_")}`;
+    }
+
+    function detachRoomListener() {
+      if (activeRoomUnsub && typeof activeRoomUnsub === "function") {
+        activeRoomUnsub();
+        activeRoomUnsub = null;
+      }
+    }
+
     function openConnectPage(mode = "chat", spaceName = null) {
       if (!requireLogin()) return;
       cleanupTimers();
-      const code = document.getElementById("privateCodeInput").value.trim();
-      activeSpace = spaceName || (code ? `Room: ${code}` : "Live Listener");
-      activeMode = mode;
+      detachRoomListener();
 
-      const key = `${activeSpace}__${langCycle[langIdx].code}`;
-      if (!chatThreads[key]) chatThreads[key] = [];
+      const code = document.getElementById("privateCodeInput").value.trim();
+      activeSpace = spaceName || (code ? `Room: ${code}` : "Real Human Listener");
+      activeMode = mode;
+      const roomId = buildRoomId();
 
       document.getElementById("subPageTitle").textContent = `${activeSpace} • ${langCycle[langIdx].label}`;
-      renderConnectPageBody(key);
+      renderConnectPageBody(roomId);
       applyScreenVisibility(true);
+
+      if (rtdb) {
+        const msgRef = rtdb.ref(`thodu_rooms/${roomId}/messages`);
+        const handler = (snap) => {
+          const list = [];
+          snap.forEach((child) => list.push(child.val()));
+          localRoomMessages[roomId] = list;
+          if (activeMode === "chat") renderChatMessages(roomId);
+        };
+        msgRef.on("value", handler);
+        activeRoomUnsub = () => msgRef.off("value", handler);
+      }
     }
 
-    function renderConnectPageBody(key) {
+    function renderConnectPageBody(roomId) {
       const bodyEl = document.getElementById("subPageBody");
-      const messagesHtml = chatThreads[key]
-        .map((m) => `<div class="msg user"><b>${escapeHtml(m.author)}:</b> ${escapeHtml(m.text)}</div>`)
-        .join("");
+      const syncNote = rtdb
+        ? `Real-Time Firebase Connected • Room: <b>${escapeHtml(roomId)}</b>`
+        : `Offline/Local Mode (Vere real human tho live sync kosam <code>FIREBASE_CONFIG.databaseURL</code> add cheyyali) • Room: <b>${escapeHtml(roomId)}</b>`;
 
       bodyEl.innerHTML = `
+        <div class="human-status-box">
+          <div><b>${escapeHtml(currentRole)}:</b> ${escapeHtml(getUserName())} • <b>Mood:</b> ${escapeHtml(selectedMood)}</div>
+          <div style="margin-top:4px; color:var(--muted);">${syncNote}</div>
+        </div>
         <div class="mode-switch-row">
-          <button class="mode-btn ${activeMode === "chat" ? "active" : ""}" onclick="switchMode('${key}', 'chat')">
+          <button class="mode-btn ${activeMode === "chat" ? "active" : ""}" onclick="switchMode('${roomId}', 'chat')">
             💬 Chat
           </button>
-          <button class="mode-btn ${activeMode === "call" ? "active" : ""}" onclick="switchMode('${key}', 'call')">
+          <button class="mode-btn ${activeMode === "call" ? "active" : ""}" onclick="switchMode('${roomId}', 'call')">
             📞 Call
           </button>
         </div>
@@ -1002,16 +1054,13 @@
       const modeContent = document.getElementById("modeContent");
       if (activeMode === "chat") {
         modeContent.innerHTML = `
-          <div class="chat-box" id="liveChatBox">
-            ${messagesHtml || `<div style="font-size:13px; color:var(--muted); text-align:center; margin:auto;">Mood: <b>${selectedMood}</b> • ${escapeHtml(getUserName())} ga chat start cheyyandi.</div>`}
-          </div>
+          <div class="chat-box" id="liveChatBox"></div>
           <div class="composer-row">
-            <input type="text" id="chatInput" placeholder="Message rayandi..." onkeydown="if(event.key==='Enter') sendChatMessage('${key}')" />
-            <button class="send-btn" onclick="sendChatMessage('${key}')">Send</button>
+            <input type="text" id="chatInput" placeholder="Message rayandi..." onkeydown="if(event.key==='Enter') sendChatMessage('${roomId}')" />
+            <button class="send-btn" onclick="sendChatMessage('${roomId}')">Send</button>
           </div>
         `;
-        const box = document.getElementById("liveChatBox");
-        if (box) box.scrollTop = box.scrollHeight;
+        renderChatMessages(roomId);
       } else {
         callSeconds = 0;
         isMuted = false;
@@ -1019,11 +1068,11 @@
           <div class="call-box">
             <div class="call-avatar">📞</div>
             <div style="font-weight:800; font-size:16px;">${escapeHtml(activeSpace)}</div>
-            <div id="callStatusText" style="font-size:13px; color:var(--muted); margin-top:4px;">Calling as ${escapeHtml(getUserName())} • ${langCycle[langIdx].label}</div>
+            <div id="callStatusText" style="font-size:13px; color:var(--muted); margin-top:4px;">Waiting for peer audio in room: ${escapeHtml(roomId)}</div>
             <div id="callTimerText" style="font-weight:800; font-size:20px; margin-top:8px;">00:00</div>
             <div class="call-actions">
               <button class="call-ctrl-btn" id="muteBtn" onclick="toggleMute()">🎤 Mic On</button>
-              <button class="call-ctrl-btn end" onclick="endCall('${key}')">📵 End Call</button>
+              <button class="call-ctrl-btn end" onclick="endCall('${roomId}')">📵 End Call</button>
             </div>
           </div>
         `;
@@ -1037,21 +1086,51 @@
       }
     }
 
-    function switchMode(key, mode) {
-      cleanupTimers();
-      activeMode = mode;
-      renderConnectPageBody(key);
+    function renderChatMessages(roomId) {
+      const box = document.getElementById("liveChatBox");
+      if (!box) return;
+      const msgs = localRoomMessages[roomId] || [];
+      if (!msgs.length) {
+        box.innerHTML = `<div style="font-size:13px; color:var(--muted); text-align:center; margin:auto;">No AI replies — real human join ayinappudu messages ikkada kanipisthayi.</div>`;
+        return;
+      }
+      box.innerHTML = msgs.map((m) => {
+        const isMe = m.senderName === getUserName() && m.role === currentRole;
+        return `<div class="msg ${isMe ? "user" : "other-human"}"><b>${escapeHtml(m.senderName)} (${escapeHtml(m.role)}):</b> ${escapeHtml(m.text)}</div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
     }
 
-    function sendChatMessage(key) {
+    function switchMode(roomId, mode) {
+      cleanupTimers();
+      activeMode = mode;
+      renderConnectPageBody(roomId);
+      if (mode === "chat") renderChatMessages(roomId);
+    }
+
+    function sendChatMessage(roomId) {
       if (!requireLogin()) return;
       const input = document.getElementById("chatInput");
       if (!input) return;
       const text = input.value.trim();
       if (!text) return;
-      chatThreads[key].push({ author: getUserName(), text });
+
+      const payload = {
+        senderName: getUserName(),
+        role: currentRole,
+        mood: selectedMood,
+        text,
+        ts: Date.now()
+      };
+
+      if (rtdb) {
+        rtdb.ref(`thodu_rooms/${roomId}/messages`).push(payload);
+      } else {
+        if (!localRoomMessages[roomId]) localRoomMessages[roomId] = [];
+        localRoomMessages[roomId].push(payload);
+        renderChatMessages(roomId);
+      }
       input.value = "";
-      renderConnectPageBody(key);
     }
 
     function toggleMute() {
@@ -1059,18 +1138,20 @@
       const btn = document.getElementById("muteBtn");
       const status = document.getElementById("callStatusText");
       if (btn) btn.textContent = isMuted ? "🔇 Muted" : "🎤 Mic On";
-      if (status) status.textContent = isMuted ? "Mic muted" : `Connected • ${langCycle[langIdx].label}`;
+      if (status) status.textContent = isMuted ? "Mic muted" : "Voice channel active";
     }
 
-    function endCall(key) {
+    function endCall(roomId) {
       cleanupTimers();
       activeMode = "chat";
-      renderConnectPageBody(key);
+      renderConnectPageBody(roomId);
+      renderChatMessages(roomId);
     }
 
     function openSubPage(type) {
       if (!requireLogin()) return;
       cleanupTimers();
+      detachRoomListener();
       const titleEl = document.getElementById("subPageTitle");
       const bodyEl = document.getElementById("subPageBody");
 

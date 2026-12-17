@@ -24,6 +24,7 @@
       --accent: #c96a4b;
       --accent-soft: #f6e7e1;
       --ok: #1d7a56;
+      --danger: #c83e37;
       --border: rgba(23, 36, 33, 0.11);
       --shadow: 0 12px 32px rgba(23, 36, 33, 0.08);
       --radius-lg: 22px;
@@ -42,6 +43,7 @@
       --accent: #e07d5c;
       --accent-soft: rgba(224, 125, 92, 0.16);
       --ok: #38b282;
+      --danger: #e0534b;
       --border: rgba(238, 244, 241, 0.12);
       --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
     }
@@ -156,9 +158,9 @@
     }
 
     .sos-btn {
-      background: #c83e37;
+      background: var(--danger);
       color: #fff;
-      border-color: #c83e37;
+      border-color: var(--danger);
     }
 
     .live-strip {
@@ -373,7 +375,7 @@
       text-align: center;
     }
 
-    /* Interactive Workspace Sheet / Drawer */
+    /* Interactive Workspace Sheet */
     .workspace-sheet {
       position: fixed;
       inset: 0;
@@ -422,25 +424,58 @@
       cursor: pointer;
     }
 
+    .mode-switch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mode-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
     .chat-box {
       display: flex;
       flex-direction: column;
       gap: 10px;
       margin-bottom: 12px;
-      max-height: 300px;
+      min-height: 150px;
+      max-height: 260px;
       overflow-y: auto;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
     }
 
     .msg {
-      padding: 11px 13px;
+      padding: 10px 13px;
       border-radius: 14px;
       font-size: 14px;
       line-height: 1.45;
       max-width: 86%;
     }
 
-    .msg.bot {
-      background: var(--surface-2);
+    .msg.peer {
+      background: var(--surface);
+      border: 1px solid var(--border);
       align-self: flex-start;
     }
 
@@ -475,9 +510,54 @@
       cursor: pointer;
     }
 
+    .call-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    .call-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+    }
+
+    .call-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .call-ctrl-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .call-ctrl-btn.end {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
     .breath-circle {
-      width: 140px;
-      height: 140px;
+      width: 136px;
+      height: 136px;
       border-radius: 50%;
       margin: 14px auto;
       background: linear-gradient(135deg, var(--brand), var(--brand-2));
@@ -580,16 +660,16 @@
       </div>
 
       <!-- Connect CTA -->
-      <button class="primary-cta" id="connectBtn" onclick="openMatchWorkspace()">
+      <button class="primary-cta" id="connectBtn" onclick="openConnectSheet('chat')">
         లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →
       </button>
 
-      <!-- Real Interactive Feature Buttons -->
+      <!-- Feature Buttons -->
       <div class="secondary-grid">
-        <button class="soft-btn warm" onclick="openWorkspace('ai')">💚 24/7 AI Thodu</button>
-        <button class="soft-btn" onclick="openWorkspace('lounge')">🌐 Open Lounge</button>
-        <button class="soft-btn warm" onclick="openWorkspace('calm')">🫁 Calm (4-4-4)</button>
-        <button class="soft-btn" onclick="openWorkspace('wall')">🧱 Care Wall</button>
+        <button class="soft-btn warm" onclick="openConnectSheet('chat', '24/7 AI Thodu')">💚 24/7 AI Thodu</button>
+        <button class="soft-btn" onclick="openConnectSheet('chat', 'Open Lounge')">🌐 Open Lounge</button>
+        <button class="soft-btn warm" onclick="openCalmSheet()">🫁 Calm (4-4-4)</button>
+        <button class="soft-btn" onclick="openCareWallSheet()">🧱 Care Wall</button>
       </div>
 
       <button class="full-outline-btn" onclick="shareThoduLink()">
@@ -606,7 +686,7 @@
     </div>
   </div>
 
-  <!-- Real Interactive Workspace Sheet -->
+  <!-- Workspace Sheet with Explicit Chat & Call Options -->
   <div class="workspace-sheet" id="workspaceSheet" onclick="closeWorkspace(event)">
     <div class="sheet-panel" onclick="event.stopPropagation()">
       <div class="sheet-head">
@@ -716,7 +796,6 @@
       openSimpleInfo("Install Thodu", "Mee browser lo native install prompt inka raledhu. Page refresh chesi malli try cheyyandi.");
     }
 
-    // State
     let currentRole = "Seeker";
     let selectedMood = "Heavy";
     let currentLang = "te";
@@ -726,13 +805,15 @@
       { code: "hi", label: "हिन्दी (Hindi)", cta: "लाइव हिन्दी Listener से जुड़ें →" }
     ];
     let langIdx = 0;
-    let breathInterval = null;
 
-    const careWallPosts = [
-      "Nuvvu okkadive kadhu — ee roju kashtam ga unna repu konchem better avuthundhi.",
-      "Take a deep breath. Konchem time teesukoni manasu light chesko.",
-      "Listening with care — evaraina matladali anipisthe ikkada unnam."
-    ];
+    let activeSpace = "Live Listener";
+    let activeMode = "chat";
+    let callTimer = null;
+    let callSeconds = 0;
+    let isMuted = false;
+    let breathInterval = null;
+    const chatThreads = {};
+    const careWallPosts = [];
 
     function setLang(code) {
       currentLang = code;
@@ -775,146 +856,123 @@
       el.classList.add("selected");
     }
 
-    // Real Interactive Workspaces
-    function openWorkspace(type) {
-      clearBreathTimer();
-      const titleEl = document.getElementById("sheetTitle");
-      const bodyEl = document.getElementById("sheetBody");
+    // Connect Sheet with explicit Chat & Call tabs
+    function openConnectSheet(mode = "chat", spaceName = null) {
+      cleanupTimers();
+      const code = document.getElementById("privateCodeInput").value.trim();
+      activeSpace = spaceName || (code ? `Room: ${code}` : "Live Listener");
+      activeMode = mode;
 
-      if (type === "ai") {
-        titleEl.textContent = "💚 24/7 AI Thodu";
-        bodyEl.innerHTML = `
-          <div class="chat-box" id="aiChatBox">
-            <div class="msg bot">Namaskaram Bhanu! Ippudu mee mood: <b>${selectedMood}</b> (${langCycle[langIdx].label}). Em share cheyyali anipisthundhi?</div>
-          </div>
-          <div class="composer-row">
-            <input type="text" id="aiInput" placeholder="Mee manasulo unnadhi rayandi..." onkeydown="if(event.key==='Enter') sendAIMessage()" />
-            <button class="send-btn" onclick="sendAIMessage()">Send</button>
-          </div>
-        `;
-      } else if (type === "lounge") {
-        titleEl.textContent = "🌐 Open Lounge";
-        bodyEl.innerHTML = `
-          <p style="font-size:13px; color:var(--muted); margin-top:0;">Language: <b>${langCycle[langIdx].label}</b> • Mood: <b>${selectedMood}</b></p>
-          <div class="chat-box" id="loungeBox">
-            <div class="msg bot"><b>CalmSpace:</b> Welcome to Open Lounge. Feel free to share how your day went.</div>
-            <div class="msg bot"><b>Sravani:</b> Ikkada evaru judge cheyyaru, calm ga matladukovachu.</div>
-          </div>
-          <div class="composer-row">
-            <input type="text" id="loungeInput" placeholder="Lounge lo message rayandi..." onkeydown="if(event.key==='Enter') sendLoungeMessage()" />
-            <button class="send-btn" onclick="sendLoungeMessage()">Post</button>
-          </div>
-        `;
-      } else if (type === "calm") {
-        titleEl.textContent = "🫁 Calm (4-4-4) Breathing";
-        bodyEl.innerHTML = `
-          <p style="font-size:13px; color:var(--muted); text-align:center; margin-top:0;">4 sec Inhale → 4 sec Hold → 4 sec Exhale</p>
-          <div class="breath-circle" id="breathCircle" style="transform:scale(1);">
-            <span id="breathPhase" style="font-size:15px;">Ready</span>
-            <span id="breathCount" style="font-size:24px; margin-top:4px;">4s</span>
-          </div>
-          <button class="primary-cta" onclick="startBreathing()">Start 4-4-4 Session</button>
-        `;
-      } else if (type === "wall") {
-        titleEl.textContent = "🧱 Care Wall";
-        bodyEl.innerHTML = `
-          <div id="careWallList">
-            ${careWallPosts.map((p) => `<div class="note-card">💛 ${p}</div>`).join("")}
-          </div>
-          <div class="composer-row" style="margin-top:10px;">
-            <input type="text" id="careInput" placeholder="Oka positive note rayandi..." onkeydown="if(event.key==='Enter') addCareNote()" />
-            <button class="send-btn" onclick="addCareNote()">Add</button>
-          </div>
-        `;
-      }
+      const key = `${activeSpace}__${langCycle[langIdx].code}`;
+      if (!chatThreads[key]) chatThreads[key] = [];
 
+      document.getElementById("sheetTitle").textContent = `${activeSpace} • ${langCycle[langIdx].label}`;
+      renderConnectBody(key);
       document.getElementById("workspaceSheet").classList.add("open");
     }
 
-    function openMatchWorkspace() {
-      clearBreathTimer();
-      const code = document.getElementById("privateCodeInput").value.trim();
-      const titleEl = document.getElementById("sheetTitle");
+    function renderConnectBody(key) {
       const bodyEl = document.getElementById("sheetBody");
-      titleEl.textContent = code ? `🔒 Room: ${code}` : "🎧 Live Listener Matching";
+      const messagesHtml = chatThreads[key]
+        .map((m) => `<div class="msg ${m.sender}">${escapeHtml(m.text)}</div>`)
+        .join("");
+
       bodyEl.innerHTML = `
-        <div class="note-card">
-          <b>Role:</b> ${currentRole} (Bhanu)<br/>
-          <b>Mood:</b> ${selectedMood}<br/>
-          <b>Language:</b> ${langCycle[langIdx].label}<br/>
-          <b>Mode:</b> ${code ? "Private Code (" + code + ")" : "Auto-Match Queue"}
+        <div class="mode-switch-row">
+          <button class="mode-btn ${activeMode === "chat" ? "active" : ""}" id="tabChatBtn" onclick="switchMode('chat', '${key}')">
+            💬 Chat
+          </button>
+          <button class="mode-btn ${activeMode === "call" ? "active" : ""}" id="tabCallBtn" onclick="switchMode('call', '${key}')">
+            📞 Call
+          </button>
         </div>
-        <p style="font-size:13px; color:var(--muted);">Listener kosam search chesthunnam... Immediate support kosam 24/7 AI Thodu kuda vaadochu.</p>
-        <button class="primary-cta" onclick="openWorkspace('ai')">Switch to 24/7 AI Thodu →</button>
+        <div id="modeContent"></div>
+      `;
+
+      const modeContent = document.getElementById("modeContent");
+      if (activeMode === "chat") {
+        modeContent.innerHTML = `
+          <div class="chat-box" id="liveChatBox">
+            ${messagesHtml || `<div style="font-size:13px; color:var(--muted); text-align:center; margin:auto;">Mood: <b>${selectedMood}</b> • Chat start cheyyadaniki message rayandi.</div>`}
+          </div>
+          <div class="composer-row">
+            <input type="text" id="chatInput" placeholder="Message rayandi..." onkeydown="if(event.key==='Enter') sendChatMessage('${key}')" />
+            <button class="send-btn" onclick="sendChatMessage('${key}')">Send</button>
+          </div>
+        `;
+        const box = document.getElementById("liveChatBox");
+        if (box) box.scrollTop = box.scrollHeight;
+      } else {
+        callSeconds = 0;
+        isMuted = false;
+        modeContent.innerHTML = `
+          <div class="call-box">
+            <div class="call-avatar">📞</div>
+            <div style="font-weight:800; font-size:16px;">${escapeHtml(activeSpace)}</div>
+            <div id="callStatusText" style="font-size:13px; color:var(--muted); margin-top:4px;">Calling • ${langCycle[langIdx].label} (${selectedMood})</div>
+            <div id="callTimerText" style="font-weight:800; font-size:20px; margin-top:8px;">00:00</div>
+            <div class="call-actions">
+              <button class="call-ctrl-btn" id="muteBtn" onclick="toggleMute()">🎤 Mic On</button>
+              <button class="call-ctrl-btn end" onclick="endCall('${key}')">📵 End Call</button>
+            </div>
+          </div>
+        `;
+        callTimer = setInterval(() => {
+          callSeconds++;
+          const mins = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+          const secs = String(callSeconds % 60).padStart(2, "0");
+          const tEl = document.getElementById("callTimerText");
+          if (tEl) tEl.textContent = `${mins}:${secs}`;
+        }, 1000);
+      }
+    }
+
+    function switchMode(mode, key) {
+      cleanupTimers();
+      activeMode = mode;
+      renderConnectBody(key);
+    }
+
+    function sendChatMessage(key) {
+      const input = document.getElementById("chatInput");
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      chatThreads[key].push({ sender: "user", text });
+      input.value = "";
+      renderConnectBody(key);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      const btn = document.getElementById("muteBtn");
+      const status = document.getElementById("callStatusText");
+      if (btn) btn.textContent = isMuted ? "🔇 Muted" : "🎤 Mic On";
+      if (status) status.textContent = isMuted ? "Mic muted" : `Connected • ${langCycle[langIdx].label}`;
+    }
+
+    function endCall(key) {
+      cleanupTimers();
+      activeMode = "chat";
+      renderConnectBody(key);
+    }
+
+    function openCalmSheet() {
+      cleanupTimers();
+      document.getElementById("sheetTitle").textContent = "🫁 Calm (4-4-4) Breathing";
+      document.getElementById("sheetBody").innerHTML = `
+        <p style="font-size:13px; color:var(--muted); text-align:center; margin-top:0;">4s Inhale → 4s Hold → 4s Exhale</p>
+        <div class="breath-circle" id="breathCircle" style="transform:scale(1);">
+          <span id="breathPhase" style="font-size:15px;">Ready</span>
+          <span id="breathCount" style="font-size:24px; margin-top:4px;">4s</span>
+        </div>
+        <button class="primary-cta" onclick="startBreathing()">Start 4-4-4</button>
       `;
       document.getElementById("workspaceSheet").classList.add("open");
     }
 
-    function openAccountSheet() {
-      openSimpleInfo("Account & Role", `Signed in as Bhanu • Current Role: ${currentRole} • Language: ${langCycle[langIdx].label}`);
-    }
-
-    function openSimpleInfo(title, text) {
-      clearBreathTimer();
-      document.getElementById("sheetTitle").textContent = title;
-      document.getElementById("sheetBody").innerHTML = `<p style="font-size:14px; line-height:1.5; margin:0;">${text}</p>`;
-      document.getElementById("workspaceSheet").classList.add("open");
-    }
-
-    function hideWorkspace() {
-      clearBreathTimer();
-      document.getElementById("workspaceSheet").classList.remove("open");
-    }
-
-    function closeWorkspace(e) {
-      if (e.target.id === "workspaceSheet") {
-        hideWorkspace();
-      }
-    }
-
-    function sendAIMessage() {
-      const input = document.getElementById("aiInput");
-      const box = document.getElementById("aiChatBox");
-      if (!input || !box) return;
-      const text = input.value.trim();
-      if (!text) return;
-
-      box.innerHTML += `<div class="msg user">${escapeHtml(text)}</div>`;
-      input.value = "";
-
-      setTimeout(() => {
-        box.innerHTML += `<div class="msg bot">Nenu vinntunnanu Bhanu. "${escapeHtml(text)}" gurinchi inka konchem cheppali anipisthe cheppu — nenu ikkade unnanu.</div>`;
-        box.scrollTop = box.scrollHeight;
-      }, 350);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function sendLoungeMessage() {
-      const input = document.getElementById("loungeInput");
-      const box = document.getElementById("loungeBox");
-      if (!input || !box) return;
-      const text = input.value.trim();
-      if (!text) return;
-
-      box.innerHTML += `<div class="msg user"><b>Bhanu:</b> ${escapeHtml(text)}</div>`;
-      input.value = "";
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function addCareNote() {
-      const input = document.getElementById("careInput");
-      const list = document.getElementById("careWallList");
-      if (!input || !list) return;
-      const text = input.value.trim();
-      if (!text) return;
-
-      careWallPosts.unshift(text);
-      list.innerHTML = `<div class="note-card">💛 ${escapeHtml(text)}</div>` + list.innerHTML;
-      input.value = "";
-    }
-
     function startBreathing() {
-      clearBreathTimer();
+      if (breathInterval) clearInterval(breathInterval);
       const phases = [
         { label: "Inhale", scale: 1.25 },
         { label: "Hold", scale: 1.25 },
@@ -922,14 +980,13 @@
       ];
       let pIdx = 0;
       let sec = 4;
-
       const phaseEl = document.getElementById("breathPhase");
       const countEl = document.getElementById("breathCount");
       const circleEl = document.getElementById("breathCircle");
 
       function tick() {
         if (!phaseEl || !countEl || !circleEl) {
-          clearBreathTimer();
+          clearInterval(breathInterval);
           return;
         }
         phaseEl.textContent = phases[pIdx].label;
@@ -941,16 +998,60 @@
           pIdx = (pIdx + 1) % phases.length;
         }
       }
-
       tick();
       breathInterval = setInterval(tick, 1000);
     }
 
-    function clearBreathTimer() {
-      if (breathInterval) {
-        clearInterval(breathInterval);
-        breathInterval = null;
-      }
+    function openCareWallSheet() {
+      cleanupTimers();
+      document.getElementById("sheetTitle").textContent = "🧱 Care Wall";
+      document.getElementById("sheetBody").innerHTML = `
+        <div id="careWallList">
+          ${careWallPosts.length
+            ? careWallPosts.map((p) => `<div class="note-card">${escapeHtml(p)}</div>`).join("")
+            : `<div style="font-size:13px; color:var(--muted); margin-bottom:10px;">Inka notes levu. First note meere rayandi.</div>`
+          }
+        </div>
+        <div class="composer-row">
+          <input type="text" id="careInput" placeholder="Note rayandi..." onkeydown="if(event.key==='Enter') addCareNote()" />
+          <button class="send-btn" onclick="addCareNote()">Post</button>
+        </div>
+      `;
+      document.getElementById("workspaceSheet").classList.add("open");
+    }
+
+    function addCareNote() {
+      const input = document.getElementById("careInput");
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      careWallPosts.unshift(text);
+      openCareWallSheet();
+    }
+
+    function openAccountSheet() {
+      openSimpleInfo("Account & Role", `Bhanu • Role: ${currentRole} • Language: ${langCycle[langIdx].label}`);
+    }
+
+    function openSimpleInfo(title, text) {
+      cleanupTimers();
+      document.getElementById("sheetTitle").textContent = title;
+      document.getElementById("sheetBody").innerHTML = `<p style="font-size:14px; line-height:1.5; margin:0;">${escapeHtml(text)}</p>`;
+      document.getElementById("workspaceSheet").classList.add("open");
+    }
+
+    function cleanupTimers() {
+      if (callTimer) { clearInterval(callTimer); callTimer = null; }
+      if (breathInterval) { clearInterval(breathInterval); breathInterval = null; }
+    }
+
+    function hideWorkspace() {
+      cleanupTimers();
+      document.getElementById("workspaceSheet").classList.remove("open");
+    }
+
+    function closeWorkspace(e) {
+      if (e.target.id === "workspaceSheet") hideWorkspace();
     }
 
     function shareThoduLink() {
@@ -959,7 +1060,7 @@
         navigator.share({ title: "Thodu • తోడు", url: shareUrl }).catch(() => {});
       } else if (navigator.clipboard) {
         navigator.clipboard.writeText(shareUrl);
-        openSimpleInfo("Link Copied", "Thodu link copy ayyindhi: " + shareUrl);
+        openSimpleInfo("Link Copied", shareUrl);
       }
     }
 

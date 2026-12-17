@@ -77,7 +77,6 @@
       margin-bottom: 12px;
     }
 
-    /* Login Gate Screen */
     .login-card {
       text-align: center;
       padding: 28px 20px;
@@ -433,34 +432,8 @@
       text-align: center;
     }
 
-    .workspace-sheet {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.52);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 1000;
-    }
-
-    .workspace-sheet.open {
-      display: flex;
-    }
-
-    .sheet-panel {
-      width: 100%;
-      max-width: 540px;
-      max-height: 88dvh;
-      background: var(--surface);
-      color: var(--ink);
-      border-radius: 24px 24px 0 0;
-      padding: 18px 16px 24px;
-      border-top: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      overflow-y: auto;
-    }
-
-    .sheet-head {
+    /* Clean Normal Page View (No bottom sheet overlay) */
+    .page-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -470,12 +443,12 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .close-btn {
+    .back-btn {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--ink);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 7px 13px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -514,10 +487,10 @@
       flex-direction: column;
       gap: 10px;
       margin-bottom: 12px;
-      min-height: 150px;
-      max-height: 260px;
+      min-height: 200px;
+      max-height: 340px;
       overflow-y: auto;
-      padding: 10px;
+      padding: 12px;
       border-radius: var(--radius-md);
       background: var(--surface-2);
     }
@@ -565,7 +538,7 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 18px 14px;
+      padding: 22px 16px;
       text-align: center;
     }
 
@@ -634,7 +607,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Step 1: Login Gate Card (Shown when logged out) -->
+    <!-- Login Screen -->
     <div class="card login-card" id="loginScreen">
       <div class="login-logo">తొ</div>
       <h1 style="margin:0 0 4px; font-size:22px; font-weight:800;">Thodu • తోడు</h1>
@@ -655,13 +628,9 @@
       <button class="primary-cta" onclick="completeLogin()">
         Click to Login →
       </button>
-
-      <div style="font-size:12px; color:var(--muted); line-height:1.45;">
-        Login taruvatha matrame Chat, Call, Lounge & Care Wall open avuthayi.
-      </div>
     </div>
 
-    <!-- Step 2: Main App Card (Shown after login) -->
+    <!-- Main Home Screen -->
     <div class="card" id="mainAppScreen" style="display:none;">
       <div class="topbar">
         <div class="brand-box">
@@ -677,7 +646,7 @@
           <button class="lang-btn" id="lang-en" onclick="setLang('en')">EN</button>
           <button class="lang-btn" id="lang-hi" onclick="setLang('hi')">हि</button>
           <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Theme">🌙</button>
-          <button class="icon-btn" onclick="openAccountDetails()" title="Account & Logout">👤</button>
+          <button class="icon-btn" onclick="openSubPage('account')" title="Account & Logout">👤</button>
           <button class="sos-btn" onclick="triggerSOS()">• SOS</button>
         </div>
       </div>
@@ -732,15 +701,15 @@
         <input type="text" id="privateCodeInput" class="code-input" placeholder="Optional private room code..." />
       </div>
 
-      <button class="primary-cta" id="connectBtn" onclick="guardedOpenConnect('chat')">
+      <button class="primary-cta" id="connectBtn" onclick="openConnectPage('chat')">
         లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →
       </button>
 
       <div class="secondary-grid">
-        <button class="soft-btn warm" onclick="guardedOpenConnect('chat', '24/7 AI Thodu')">💚 24/7 AI Thodu</button>
-        <button class="soft-btn" onclick="guardedOpenConnect('chat', 'Open Lounge')">🌐 Open Lounge</button>
-        <button class="soft-btn warm" onclick="guardedCalm()">🫁 Calm (4-4-4)</button>
-        <button class="soft-btn" onclick="guardedCareWall()">🧱 Care Wall</button>
+        <button class="soft-btn warm" onclick="openConnectPage('chat', '24/7 AI Thodu')">💚 24/7 AI Thodu</button>
+        <button class="soft-btn" onclick="openConnectPage('chat', 'Open Lounge')">🌐 Open Lounge</button>
+        <button class="soft-btn warm" onclick="openSubPage('calm')">🫁 Calm (4-4-4)</button>
+        <button class="soft-btn" onclick="openSubPage('wall')">🧱 Care Wall</button>
       </div>
 
       <button class="full-outline-btn" onclick="shareThoduLink()">
@@ -758,21 +727,18 @@
         🚪 Logout
       </button>
     </div>
-  </div>
 
-  <!-- Workspace Sheet -->
-  <div class="workspace-sheet" id="workspaceSheet" onclick="closeWorkspace(event)">
-    <div class="sheet-panel" onclick="event.stopPropagation()">
-      <div class="sheet-head">
-        <h3 id="sheetTitle" style="margin:0; font-size:17px; font-weight:800;">Thodu</h3>
-        <button class="close-btn" onclick="hideWorkspace()">✕ Close</button>
+    <!-- Normal Full-Screen Subpage (Replaces bottom sheet modal) -->
+    <div class="card" id="subPageScreen" style="display:none;">
+      <div class="page-head">
+        <h3 id="subPageTitle" style="margin:0; font-size:17px; font-weight:800;">Thodu</h3>
+        <button class="back-btn" onclick="goHome()">← Back</button>
       </div>
-      <div id="sheetBody"></div>
+      <div id="subPageBody"></div>
     </div>
   </div>
 
   <script>
-    // PWA setup
     (function setupPWA() {
       const iconSvg = encodeURIComponent(`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -865,13 +831,12 @@
         return;
       }
       if (isIOSDevice()) {
-        openSimpleInfo("iPhone Home Screen", "Safari kindha Share (⎙) icon tap chesi 'Add to Home Screen' select chesi 'Add' nokkandi.");
+        openInfoPage("iPhone Home Screen", "Safari kindha Share (⎙) icon tap chesi 'Add to Home Screen' select chesi 'Add' nokkandi.");
         return;
       }
-      openSimpleInfo("Install Thodu", "Mee browser lo native install prompt inka raledhu. Page refresh chesi malli try cheyyandi.");
+      openInfoPage("Install Thodu", "Mee browser lo native install prompt inka raledhu. Page refresh chesi malli try cheyyandi.");
     }
 
-    // Auth & Session State
     const SESSION_KEY = "thodu_active_session_v1";
     let session = null;
     let currentRole = "Seeker";
@@ -896,41 +861,36 @@
     function loadSession() {
       try {
         const raw = localStorage.getItem(SESSION_KEY);
-        if (raw) {
-          session = JSON.parse(raw);
-        }
+        if (raw) session = JSON.parse(raw);
       } catch (_) {}
-      applyAuthVisibility();
+      applyScreenVisibility();
     }
 
     function completeLogin() {
       const nameVal = (document.getElementById("loginNameInput").value || "").trim() || "Bhanu";
       const emailVal = (document.getElementById("loginEmailInput").value || "").trim() || "Guest Session";
-      session = {
-        name: nameVal,
-        email: emailVal,
-        loginTime: new Date().toLocaleString()
-      };
-      try {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-      } catch (_) {}
-      applyAuthVisibility();
+      session = { name: nameVal, email: emailVal, loginTime: new Date().toLocaleString() };
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (_) {}
+      applyScreenVisibility();
     }
 
     function logoutSession() {
       cleanupTimers();
-      hideWorkspace();
       session = null;
-      try {
-        localStorage.removeItem(SESSION_KEY);
-      } catch (_) {}
-      applyAuthVisibility();
+      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+      applyScreenVisibility();
     }
 
-    function applyAuthVisibility() {
+    function goHome() {
+      cleanupTimers();
+      applyScreenVisibility();
+    }
+
+    function applyScreenVisibility(subpageMode = false) {
       const isLoggedIn = Boolean(session && session.name);
       document.getElementById("loginScreen").style.display = isLoggedIn ? "none" : "block";
-      document.getElementById("mainAppScreen").style.display = isLoggedIn ? "block" : "none";
+      document.getElementById("mainAppScreen").style.display = (isLoggedIn && !subpageMode) ? "block" : "none";
+      document.getElementById("subPageScreen").style.display = (isLoggedIn && subpageMode) ? "block" : "none";
       updateRoleBadge();
     }
 
@@ -954,27 +914,10 @@
 
     function requireLogin() {
       if (!session || !session.name) {
-        applyAuthVisibility();
+        applyScreenVisibility(false);
         return false;
       }
       return true;
-    }
-
-    function openAccountDetails() {
-      if (!requireLogin()) return;
-      cleanupTimers();
-      document.getElementById("sheetTitle").textContent = "👤 Login Details & Session";
-      document.getElementById("sheetBody").innerHTML = `
-        <div class="note-card">
-          <div><b>Name:</b> ${escapeHtml(session.name)}</div>
-          <div style="margin-top:4px;"><b>Account / Email:</b> ${escapeHtml(session.email)}</div>
-          <div style="margin-top:4px;"><b>Role:</b> ${escapeHtml(currentRole)}</div>
-          <div style="margin-top:4px;"><b>Language:</b> ${escapeHtml(langCycle[langIdx].label)}</div>
-          <div style="margin-top:4px;"><b>Logged in at:</b> ${escapeHtml(session.loginTime)}</div>
-        </div>
-        <button class="logout-btn" onclick="logoutSession()">🚪 Logout from Thodu</button>
-      `;
-      document.getElementById("workspaceSheet").classList.add("open");
     }
 
     function setLang(code) {
@@ -1013,22 +956,8 @@
       el.classList.add("selected");
     }
 
-    function guardedOpenConnect(mode = "chat", spaceName = null) {
+    function openConnectPage(mode = "chat", spaceName = null) {
       if (!requireLogin()) return;
-      openConnectSheet(mode, spaceName);
-    }
-
-    function guardedCalm() {
-      if (!requireLogin()) return;
-      openCalmSheet();
-    }
-
-    function guardedCareWall() {
-      if (!requireLogin()) return;
-      openCareWallSheet();
-    }
-
-    function openConnectSheet(mode = "chat", spaceName = null) {
       cleanupTimers();
       const code = document.getElementById("privateCodeInput").value.trim();
       activeSpace = spaceName || (code ? `Room: ${code}` : "Live Listener");
@@ -1037,23 +966,23 @@
       const key = `${activeSpace}__${langCycle[langIdx].code}`;
       if (!chatThreads[key]) chatThreads[key] = [];
 
-      document.getElementById("sheetTitle").textContent = `${activeSpace} • ${langCycle[langIdx].label}`;
-      renderConnectBody(key);
-      document.getElementById("workspaceSheet").classList.add("open");
+      document.getElementById("subPageTitle").textContent = `${activeSpace} • ${langCycle[langIdx].label}`;
+      renderConnectPageBody(key);
+      applyScreenVisibility(true);
     }
 
-    function renderConnectBody(key) {
-      const bodyEl = document.getElementById("sheetBody");
+    function renderConnectPageBody(key) {
+      const bodyEl = document.getElementById("subPageBody");
       const messagesHtml = chatThreads[key]
         .map((m) => `<div class="msg user"><b>${escapeHtml(m.author)}:</b> ${escapeHtml(m.text)}</div>`)
         .join("");
 
       bodyEl.innerHTML = `
         <div class="mode-switch-row">
-          <button class="mode-btn ${activeMode === "chat" ? "active" : ""}" onclick="switchMode('chat', '${key}')">
+          <button class="mode-btn ${activeMode === "chat" ? "active" : ""}" onclick="switchMode('${key}', 'chat')">
             💬 Chat
           </button>
-          <button class="mode-btn ${activeMode === "call" ? "active" : ""}" onclick="switchMode('call', '${key}')">
+          <button class="mode-btn ${activeMode === "call" ? "active" : ""}" onclick="switchMode('${key}', 'call')">
             📞 Call
           </button>
         </div>
@@ -1098,10 +1027,10 @@
       }
     }
 
-    function switchMode(mode, key) {
+    function switchMode(key, mode) {
       cleanupTimers();
       activeMode = mode;
-      renderConnectBody(key);
+      renderConnectPageBody(key);
     }
 
     function sendChatMessage(key) {
@@ -1112,7 +1041,7 @@
       if (!text) return;
       chatThreads[key].push({ author: getUserName(), text });
       input.value = "";
-      renderConnectBody(key);
+      renderConnectPageBody(key);
     }
 
     function toggleMute() {
@@ -1126,21 +1055,61 @@
     function endCall(key) {
       cleanupTimers();
       activeMode = "chat";
-      renderConnectBody(key);
+      renderConnectPageBody(key);
     }
 
-    function openCalmSheet() {
+    function openSubPage(type) {
+      if (!requireLogin()) return;
       cleanupTimers();
-      document.getElementById("sheetTitle").textContent = "🫁 Calm (4-4-4) Breathing";
-      document.getElementById("sheetBody").innerHTML = `
-        <p style="font-size:13px; color:var(--muted); text-align:center; margin-top:0;">4s Inhale → 4s Hold → 4s Exhale</p>
-        <div class="breath-circle" id="breathCircle" style="transform:scale(1);">
-          <span id="breathPhase" style="font-size:15px;">Ready</span>
-          <span id="breathCount" style="font-size:24px; margin-top:4px;">4s</span>
-        </div>
-        <button class="primary-cta" onclick="startBreathing()">Start 4-4-4</button>
-      `;
-      document.getElementById("workspaceSheet").classList.add("open");
+      const titleEl = document.getElementById("subPageTitle");
+      const bodyEl = document.getElementById("subPageBody");
+
+      if (type === "account") {
+        titleEl.textContent = "👤 Login Details & Session";
+        bodyEl.innerHTML = `
+          <div class="note-card">
+            <div><b>Name:</b> ${escapeHtml(session.name)}</div>
+            <div style="margin-top:4px;"><b>Account / Email:</b> ${escapeHtml(session.email)}</div>
+            <div style="margin-top:4px;"><b>Role:</b> ${escapeHtml(currentRole)}</div>
+            <div style="margin-top:4px;"><b>Language:</b> ${escapeHtml(langCycle[langIdx].label)}</div>
+            <div style="margin-top:4px;"><b>Logged in at:</b> ${escapeHtml(session.loginTime)}</div>
+          </div>
+          <button class="logout-btn" onclick="logoutSession()">🚪 Logout from Thodu</button>
+        `;
+      } else if (type === "calm") {
+        titleEl.textContent = "🫁 Calm (4-4-4) Breathing";
+        bodyEl.innerHTML = `
+          <p style="font-size:13px; color:var(--muted); text-align:center; margin-top:0;">4s Inhale → 4s Hold → 4s Exhale</p>
+          <div class="breath-circle" id="breathCircle" style="transform:scale(1);">
+            <span id="breathPhase" style="font-size:15px;">Ready</span>
+            <span id="breathCount" style="font-size:24px; margin-top:4px;">4s</span>
+          </div>
+          <button class="primary-cta" onclick="startBreathing()">Start 4-4-4</button>
+        `;
+      } else if (type === "wall") {
+        titleEl.textContent = "🧱 Care Wall";
+        bodyEl.innerHTML = `
+          <div id="careWallList">
+            ${careWallPosts.length
+              ? careWallPosts.map((p) => `<div class="note-card"><b>${escapeHtml(p.author)}:</b> ${escapeHtml(p.text)}</div>`).join("")
+              : `<div style="font-size:13px; color:var(--muted); margin-bottom:10px;">Inka notes levu. First note meere rayandi.</div>`
+            }
+          </div>
+          <div class="composer-row">
+            <input type="text" id="careInput" placeholder="Note rayandi..." onkeydown="if(event.key==='Enter') addCareNote()" />
+            <button class="send-btn" onclick="addCareNote()">Post</button>
+          </div>
+        `;
+      }
+
+      applyScreenVisibility(true);
+    }
+
+    function openInfoPage(title, text) {
+      cleanupTimers();
+      document.getElementById("subPageTitle").textContent = title;
+      document.getElementById("subPageBody").innerHTML = `<p style="font-size:14px; line-height:1.5; margin:0;">${escapeHtml(text)}</p>`;
+      applyScreenVisibility(true);
     }
 
     function startBreathing() {
@@ -1174,24 +1143,6 @@
       breathInterval = setInterval(tick, 1000);
     }
 
-    function openCareWallSheet() {
-      cleanupTimers();
-      document.getElementById("sheetTitle").textContent = "🧱 Care Wall";
-      document.getElementById("sheetBody").innerHTML = `
-        <div id="careWallList">
-          ${careWallPosts.length
-            ? careWallPosts.map((p) => `<div class="note-card"><b>${escapeHtml(p.author)}:</b> ${escapeHtml(p.text)}</div>`).join("")
-            : `<div style="font-size:13px; color:var(--muted); margin-bottom:10px;">Inka notes levu. First note meere rayandi.</div>`
-          }
-        </div>
-        <div class="composer-row">
-          <input type="text" id="careInput" placeholder="Note rayandi..." onkeydown="if(event.key==='Enter') addCareNote()" />
-          <button class="send-btn" onclick="addCareNote()">Post</button>
-        </div>
-      `;
-      document.getElementById("workspaceSheet").classList.add("open");
-    }
-
     function addCareNote() {
       if (!requireLogin()) return;
       const input = document.getElementById("careInput");
@@ -1199,28 +1150,12 @@
       const text = input.value.trim();
       if (!text) return;
       careWallPosts.unshift({ author: getUserName(), text });
-      openCareWallSheet();
-    }
-
-    function openSimpleInfo(title, text) {
-      cleanupTimers();
-      document.getElementById("sheetTitle").textContent = title;
-      document.getElementById("sheetBody").innerHTML = `<p style="font-size:14px; line-height:1.5; margin:0;">${escapeHtml(text)}</p>`;
-      document.getElementById("workspaceSheet").classList.add("open");
+      openSubPage("wall");
     }
 
     function cleanupTimers() {
       if (callTimer) { clearInterval(callTimer); callTimer = null; }
       if (breathInterval) { clearInterval(breathInterval); breathInterval = null; }
-    }
-
-    function hideWorkspace() {
-      cleanupTimers();
-      document.getElementById("workspaceSheet").classList.remove("open");
-    }
-
-    function closeWorkspace(e) {
-      if (e.target.id === "workspaceSheet") hideWorkspace();
     }
 
     function shareThoduLink() {
@@ -1229,7 +1164,7 @@
         navigator.share({ title: "Thodu • తోడు", url: shareUrl }).catch(() => {});
       } else if (navigator.clipboard) {
         navigator.clipboard.writeText(shareUrl);
-        openSimpleInfo("Link Copied", shareUrl);
+        openInfoPage("Link Copied", shareUrl);
       }
     }
 

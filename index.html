@@ -432,7 +432,6 @@
       text-align: center;
     }
 
-    /* Clean Normal Page View (No bottom sheet overlay) */
     .page-head {
       display: flex;
       align-items: center;
@@ -452,6 +451,16 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .match-banner {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 12px;
     }
 
     .mode-switch-row {
@@ -487,8 +496,8 @@
       flex-direction: column;
       gap: 10px;
       margin-bottom: 12px;
-      min-height: 200px;
-      max-height: 340px;
+      min-height: 180px;
+      max-height: 300px;
       overflow-y: auto;
       padding: 12px;
       border-radius: var(--radius-md);
@@ -612,7 +621,7 @@
       <div class="login-logo">తొ</div>
       <h1 style="margin:0 0 4px; font-size:22px; font-weight:800;">Thodu • తోడు</h1>
       <p style="margin:0 0 18px; font-size:13px; color:var(--muted);">
-        Telugu • English • Hindi Listener & Support Space
+        Real Human Listener Space • Telugu • English • Hindi
       </p>
 
       <div class="field-group">
@@ -701,12 +710,12 @@
         <input type="text" id="privateCodeInput" class="code-input" placeholder="Optional private room code..." />
       </div>
 
-      <button class="primary-cta" id="connectBtn" onclick="openConnectPage('chat')">
+      <button class="primary-cta" id="connectBtn" onclick="openConnectPage('chat', 'Live Human Listener')">
         లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →
       </button>
 
       <div class="secondary-grid">
-        <button class="soft-btn warm" onclick="openConnectPage('chat', '24/7 AI Thodu')">💚 24/7 AI Thodu</button>
+        <button class="soft-btn warm" onclick="openConnectPage('chat', 'AI Fallback (No Listener Online)')">💚 AI Fallback</button>
         <button class="soft-btn" onclick="openConnectPage('chat', 'Open Lounge')">🌐 Open Lounge</button>
         <button class="soft-btn warm" onclick="openSubPage('calm')">🫁 Calm (4-4-4)</button>
         <button class="soft-btn" onclick="openSubPage('wall')">🧱 Care Wall</button>
@@ -728,7 +737,7 @@
       </button>
     </div>
 
-    <!-- Normal Full-Screen Subpage (Replaces bottom sheet modal) -->
+    <!-- Subpage Screen -->
     <div class="card" id="subPageScreen" style="display:none;">
       <div class="page-head">
         <h3 id="subPageTitle" style="margin:0; font-size:17px; font-weight:800;">Thodu</h3>
@@ -849,7 +858,7 @@
     ];
     let langIdx = 0;
 
-    let activeSpace = "Live Listener";
+    let activeSpace = "Live Human Listener";
     let activeMode = "chat";
     let callTimer = null;
     let callSeconds = 0;
@@ -956,14 +965,20 @@
       el.classList.add("selected");
     }
 
+    function getRoomKey() {
+      const code = document.getElementById("privateCodeInput").value.trim();
+      const base = code ? `room_${code}` : `queue_${langCycle[langIdx].code}_${selectedMood}`;
+      return `${activeSpace}__${base}`;
+    }
+
     function openConnectPage(mode = "chat", spaceName = null) {
       if (!requireLogin()) return;
       cleanupTimers();
       const code = document.getElementById("privateCodeInput").value.trim();
-      activeSpace = spaceName || (code ? `Room: ${code}` : "Live Listener");
+      activeSpace = spaceName || (code ? `Room: ${code}` : "Live Human Listener");
       activeMode = mode;
 
-      const key = `${activeSpace}__${langCycle[langIdx].code}`;
+      const key = getRoomKey();
       if (!chatThreads[key]) chatThreads[key] = [];
 
       document.getElementById("subPageTitle").textContent = `${activeSpace} • ${langCycle[langIdx].label}`;
@@ -973,11 +988,22 @@
 
     function renderConnectPageBody(key) {
       const bodyEl = document.getElementById("subPageBody");
+      const code = document.getElementById("privateCodeInput").value.trim();
+      const isAIFallback = activeSpace.startsWith("AI Fallback");
+
+      const matchingInfoHtml = isAIFallback
+        ? `<div class="match-banner"><b>Backup Mode:</b> Human listener evaru online lekapothe matrame ikkada matladukovachu.</div>`
+        : `<div class="match-banner">
+             <b>Real-Time Matching:</b> Role: <b>${escapeHtml(currentRole)}</b> • Mood: <b>${escapeHtml(selectedMood)}</b> • ${code ? `Private Code: <b>${escapeHtml(code)}</b>` : "Auto-Match Queue"}<br/>
+             <span style="color:var(--muted);">Real multi-user sync kosam Firebase Firestore/Realtime DB listener ee room key (<code>${escapeHtml(key)}</code>) ki attach cheyyali.</span>
+           </div>`;
+
       const messagesHtml = chatThreads[key]
         .map((m) => `<div class="msg user"><b>${escapeHtml(m.author)}:</b> ${escapeHtml(m.text)}</div>`)
         .join("");
 
       bodyEl.innerHTML = `
+        ${matchingInfoHtml}
         <div class="mode-switch-row">
           <button class="mode-btn ${activeMode === "chat" ? "active" : ""}" onclick="switchMode('${key}', 'chat')">
             💬 Chat
@@ -993,7 +1019,7 @@
       if (activeMode === "chat") {
         modeContent.innerHTML = `
           <div class="chat-box" id="liveChatBox">
-            ${messagesHtml || `<div style="font-size:13px; color:var(--muted); text-align:center; margin:auto;">Mood: <b>${selectedMood}</b> • ${escapeHtml(getUserName())} ga chat start cheyyandi.</div>`}
+            ${messagesHtml || `<div style="font-size:13px; color:var(--muted); text-align:center; margin:auto;">Waiting for peer in <b>${escapeHtml(activeSpace)}</b>. First message rayandi.</div>`}
           </div>
           <div class="composer-row">
             <input type="text" id="chatInput" placeholder="Message rayandi..." onkeydown="if(event.key==='Enter') sendChatMessage('${key}')" />

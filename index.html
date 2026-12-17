@@ -437,7 +437,7 @@
     .wall-actions { display: flex; align-items: center; gap: 8px; }
     .hug-btn { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
 
-    /* 4. Live Chat & Voice Call View */
+    /* 4. Live Chat & Full-Screen Voice Call View */
     .chat-view { display: none; flex-direction: column; flex: 1; min-height: 360px; }
     .chat-view.active { display: flex; }
 
@@ -453,20 +453,82 @@
     .switch-human-btn { background: var(--terracotta); color: #fff; border: none; border-radius: 8px; padding: 5px 8px; font-size: 10px; font-weight: 800; cursor: pointer; display: none; }
     .leave-btn { background: #fff; border: 1px solid var(--border); color: var(--danger); border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
 
-    /* Voice Call Bar */
-    .call-panel { display: none; background: #143d33; color: #fff; border-radius: 14px; padding: 10px 12px; margin-bottom: 6px; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    /* Full-Screen Voice Call Overlay */
+    .call-panel {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: linear-gradient(165deg, #143d33 0%, #0b241e 65%, #163a30 100%);
+      color: #fff;
+      padding: 36px 24px 44px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
     .call-panel.active { display: flex; }
-    .call-panel.ringing { background: #1e3a8a; }
-    .call-status-title { font-size: 12px; font-weight: 800; }
-    .call-status-sub { font-size: 11px; opacity: 0.85; margin-top: 1px; }
-    .call-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .c-ctrl { border: none; border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 800; cursor: pointer; }
-    .c-accept { background: #22c55e; color: #fff; }
+    .call-panel.ringing {
+      background: linear-gradient(165deg, #1e3a8a 0%, #0f172a 75%);
+    }
+    .call-top-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .call-center-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .call-avatar-ring {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      margin-bottom: 6px;
+    }
+    .call-status-title { font-size: 24px; font-weight: 900; letter-spacing: -0.3px; }
+    .call-status-sub { font-size: 14px; opacity: 0.88; font-weight: 700; }
+    .call-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 380px;
+    }
+    .c-ctrl {
+      border: none;
+      border-radius: 18px;
+      padding: 15px 18px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 104px;
+    }
+    .c-accept { background: #22c55e; color: #fff; min-width: 132px; }
     .c-mute { background: rgba(255,255,255,0.18); color: #fff; }
     .c-mute.muted { background: #f59e0b; color: #111; }
     .c-speaker { background: rgba(255,255,255,0.18); color: #fff; }
     .c-speaker.on { background: #0ea5e9; color: #fff; }
-    .c-end { background: #ef4444; color: #fff; }
+    .c-end { background: #ef4444; color: #fff; min-width: 120px; }
 
     .messages-area {
       flex: 1;
@@ -762,7 +824,7 @@
         </div>
       </div>
 
-      <!-- 4. ACTIVE CHAT & VOICE CALL VIEW -->
+      <!-- 4. ACTIVE CHAT & FULL-SCREEN VOICE CALL VIEW -->
       <div class="chat-view" id="chatView">
         <div class="chat-header-bar">
           <div>
@@ -780,7 +842,9 @@
         </div>
 
         <div class="call-panel" id="callPanel">
-          <div>
+          <div class="call-top-badge">🔒 THODU PRIVATE VOICE CALL</div>
+          <div class="call-center-info">
+            <div class="call-avatar-ring">🎙️</div>
             <div class="call-status-title" id="callStatusTitle">📞 Voice Call</div>
             <div class="call-status-sub" id="callStatusSub">Connecting audio...</div>
           </div>
@@ -1387,7 +1451,7 @@
       });
     }
 
-    /* ================= WEBRTC VOICE CALL (MUTE + SPEAKER + END CALL) ================= */
+    /* ================= FULL-SCREEN WEBRTC VOICE CALL ================= */
     function formatDuration(sec) {
       return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
     }
@@ -1420,7 +1484,7 @@
       $("callStatusSub").textContent = sub;
       $("startCallBtn").disabled = true;
       if (mode === "incoming") {
-        controls.innerHTML = `<button class="c-ctrl c-accept" id="acceptCallBtn">Accept</button><button class="c-ctrl c-end" id="rejectCallBtn">End</button>`;
+        controls.innerHTML = `<button class="c-ctrl c-accept" id="acceptCallBtn">📞 Accept</button><button class="c-ctrl c-end" id="rejectCallBtn">📴 End</button>`;
         $("acceptCallBtn").onclick = () => answerVoiceCall(incomingData);
         $("rejectCallBtn").onclick = () => hangupVoiceCall(true);
       } else {

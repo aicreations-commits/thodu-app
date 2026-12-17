@@ -128,6 +128,16 @@
       border-bottom-color: #fde68a;
       color: #78350f;
     }
+    .install-count-pill {
+      background: rgba(20, 61, 51, 0.1);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
     /* Inline Toast Message */
     .toast-bar {
@@ -313,6 +323,15 @@
       line-height: 1.45;
       max-width: 300px;
       margin-bottom: 5px;
+    }
+    .welcome-install-badge {
+      background: var(--accent-soft);
+      border: 1px solid #cce3dc;
+      color: var(--accent-text);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
     }
     .welcome-cta {
       width: 100%;
@@ -646,9 +665,10 @@
       </div>
     </div>
 
-    <!-- Live Online Presence Banner -->
+    <!-- Live Online Presence & Install Count Banner -->
     <div class="cloud-banner warn" id="cloudBanner">
       <span id="bannerMsg">✨ Welcome to Thodu • తోడు</span>
+      <span class="install-count-pill" id="bannerInstallPill">📲 0 Installs</span>
     </div>
 
     <!-- Clean Inline Toast -->
@@ -713,6 +733,7 @@
         <div class="welcome-brand-en anim-step-2">Thodu</div>
         <div class="welcome-brand-te anim-step-3">తోడు</div>
         <div class="welcome-sub anim-step-4">మీ మనసులో ఉన్న మాటలు పంచుకోవడానికి ఒక సురక్షితమైన తోడు.</div>
+        <div class="welcome-install-badge anim-step-4" id="welcomeInstallCount">📲 Loading installs...</div>
         <button class="welcome-cta anim-step-5" id="enterLoginBtn">Continue to Login →</button>
         <button type="button" class="replay-intro-btn anim-step-5" id="replayIntroBtn">↻ Replay Intro Animation</button>
       </div>
@@ -721,11 +742,11 @@
       <div class="login-gate" id="loginGate">
         <div class="hero-card">
           <h2>Thodu (తోడు) కి స్వాగతం 💚</h2>
-          <p>మనసు విప్పి మాట్లాడటానికి Login అవ్వండి. Nickname enter చేసి Login అయిన తర్వాతే Chat & Voice Call options open అవుతాయి.</p>
+          <p>మనసు విప్పి మాట్లాడటానికి Login అవ్వండి. కొత్త Nickname enter చేసి Login అయిన తర్వాతే Chat & Voice Call options open అవుతాయి.</p>
         </div>
         <div class="auth-card">
           <div class="auth-card-title">🌱 Quick Anonymous Guest Login</div>
-          <input class="field-input" id="gateNickInput" placeholder="Enter your Nickname (Required)" />
+          <input class="field-input" id="gateNickInput" placeholder="Enter a new Nickname (Required)" />
           <button class="full-btn" id="gateGuestBtn">Continue as Guest →</button>
         </div>
         <div class="divider-text">— OR EMAIL ACCOUNT LOGIN —</div>
@@ -787,10 +808,9 @@
         </div>
 
         <div class="matching-box" id="matchingBox">
-          <div class="matching-title" id="matchingTitle">🔍 Searching for an online Listener...</div>
-          <div class="matching-sub" id="matchingSub">Iddaru Connect nokkagane ventane pair avtharu...</div>
+          <div class="matching-title" id="matchingTitle">🔍 Searching for a real online Listener...</div>
+          <div class="matching-sub" id="matchingSub">Real human peer connect ayye varaku wait chesthunnam...</div>
           <div class="matching-actions">
-            <button class="btn ai-btn" id="startAiMatchBtn">💚 AI Thodu</button>
             <button class="btn primary" id="joinCommonRoomBtn">Open Lounge</button>
             <button class="btn" id="cancelMatchBtn">Cancel</button>
           </div>
@@ -1003,11 +1023,12 @@
 
     let state = {
       lang: "te", role: "Seeker", mood: "Heavy",
-      nickname: localStorage.getItem("thodu_nick") || "",
+      nickname: "",
+      lastUsedNick: localStorage.getItem("thodu_last_nick") || "",
       user: null, activeRoom: "", isAiMode: false, aiTurnCount: 0, isMatching: false,
       hasSeenWelcomeInSession: false,
       unsubMessages: null, unsubCall: null, unsubCandidates: null, unsubQueue: null,
-      unsubPresence: null, unsubTyping: null, unsubWall: null
+      unsubPresence: null, unsubTyping: null, unsubWall: null, unsubStats: null
     };
 
     let app = null, auth = null, db = null;
@@ -1016,6 +1037,33 @@
     let breathInterval = null, deferredInstallPrompt = null;
 
     const $ = (id) => document.getElementById(id);
+
+    /* ================= LIVE INSTALL COUNTER (FIRESTORE) ================= */
+    function isRunningStandalone() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    async function recordInstallOnce() {
+      if (!db || localStorage.getItem("thodu_install_counted") === "1") return;
+      try {
+        localStorage.setItem("thodu_install_counted", "1");
+        await setDoc(doc(db, "app_stats", "global"), {
+          installs: increment(1),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch {}
+    }
+
+    function startInstallStatsListener() {
+      if (!db) return;
+      if (state.unsubStats) state.unsubStats();
+      state.unsubStats = onSnapshot(doc(db, "app_stats", "global"), (snap) => {
+        const count = snap.exists() ? (snap.data().installs || 0) : 0;
+        const label = `📲 ${count} ${count === 1 ? "Install" : "Installs"}`;
+        $("bannerInstallPill").textContent = label;
+        $("welcomeInstallCount").textContent = `${label} • Real-Time`;
+      }, () => {});
+    }
 
     /* ================= REPLAY INTRO ANIMATION ================= */
     function replayWelcomeAnimation() {
@@ -1053,8 +1101,7 @@
       manifestLink.href = URL.createObjectURL(blob);
       document.head.appendChild(manifestLink);
 
-      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-      if (isStandalone) {
+      if (isRunningStandalone()) {
         $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen";
         $("installHomeBtn").classList.add("installed");
       }
@@ -1068,6 +1115,7 @@
         deferredInstallPrompt = null;
         $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen";
         $("installHomeBtn").classList.add("installed");
+        recordInstallOnce();
         showToast("Thodu home screen lo add ayindhi! 💚");
       });
     }
@@ -1080,6 +1128,7 @@
         if (choice.outcome === "accepted") {
           $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen";
           $("installHomeBtn").classList.add("installed");
+          recordInstallOnce();
           showToast("Home screen lo add avthundhi! 💚");
           return;
         }
@@ -1139,7 +1188,10 @@
       $("chatView").classList.remove("active");
       $("logoutBtn").style.display = "none";
       $("gateNickInput").value = "";
-      setStatus("", "Login Required", "🔒 Login to unlock Chat & Voice Call");
+      $("gateNickInput").placeholder = state.lastUsedNick
+        ? `Enter a new Nickname (not "${state.lastUsedNick}")`
+        : "Enter a new Nickname (Required)";
+      setStatus("", "Login Required", "🔒 Enter a nickname & Login to unlock Chat & Call");
     }
 
     function showLobby() {
@@ -1261,12 +1313,15 @@
         app = initializeApp(cfg);
         auth = getAuth(app);
         db = getFirestore(app);
+        startInstallStatsListener();
+        if (isRunningStandalone()) recordInstallOnce();
         onAuthStateChanged(auth, async (user) => {
-          const storedNick = (localStorage.getItem("thodu_nick") || "").trim();
-          if (user && (storedNick || user.displayName || user.email)) {
+          const sessionNick = (sessionStorage.getItem("thodu_session_nick") || "").trim();
+          if (user && sessionNick) {
             state.user = user;
-            state.nickname = storedNick || user.displayName || user.email.split("@")[0];
-            localStorage.setItem("thodu_nick", state.nickname);
+            state.nickname = sessionNick;
+            state.lastUsedNick = sessionNick;
+            localStorage.setItem("thodu_last_nick", sessionNick);
             $("authStateInfo").textContent = user.isAnonymous ? `Guest Session Active • ${state.nickname}` : `Signed in as ${user.email}`;
             updateUI();
             startPresenceTracking();
@@ -1324,10 +1379,10 @@
       }, (err) => showToast("Care Wall rules check: " + err.message));
     }
 
-    /* ================= AI THODU ================= */
+    /* ================= AI THODU (ONLY WHEN EXPLICITLY OPENED) ================= */
     function getAiGreeting() {
       const name = state.nickname || "Friend";
-      if (state.lang === "te") return `Hi ${name}! 💚 Live listeners busy ga unnaru—nenu mee 24/7 AI Thodu. Em jarigindho free ga cheppandi, nenu judgment lekunda vintanu.`;
+      if (state.lang === "te") return `Hi ${name}! 💚 Nenu mee 24/7 AI Thodu. Em jarigindho free ga cheppandi, nenu judgment lekunda vintanu.`;
       if (state.lang === "hi") return `Namaste ${name}! 💚 Main aapka 24/7 AI Thodu hoon. Jo bhi mann mein ho, bina jhijhak share kijiye.`;
       return `Hi ${name}! 💚 I'm your 24/7 AI Thodu companion. Share whatever is on your mind—no judgment.`;
     }
@@ -1380,10 +1435,9 @@
       appendLocalBubble("AI Thodu", "24/7 Companion", getAiGreeting(), false, true);
     }
 
-    /* ================= ZERO-CONFLICT SYMMETRIC MATCHING + SMART NUDGE ================= */
+    /* ================= REAL HUMAN MATCHING ================= */
     function clearMatchNudge() {
       if (matchNudgeTimer) { clearTimeout(matchNudgeTimer); matchNudgeTimer = null; }
-      $("startAiMatchBtn").classList.remove("nudge");
       $("joinCommonRoomBtn").classList.remove("nudge");
     }
 
@@ -1400,7 +1454,7 @@
     }
 
     async function handleConnectClick() {
-      if (!db || !state.user || !state.nickname) { showToast("Mundhu login avvandi mama."); return showLoginGate(); }
+      if (!db || !state.user || !state.nickname) { showToast("Mundhu nickname tho login avvandi mama."); return showLoginGate(); }
       const manualRoom = $("roomCodeInput").value.trim().toLowerCase();
       if (manualRoom) return enterRoom(manualRoom, `Private: ${manualRoom}`);
 
@@ -1410,14 +1464,13 @@
       $("backupRow").style.display = "none";
       $("matchingBox").classList.add("active");
       const targetRole = state.role === "Seeker" ? "Listener" : "Seeker";
-      $("matchingTitle").textContent = state.role === "Seeker" ? "🔍 Searching for an online Listener..." : "🔍 Searching for a Seeker...";
-      $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo active peer kosam chusthunnam...`;
+      $("matchingTitle").textContent = state.role === "Seeker" ? "🔍 Searching for a real online Listener..." : "🔍 Searching for a real online Seeker...";
+      $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo real human peer connect ayye varaku wait chesthunnam...`;
 
       matchNudgeTimer = setTimeout(() => {
         if (!state.isMatching) return;
-        $("matchingTitle").textContent = "💡 Inka peer dorakaledha? Instant options ready!";
-        $("matchingSub").textContent = "💚 AI Thodu tho ventane matladachu or 🌐 Open Lounge loki vellochu.";
-        $("startAiMatchBtn").classList.add("nudge");
+        $("matchingTitle").textContent = "⏳ Inka peer online raledhu...";
+        $("matchingSub").textContent = "Wait chesthu undachu leda 🌐 Open Lounge lo real users tho kalavachu.";
         $("joinCommonRoomBtn").classList.add("nudge");
       }, 12000);
 
@@ -1589,7 +1642,7 @@
       });
     }
 
-    /* ================= CHAT ROOM (WITH TYPING & REACTIONS) ================= */
+    /* ================= CHAT ROOM (REAL HUMAN PEER MESSAGES) ================= */
     function enterRoom(roomId, headerLabel) {
       state.isAiMode = false;
       state.activeRoom = roomId;
@@ -1680,7 +1733,6 @@
     $("switchRoleBtn").onclick = () => { state.role = state.role === "Seeker" ? "Listener" : "Seeker"; updateUI(); };
     $("startChatBtn").onclick = handleConnectClick;
     $("cancelMatchBtn").onclick = () => cancelAutoMatch(false);
-    $("startAiMatchBtn").onclick = enterAiCompanionRoom;
     $("directAiBtn").onclick = enterAiCompanionRoom;
     $("joinCommonRoomBtn").onclick = async () => { await cancelAutoMatch(false); enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge"); };
     $("directLoungeBtn").onclick = () => enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge");
@@ -1756,7 +1808,7 @@
     });
     $("skipFeedbackBtn").onclick = () => $("feedbackModal").classList.remove("open");
 
-    // Send Message
+    // Send Message (Real Human Room vs Explicit AI Companion)
     $("messageForm").onsubmit = async (e) => {
       e.preventDefault();
       const input = $("messageInput"), text = input.value.trim();
@@ -1776,7 +1828,7 @@
       } catch (err) { showToast("Send failed: " + err.message); }
     };
 
-    // Drawers & Auth
+    // Drawers & Auth (Strict New Nickname Gate + Full Logout)
     $("toggleAccountBtn").onclick = () => { if (!state.user) return showLoginGate(); $("accountDrawer").classList.toggle("open"); };
     $("closeAccountBtn").onclick = () => $("accountDrawer").classList.remove("open");
     $("openSafetyBtn").onclick = () => $("safetyDrawer").classList.toggle("open");
@@ -1787,32 +1839,68 @@
     $("saveNameBtn").onclick = async () => {
       const val = $("displayNameInput").value.trim();
       if (!val) return showToast("Nickname empty ga undakudadhu!");
-      state.nickname = val; localStorage.setItem("thodu_nick", val);
+      state.nickname = val;
+      state.lastUsedNick = val;
+      sessionStorage.setItem("thodu_session_nick", val);
+      localStorage.setItem("thodu_last_nick", val);
       if (auth?.currentUser) { try { await updateProfile(auth.currentUser, { displayName: val }); } catch {} }
       updateUI(); $("accountDrawer").classList.remove("open"); showToast(`Saved: ${val}`);
     };
+
     $("gateGuestBtn").onclick = async () => {
       const entered = $("gateNickInput").value.trim();
       if (!entered) { $("gateNickInput").focus(); return showToast("Mundhu nickname enter cheyyandi mama!"); }
-      state.nickname = entered; localStorage.setItem("thodu_nick", entered);
+      if (state.lastUsedNick && entered.toLowerCase() === state.lastUsedNick.toLowerCase()) {
+        $("gateNickInput").focus();
+        return showToast(`Kotha nickname ivvandi mama ("${state.lastUsedNick}" already used)`);
+      }
+      state.nickname = entered;
+      state.lastUsedNick = entered;
+      sessionStorage.setItem("thodu_session_nick", entered);
+      localStorage.setItem("thodu_last_nick", entered);
       try { await signInAnonymously(auth); showToast(`Welcome, ${entered}!`); } catch (err) { showToast("Login error: " + err.message); }
     };
+
     $("emailLoginBtn").onclick = async () => {
       const email = $("emailInput").value.trim(), pass = $("passwordInput").value;
       if (!email || !pass) return showToast("Email & password enter cheyyandi.");
-      try { state.nickname = email.split("@")[0]; localStorage.setItem("thodu_nick", state.nickname); await signInWithEmailAndPassword(auth, email, pass); } catch (err) { showToast("Login error: " + err.message); }
+      try {
+        const nick = email.split("@")[0];
+        state.nickname = nick;
+        state.lastUsedNick = nick;
+        sessionStorage.setItem("thodu_session_nick", nick);
+        localStorage.setItem("thodu_last_nick", nick);
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) { showToast("Login error: " + err.message); }
     };
+
     $("emailSignupBtn").onclick = async () => {
       const email = $("emailInput").value.trim(), pass = $("passwordInput").value;
       if (!email || pass.length < 6) return showToast("Valid email & 6+ char password enter cheyyandi.");
-      try { state.nickname = email.split("@")[0]; localStorage.setItem("thodu_nick", state.nickname); await createUserWithEmailAndPassword(auth, email, pass); } catch (err) { showToast("Signup error: " + err.message); }
+      try {
+        const nick = email.split("@")[0];
+        state.nickname = nick;
+        state.lastUsedNick = nick;
+        sessionStorage.setItem("thodu_session_nick", nick);
+        localStorage.setItem("thodu_last_nick", nick);
+        await createUserWithEmailAndPassword(auth, email, pass);
+      } catch (err) { showToast("Signup error: " + err.message); }
     };
+
     $("logoutBtn").onclick = async () => {
-      await cancelAutoMatch(false); await hangupVoiceCall(true);
+      await cancelAutoMatch(false);
+      await hangupVoiceCall(true);
       state.isAiMode = false;
-      localStorage.removeItem("thodu_nick"); state.nickname = "";
+      state.activeRoom = "";
+      if (state.unsubMessages) { state.unsubMessages(); state.unsubMessages = null; }
+      if (state.unsubCall) { state.unsubCall(); state.unsubCall = null; }
+      if (state.unsubTyping) { state.unsubTyping(); state.unsubTyping = null; }
+      sessionStorage.removeItem("thodu_session_nick");
+      state.nickname = "";
       if (auth) { try { await signOut(auth); } catch {} }
-      $("accountDrawer").classList.remove("open"); showWelcomeScreen(); showToast("Logged out.");
+      $("accountDrawer").classList.remove("open");
+      showWelcomeScreen();
+      showToast("Logged out. Kotha nickname tho login avvandi!");
     };
 
     setupInlinePwa();

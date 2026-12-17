@@ -722,10 +722,10 @@
           <input id="roomCodeInput" value="" placeholder="Auto-Match (Leave empty)" />
         </div>
 
-        <!-- Auto-Match Waiting Box with 15s AI Thodu & Common Lounge Fallback -->
+        <!-- Auto-Match Waiting Box -->
         <div class="matching-box" id="matchingBox">
           <div class="matching-title" id="matchingTitle">🔍 Searching for an online Listener...</div>
-          <div class="matching-sub" id="matchingSub">15 seconds lo human match avvakapothe AI Thodu or Open Lounge loki vellochu.</div>
+          <div class="matching-sub" id="matchingSub">Iddaru Connect nokkagane ventane pair avtharu...</div>
           <div class="matching-actions">
             <button class="btn ai-btn" id="startAiMatchBtn">💚 Talk with AI Thodu</button>
             <button class="btn primary" id="joinCommonRoomBtn">Open Lounge</button>
@@ -1156,15 +1156,15 @@
       appendLocalBubble("AI Thodu", "24/7 Companion", getAiGreeting(), false, true);
     }
 
-    /* ================= DETERMINISTIC PEER MATCHING ================= */
-    async function cancelAutoMatch() {
+    /* ================= ZERO-CONFLICT SYMMETRIC PEER MATCHING ================= */
+    async function cancelAutoMatch(keepQueueDoc = false) {
       state.isMatching = false;
       if (matchFallbackTimer) { clearTimeout(matchFallbackTimer); matchFallbackTimer = null; }
       $("matchingBox").classList.remove("active");
       $("startChatBtn").style.display = "block";
       $("backupRow").style.display = "grid";
       if (state.unsubQueue) { state.unsubQueue(); state.unsubQueue = null; }
-      if (db && state.user) {
+      if (!keepQueueDoc && db && state.user) {
         try { await deleteDoc(doc(db, "match_queue", state.user.uid)); } catch {}
       }
     }
@@ -1176,7 +1176,7 @@
         return;
       }
 
-      const manualRoom = $("roomCodeInput").value.trim();
+      const manualRoom = $("roomCodeInput").value.trim().toLowerCase();
       if (manualRoom) {
         enterRoom(manualRoom, `Private Room: ${manualRoom}`);
         return;
@@ -1202,6 +1202,7 @@
       }, 15000);
 
       const myQueueRef = doc(db, "match_queue", state.user.uid);
+      const joinTs = Date.now();
 
       try {
         await setDoc(myQueueRef, {
@@ -1211,8 +1212,7 @@
           mood: state.mood,
           nickname: state.nickname,
           status: "waiting",
-          roomId: "",
-          createdAt: Date.now()
+          updatedAt: joinTs
         });
       } catch (err) {
         showToast("Queue error: " + err.message);
@@ -1221,55 +1221,40 @@
 
       if (state.unsubQueue) state.unsubQueue();
 
+      // Symmetric pairing: neither user writes to the other's document, so Firestore rules never block!
       state.unsubQueue = onSnapshot(collection(db, "match_queue"), async (snap) => {
         if (!state.isMatching) return;
 
-        let myDoc = null;
         let preferredCandidate = null;
         let anyOtherWaiting = null;
+        const now = Date.now();
 
         snap.forEach((d) => {
           const data = d.data();
-          if (data.uid === state.user.uid) {
-            myDoc = data;
-          } else if (
+          if (
+            data.uid &&
             data.uid !== state.user.uid &&
             data.status === "waiting" &&
-            data.lang === state.lang
+            data.lang === state.lang &&
+            now - (data.updatedAt || 0) < 180000
           ) {
             if (!anyOtherWaiting) anyOtherWaiting = data;
             if (data.role === targetRole) preferredCandidate = data;
           }
         });
 
-        if (myDoc && myDoc.status === "matched" && myDoc.roomId) {
-          const partnerName = myDoc.partnerName || "Peer";
-          await cancelAutoMatch();
-          enterRoom(myDoc.roomId, `Connected with ${partnerName}`);
-          return;
-        }
-
         const candidate = preferredCandidate || anyOtherWaiting;
-        if (candidate && myDoc && myDoc.status === "waiting") {
-          const sharedRoom = "room_" + [state.user.uid, candidate.uid].sort().join("_");
-          try {
-            await setDoc(doc(db, "match_queue", candidate.uid), {
-              ...candidate,
-              status: "matched",
-              roomId: sharedRoom,
-              partnerName: state.nickname
-            });
-            await setDoc(myQueueRef, {
-              ...myDoc,
-              status: "matched",
-              roomId: sharedRoom,
-              partnerName: candidate.nickname || "Peer"
-            });
-            await cancelAutoMatch();
-            enterRoom(sharedRoom, `Connected with ${candidate.nickname || "Peer"}`);
-          } catch (err) {
-            showToast("Match update error: " + err.message);
-          }
+        if (candidate) {
+          const sharedRoom = "pair_" + [state.user.uid, candidate.uid].sort().join("_");
+          // Keep our queue doc alive for 4 seconds so the partner's snapshot also sees us and enters the exact same sharedRoom
+          setTimeout(() => {
+            if (db && state.user) {
+              deleteDoc(doc(db, "match_queue", state.user.uid)).catch(() => {});
+            }
+          }, 4000);
+
+          await cancelAutoMatch(true);
+          enterRoom(sharedRoom, `Connected with ${candidate.nickname || "Peer"}`);
         }
       }, (err) => {
         showToast("Firestore rules error: " + err.message);
@@ -1549,12 +1534,12 @@
     });
 
     $("startChatBtn").addEventListener("click", handleConnectClick);
-    $("cancelMatchBtn").addEventListener("click", cancelAutoMatch);
+    $("cancelMatchBtn").addEventListener("click", () => cancelAutoMatch(false));
     $("startAiMatchBtn").addEventListener("click", enterAiCompanionRoom);
     $("directAiBtn").addEventListener("click", enterAiCompanionRoom);
 
     $("joinCommonRoomBtn").addEventListener("click", async () => {
-      await cancelAutoMatch();
+      await cancelAutoMatch(false);
       const common = LANG_DATA[state.lang].commonRoom;
       enterRoom(common, "Community Lounge");
     });
@@ -1693,7 +1678,7 @@
     });
 
     $("logoutBtn").addEventListener("click", async () => {
-      await cancelAutoMatch();
+      await cancelAutoMatch(false);
       await hangupVoiceCall(true);
       state.isAiMode = false;
       if (state.unsubMessages) state.unsubMessages();

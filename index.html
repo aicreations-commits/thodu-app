@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1f443d" />
+  <meta name="theme-color" content="#17352f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Thodu • తోడు" />
@@ -19,7 +19,7 @@
       --surface-2: #efeae0;
       --ink: #172421;
       --muted: #5b6a65;
-      --brand: #1f443d;
+      --brand: #17352f;
       --brand-2: #2d5f55;
       --accent: #c96a4b;
       --accent-soft: #f6e7e1;
@@ -63,7 +63,7 @@
     .app-shell {
       max-width: 540px;
       margin: 0 auto;
-      padding: 14px 14px 42px;
+      padding: 14px 14px 48px;
     }
 
     .card {
@@ -75,7 +75,6 @@
       margin-bottom: 12px;
     }
 
-    /* Top Bar */
     .topbar {
       display: flex;
       align-items: center;
@@ -162,7 +161,6 @@
       border-color: #c83e37;
     }
 
-    /* Live Banner */
     .live-strip {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -173,34 +171,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .install-tip-banner {
-      background: #17352f;
-      color: #eef7f4;
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.45;
       margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .install-tip-banner button {
-      background: #2f6b5e;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
     }
 
     .role-row {
@@ -323,7 +294,7 @@
     .primary-cta {
       width: 100%;
       border: none;
-      background: #17352f;
+      background: var(--brand);
       color: #fff;
       border-radius: var(--radius-md);
       padding: 15px 16px;
@@ -381,7 +352,7 @@
     .install-cta {
       width: 100%;
       border: none;
-      background: #17352f;
+      background: var(--brand);
       color: #fff;
       border-radius: var(--radius-md);
       padding: 15px 16px;
@@ -402,30 +373,131 @@
       text-align: center;
     }
 
-    .modal-backdrop {
+    /* Interactive Workspace Sheet / Drawer */
+    .workspace-sheet {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.52);
       display: none;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
-      padding: 16px;
-      z-index: 999;
+      z-index: 1000;
     }
 
-    .modal-backdrop.open {
+    .workspace-sheet.open {
       display: flex;
     }
 
-    .modal-box {
+    .sheet-panel {
       width: 100%;
-      max-width: 420px;
+      max-width: 540px;
+      max-height: 88dvh;
       background: var(--surface);
       color: var(--ink);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      border: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 16px 24px;
+      border-top: 1px solid var(--border);
       box-shadow: var(--shadow);
+      overflow-y: auto;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .close-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .msg {
+      padding: 11px 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.45;
+      max-width: 86%;
+    }
+
+    .msg.bot {
+      background: var(--surface-2);
+      align-self: flex-start;
+    }
+
+    .msg.user {
+      background: var(--brand);
+      color: #fff;
+      align-self: flex-end;
+    }
+
+    .composer-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .composer-row input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+    }
+
+    .send-btn {
+      border: none;
+      background: var(--brand);
+      color: #fff;
+      border-radius: 12px;
+      padding: 0 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .breath-circle {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      margin: 14px auto;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      transition: transform 1s ease;
+    }
+
+    .note-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      line-height: 1.45;
     }
   </style>
 </head>
@@ -447,7 +519,7 @@
           <button class="lang-btn" id="lang-en" onclick="setLang('en')">EN</button>
           <button class="lang-btn" id="lang-hi" onclick="setLang('hi')">हि</button>
           <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Theme">🌙</button>
-          <button class="icon-btn" onclick="openProfileInfo()" title="Account">👤</button>
+          <button class="icon-btn" onclick="openAccountSheet()" title="Account">👤</button>
           <button class="sos-btn" onclick="triggerSOS()">• SOS</button>
         </div>
       </div>
@@ -456,12 +528,6 @@
       <div class="live-strip">
         <span class="dot"></span>
         <span>Active Now: 1 (1 Seekers • 0 Listeners)</span>
-      </div>
-
-      <!-- Install Prompt Banner -->
-      <div class="install-tip-banner" id="topInstallBanner">
-        <span id="topBannerText">Direct app install kosam kinda "Add to Home Screen" button tap cheyyandi.</span>
-        <button id="topBannerActionBtn" onclick="handleInstallClick()">Install</button>
       </div>
 
       <!-- Role Row -->
@@ -514,43 +580,45 @@
       </div>
 
       <!-- Connect CTA -->
-      <button class="primary-cta" id="connectBtn" onclick="startMatching()">
+      <button class="primary-cta" id="connectBtn" onclick="openMatchWorkspace()">
         లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →
       </button>
 
-      <!-- Secondary Actions -->
+      <!-- Real Interactive Feature Buttons -->
       <div class="secondary-grid">
-        <button class="soft-btn warm" onclick="openFeature('24/7 AI Thodu')">💚 24/7 AI Thodu</button>
-        <button class="soft-btn" onclick="openFeature('Open Lounge')">🌐 Open Lounge</button>
-        <button class="soft-btn warm" onclick="openFeature('Calm (4-4-4)')">🫁 Calm (4-4-4)</button>
-        <button class="soft-btn" onclick="openFeature('Care Wall')">🧱 Care Wall</button>
+        <button class="soft-btn warm" onclick="openWorkspace('ai')">💚 24/7 AI Thodu</button>
+        <button class="soft-btn" onclick="openWorkspace('lounge')">🌐 Open Lounge</button>
+        <button class="soft-btn warm" onclick="openWorkspace('calm')">🫁 Calm (4-4-4)</button>
+        <button class="soft-btn" onclick="openWorkspace('wall')">🧱 Care Wall</button>
       </div>
 
       <button class="full-outline-btn" onclick="shareThoduLink()">
         🔗 Share Thodu / Room Link
       </button>
 
-      <!-- Direct Install / Add to Home Screen Button -->
+      <!-- Install Button -->
       <button class="install-cta" id="installAppBtn" onclick="handleInstallClick()">
         📲 Add to Home Screen
       </button>
       <div class="install-status" id="installStatusText">
-        App install option ready avthundhi...
+        Direct install prompt ready avthundhi...
       </div>
     </div>
   </div>
 
-  <!-- Info / Guide Modal -->
-  <div class="modal-backdrop" id="infoModal" onclick="closeModal(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <h3 id="modalTitle" style="margin:0 0 8px; font-size:17px;">Thodu</h3>
-      <p id="modalBody" style="margin:0 0 14px; font-size:14px; line-height:1.5; color:var(--muted);"></p>
-      <button class="primary-cta" style="margin:0;" onclick="document.getElementById('infoModal').classList.remove('open')">OK</button>
+  <!-- Real Interactive Workspace Sheet -->
+  <div class="workspace-sheet" id="workspaceSheet" onclick="closeWorkspace(event)">
+    <div class="sheet-panel" onclick="event.stopPropagation()">
+      <div class="sheet-head">
+        <h3 id="sheetTitle" style="margin:0; font-size:17px; font-weight:800;">Thodu</h3>
+        <button class="close-btn" onclick="hideWorkspace()">✕ Close</button>
+      </div>
+      <div id="sheetBody"></div>
     </div>
   </div>
 
   <script>
-    // 1. Dynamic PWA Manifest + Inline Service Worker (Single-file GitHub Pages PWA support)
+    // PWA setup
     (function setupPWA() {
       const iconSvg = encodeURIComponent(`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -561,7 +629,6 @@
         </svg>
       `);
       const iconUrl = `data:image/svg+xml,${iconSvg}`;
-
       const manifestObj = {
         name: "Thodu • తోడు",
         short_name: "Thodu",
@@ -572,21 +639,10 @@
         background_color: "#f4f1ea",
         theme_color: "#17352f",
         icons: [
-          {
-            src: iconUrl,
-            sizes: "192x192",
-            type: "image/svg+xml",
-            purpose: "any maskable"
-          },
-          {
-            src: iconUrl,
-            sizes: "512x512",
-            type: "image/svg+xml",
-            purpose: "any maskable"
-          }
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
         ]
       };
-
       const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
       const manifestLink = document.createElement("link");
       manifestLink.rel = "manifest";
@@ -595,31 +651,20 @@
 
       if ("serviceWorker" in navigator) {
         const swCode = `
-          const CACHE_NAME = "thodu-pwa-v1";
-          self.addEventListener("install", (event) => {
-            self.skipWaiting();
-          });
-          self.addEventListener("activate", (event) => {
-            event.waitUntil(self.clients.claim());
-          });
-          self.addEventListener("fetch", (event) => {
-            event.respondWith(
-              fetch(event.request).catch(() => caches.match(event.request))
-            );
+          self.addEventListener("install", () => self.skipWaiting());
+          self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+          self.addEventListener("fetch", (e) => {
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
           });
         `;
         const swBlob = new Blob([swCode], { type: "application/javascript" });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
       }
     })();
 
-    // 2. Native Install Prompt Handling (No fallback banner spam when prompt is ready)
     let deferredInstallPrompt = null;
     const installBtn = document.getElementById("installAppBtn");
     const installStatus = document.getElementById("installStatusText");
-    const topBanner = document.getElementById("topInstallBanner");
-    const topBannerText = document.getElementById("topBannerText");
 
     function isStandaloneMode() {
       return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -629,83 +674,49 @@
       return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
     }
 
-    function updateInstallUI(state) {
+    function refreshInstallLabel(state) {
       if (isStandaloneMode() || state === "installed") {
-        topBanner.style.display = "none";
         installBtn.innerHTML = "✅ Installed on Home Screen";
-        installStatus.textContent = "Thodu app mee phone home screen lo already install ayyi undhi.";
-        return;
-      }
-
-      if (deferredInstallPrompt) {
-        topBanner.style.display = "flex";
-        topBannerText.textContent = "Thodu app ni direct home screen lo install cheyyadaniki Install tap cheyyandi.";
+        installStatus.textContent = "Standalone home screen mode lo open ayyi undhi.";
+      } else if (deferredInstallPrompt) {
         installBtn.innerHTML = "📲 Install App to Home Screen";
-        installStatus.textContent = "Direct install prompt ready! Button tap chesthe phone 'Install app' pop-up chupisthundhi.";
-        return;
-      }
-
-      if (isIOSDevice()) {
-        topBanner.style.display = "flex";
-        topBannerText.textContent = "iPhone Safari lo Share (⎙) → Add to Home Screen tap chesi add cheyyandi.";
+        installStatus.textContent = "Direct install prompt ready! Button tap chesthe phone install dialog vasthundhi.";
+      } else if (isIOSDevice()) {
         installBtn.innerHTML = "📲 Add to Home Screen (iPhone)";
-        installStatus.textContent = "iOS lo Safari Share menu dwara home screen shortcut add avuthundhi.";
-        return;
+        installStatus.textContent = "iPhone Safari lo Share (⎙) -> Add to Home Screen tap chesi add cheyyandi.";
+      } else {
+        installBtn.innerHTML = "📲 Add to Home Screen";
+        installStatus.textContent = "Chrome lo PWA prompt ready avthundhi — tap chesthe install option check avuthundhi.";
       }
-
-      topBanner.style.display = "flex";
-      topBannerText.textContent = "Chrome install prompt ready avthundhi — lekapothe button tap chesi check cheyyandi.";
-      installBtn.innerHTML = "📲 Add to Home Screen";
-      installStatus.textContent = "Android Chrome lo PWA criteria verify avuthundhi. Button tap chesthe direct install try avuthundhi.";
     }
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      updateInstallUI("ready");
+      refreshInstallLabel("ready");
     });
 
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
-      updateInstallUI("installed");
+      refreshInstallLabel("installed");
     });
 
     async function handleInstallClick() {
-      if (isStandaloneMode()) {
-        showModal("Already Installed", "Thodu app already mee home screen lo install ayyi undhi.");
-        return;
-      }
-
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
-        const choiceResult = await deferredInstallPrompt.userChoice;
+        const choice = await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
-        if (choiceResult.outcome === "accepted") {
-          updateInstallUI("installed");
-          showModal("Installing Thodu", "Thodu app mee home screen lo install avuthundhi!");
-        } else {
-          updateInstallUI("dismissed");
-          showModal("Install Cancelled", "Install cancel ayyindhi. Eppudaina malli button tap chesi install cheyyochu.");
-        }
+        refreshInstallLabel(choice.outcome === "accepted" ? "installed" : "dismissed");
         return;
       }
-
       if (isIOSDevice()) {
-        showModal(
-          "iPhone Home Screen",
-          "Safari kindha unna Share (⎙) icon tap chesi, 'Add to Home Screen' select chesi 'Add' nokkandi."
-        );
+        openSimpleInfo("iPhone Home Screen", "Safari kindha Share (⎙) icon tap chesi 'Add to Home Screen' select chesi 'Add' nokkandi.");
         return;
       }
-
-      // If Chrome hasn't fired beforeinstallprompt yet, guide cleanly without old menu text
-      showModal(
-        "Install Thodu App",
-        "Mee Chrome browser lo Thodu PWA install prompt inka trigger avvaledhu. Page ni okasari refresh chesi malli 'Add to Home Screen' tap cheyyandi; app already install ayyi unte home screen lo chudandi."
-      );
+      openSimpleInfo("Install Thodu", "Mee browser lo native install prompt inka raledhu. Page refresh chesi malli try cheyyandi.");
     }
 
-    // 3. UI State & Interactions
+    // State
     let currentRole = "Seeker";
     let selectedMood = "Heavy";
     let currentLang = "te";
@@ -715,6 +726,13 @@
       { code: "hi", label: "हिन्दी (Hindi)", cta: "लाइव हिन्दी Listener से जुड़ें →" }
     ];
     let langIdx = 0;
+    let breathInterval = null;
+
+    const careWallPosts = [
+      "Nuvvu okkadive kadhu — ee roju kashtam ga unna repu konchem better avuthundhi.",
+      "Take a deep breath. Konchem time teesukoni manasu light chesko.",
+      "Listening with care — evaraina matladali anipisthe ikkada unnam."
+    ];
 
     function setLang(code) {
       currentLang = code;
@@ -757,16 +775,182 @@
       el.classList.add("selected");
     }
 
-    function startMatching() {
-      const code = document.getElementById("privateCodeInput").value.trim();
-      const targetMsg = code
-        ? `Private Room "${code}" lo ${langCycle[langIdx].label} (${selectedMood}) matching start avuthundhi...`
-        : `${langCycle[langIdx].label} lo ${selectedMood} mood kosam live listener matching start avuthundhi...`;
-      showModal("Connecting to Thodu", targetMsg);
+    // Real Interactive Workspaces
+    function openWorkspace(type) {
+      clearBreathTimer();
+      const titleEl = document.getElementById("sheetTitle");
+      const bodyEl = document.getElementById("sheetBody");
+
+      if (type === "ai") {
+        titleEl.textContent = "💚 24/7 AI Thodu";
+        bodyEl.innerHTML = `
+          <div class="chat-box" id="aiChatBox">
+            <div class="msg bot">Namaskaram Bhanu! Ippudu mee mood: <b>${selectedMood}</b> (${langCycle[langIdx].label}). Em share cheyyali anipisthundhi?</div>
+          </div>
+          <div class="composer-row">
+            <input type="text" id="aiInput" placeholder="Mee manasulo unnadhi rayandi..." onkeydown="if(event.key==='Enter') sendAIMessage()" />
+            <button class="send-btn" onclick="sendAIMessage()">Send</button>
+          </div>
+        `;
+      } else if (type === "lounge") {
+        titleEl.textContent = "🌐 Open Lounge";
+        bodyEl.innerHTML = `
+          <p style="font-size:13px; color:var(--muted); margin-top:0;">Language: <b>${langCycle[langIdx].label}</b> • Mood: <b>${selectedMood}</b></p>
+          <div class="chat-box" id="loungeBox">
+            <div class="msg bot"><b>CalmSpace:</b> Welcome to Open Lounge. Feel free to share how your day went.</div>
+            <div class="msg bot"><b>Sravani:</b> Ikkada evaru judge cheyyaru, calm ga matladukovachu.</div>
+          </div>
+          <div class="composer-row">
+            <input type="text" id="loungeInput" placeholder="Lounge lo message rayandi..." onkeydown="if(event.key==='Enter') sendLoungeMessage()" />
+            <button class="send-btn" onclick="sendLoungeMessage()">Post</button>
+          </div>
+        `;
+      } else if (type === "calm") {
+        titleEl.textContent = "🫁 Calm (4-4-4) Breathing";
+        bodyEl.innerHTML = `
+          <p style="font-size:13px; color:var(--muted); text-align:center; margin-top:0;">4 sec Inhale → 4 sec Hold → 4 sec Exhale</p>
+          <div class="breath-circle" id="breathCircle" style="transform:scale(1);">
+            <span id="breathPhase" style="font-size:15px;">Ready</span>
+            <span id="breathCount" style="font-size:24px; margin-top:4px;">4s</span>
+          </div>
+          <button class="primary-cta" onclick="startBreathing()">Start 4-4-4 Session</button>
+        `;
+      } else if (type === "wall") {
+        titleEl.textContent = "🧱 Care Wall";
+        bodyEl.innerHTML = `
+          <div id="careWallList">
+            ${careWallPosts.map((p) => `<div class="note-card">💛 ${p}</div>`).join("")}
+          </div>
+          <div class="composer-row" style="margin-top:10px;">
+            <input type="text" id="careInput" placeholder="Oka positive note rayandi..." onkeydown="if(event.key==='Enter') addCareNote()" />
+            <button class="send-btn" onclick="addCareNote()">Add</button>
+          </div>
+        `;
+      }
+
+      document.getElementById("workspaceSheet").classList.add("open");
     }
 
-    function openFeature(name) {
-      showModal(name, `${name} section open avuthundhi.`);
+    function openMatchWorkspace() {
+      clearBreathTimer();
+      const code = document.getElementById("privateCodeInput").value.trim();
+      const titleEl = document.getElementById("sheetTitle");
+      const bodyEl = document.getElementById("sheetBody");
+      titleEl.textContent = code ? `🔒 Room: ${code}` : "🎧 Live Listener Matching";
+      bodyEl.innerHTML = `
+        <div class="note-card">
+          <b>Role:</b> ${currentRole} (Bhanu)<br/>
+          <b>Mood:</b> ${selectedMood}<br/>
+          <b>Language:</b> ${langCycle[langIdx].label}<br/>
+          <b>Mode:</b> ${code ? "Private Code (" + code + ")" : "Auto-Match Queue"}
+        </div>
+        <p style="font-size:13px; color:var(--muted);">Listener kosam search chesthunnam... Immediate support kosam 24/7 AI Thodu kuda vaadochu.</p>
+        <button class="primary-cta" onclick="openWorkspace('ai')">Switch to 24/7 AI Thodu →</button>
+      `;
+      document.getElementById("workspaceSheet").classList.add("open");
+    }
+
+    function openAccountSheet() {
+      openSimpleInfo("Account & Role", `Signed in as Bhanu • Current Role: ${currentRole} • Language: ${langCycle[langIdx].label}`);
+    }
+
+    function openSimpleInfo(title, text) {
+      clearBreathTimer();
+      document.getElementById("sheetTitle").textContent = title;
+      document.getElementById("sheetBody").innerHTML = `<p style="font-size:14px; line-height:1.5; margin:0;">${text}</p>`;
+      document.getElementById("workspaceSheet").classList.add("open");
+    }
+
+    function hideWorkspace() {
+      clearBreathTimer();
+      document.getElementById("workspaceSheet").classList.remove("open");
+    }
+
+    function closeWorkspace(e) {
+      if (e.target.id === "workspaceSheet") {
+        hideWorkspace();
+      }
+    }
+
+    function sendAIMessage() {
+      const input = document.getElementById("aiInput");
+      const box = document.getElementById("aiChatBox");
+      if (!input || !box) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      box.innerHTML += `<div class="msg user">${escapeHtml(text)}</div>`;
+      input.value = "";
+
+      setTimeout(() => {
+        box.innerHTML += `<div class="msg bot">Nenu vinntunnanu Bhanu. "${escapeHtml(text)}" gurinchi inka konchem cheppali anipisthe cheppu — nenu ikkade unnanu.</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 350);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendLoungeMessage() {
+      const input = document.getElementById("loungeInput");
+      const box = document.getElementById("loungeBox");
+      if (!input || !box) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      box.innerHTML += `<div class="msg user"><b>Bhanu:</b> ${escapeHtml(text)}</div>`;
+      input.value = "";
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function addCareNote() {
+      const input = document.getElementById("careInput");
+      const list = document.getElementById("careWallList");
+      if (!input || !list) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      careWallPosts.unshift(text);
+      list.innerHTML = `<div class="note-card">💛 ${escapeHtml(text)}</div>` + list.innerHTML;
+      input.value = "";
+    }
+
+    function startBreathing() {
+      clearBreathTimer();
+      const phases = [
+        { label: "Inhale", scale: 1.25 },
+        { label: "Hold", scale: 1.25 },
+        { label: "Exhale", scale: 0.92 }
+      ];
+      let pIdx = 0;
+      let sec = 4;
+
+      const phaseEl = document.getElementById("breathPhase");
+      const countEl = document.getElementById("breathCount");
+      const circleEl = document.getElementById("breathCircle");
+
+      function tick() {
+        if (!phaseEl || !countEl || !circleEl) {
+          clearBreathTimer();
+          return;
+        }
+        phaseEl.textContent = phases[pIdx].label;
+        countEl.textContent = sec + "s";
+        circleEl.style.transform = `scale(${phases[pIdx].scale})`;
+        sec--;
+        if (sec < 0) {
+          sec = 4;
+          pIdx = (pIdx + 1) % phases.length;
+        }
+      }
+
+      tick();
+      breathInterval = setInterval(tick, 1000);
+    }
+
+    function clearBreathTimer() {
+      if (breathInterval) {
+        clearInterval(breathInterval);
+        breathInterval = null;
+      }
     }
 
     function shareThoduLink() {
@@ -775,31 +959,25 @@
         navigator.share({ title: "Thodu • తోడు", url: shareUrl }).catch(() => {});
       } else if (navigator.clipboard) {
         navigator.clipboard.writeText(shareUrl);
-        showModal("Link Copied", "Thodu link copy ayyindhi: " + shareUrl);
+        openSimpleInfo("Link Copied", "Thodu link copy ayyindhi: " + shareUrl);
       }
-    }
-
-    function openProfileInfo() {
-      showModal("Guest Session", "Signed in as Bhanu (" + currentRole + ").");
     }
 
     function triggerSOS() {
       window.location.href = "tel:100";
     }
 
-    function showModal(title, body) {
-      document.getElementById("modalTitle").textContent = title;
-      document.getElementById("modalBody").textContent = body;
-      document.getElementById("infoModal").classList.add("open");
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
     }
 
-    function closeModal(e) {
-      if (e.target.id === "infoModal") {
-        e.currentTarget.classList.remove("open");
-      }
-    }
-
-    updateInstallUI("init");
+    refreshInstallLabel("init");
   </script>
 </body>
 </html>

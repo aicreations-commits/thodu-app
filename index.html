@@ -242,8 +242,8 @@
     .backup-btn { background: var(--card-white); border: 1.5px solid var(--border); color: var(--text); border-radius: 12px; padding: 9px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center; }
     .backup-btn.ai { background: var(--heavy-bg); border-color: var(--heavy-border); color: var(--terracotta); }
     .backup-btn.nudge { box-shadow: 0 0 0 2px #f59e0b; }
-    .install-home-btn { display: none; grid-column: span 2; background: var(--primary); color: #fff; border: none; border-radius: 13px; padding: 11px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-    .install-home-btn.ready { display: block; }
+    .install-home-btn { grid-column: span 2; background: var(--primary); color: #fff; border: none; border-radius: 13px; padding: 11px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .install-home-btn.installed { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
     .matching-box { display: none; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 16px; padding: 13px; text-align: center; flex-direction: column; gap: 8px; }
     .matching-box.active { display: flex; }
     .matching-title { font-size: 13px; font-weight: 800; color: #92400e; }
@@ -280,6 +280,7 @@
     .msg-bubble.other { background: var(--card-white); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
     .msg-bubble.ai { background: var(--heavy-bg); border: 1px solid var(--heavy-border); color: var(--text); border-bottom-left-radius: 4px; }
     .msg-meta { font-size: 9.5px; opacity: 0.78; margin-bottom: 3px; }
+    .typing-bar { font-size: 11px; color: var(--accent-text); font-weight: 700; min-height: 16px; padding: 0 4px 4px; }
     .quick-chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 6px; scrollbar-width: none; }
     .quick-chips::-webkit-scrollbar { display: none; }
     .q-chip { flex-shrink: 0; background: var(--card-white); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
@@ -494,6 +495,7 @@
         </div>
         <audio id="remoteAudio" autoplay playsinline></audio>
         <div class="messages-area" id="messagesArea"></div>
+        <div class="typing-bar" id="typingBar"></div>
         <div class="quick-chips">
           <button type="button" class="q-chip">Nenu vintunnanu 💚</button>
           <button type="button" class="q-chip">Take your time</button>
@@ -638,27 +640,37 @@
 
     function setupPwa() {
       const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-      if (isStandalone) $("installHomeBtn").classList.remove("ready");
+      if (isStandalone) {
+        $("installHomeBtn").textContent = "✅ Added to Home Screen";
+        $("installHomeBtn").classList.add("installed");
+      }
 
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
-        $("installHomeBtn").classList.add("ready");
       });
 
       window.addEventListener("appinstalled", () => {
         deferredInstallPrompt = null;
-        $("installHomeBtn").classList.remove("ready");
+        $("installHomeBtn").textContent = "✅ Added to Home Screen";
+        $("installHomeBtn").classList.add("installed");
         showToast("Thodu home screen lo add ayindhi!");
       });
     }
 
     async function handleInstallClick() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      $("installHomeBtn").classList.remove("ready");
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice.outcome === "accepted") {
+          $("installHomeBtn").textContent = "✅ Added to Home Screen";
+          $("installHomeBtn").classList.add("installed");
+          showToast("Thodu home screen lo add ayindhi!");
+        }
+        return;
+      }
+      showToast("Chrome menu (⋮) → Add to Home screen / Install app tap cheyyandi.");
     }
 
     function showToast(msg) {

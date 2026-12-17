@@ -3,1071 +3,803 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#143d33" />
-  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1f443d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Thodu" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>Thodu (తోడు) — Real-Time Peer Support</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Thodu • తోడు" />
+  <title>Thodu • తోడు — Multilingual Listener Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <style>
     :root {
       --bg: #f4f1ea;
-      --card: #f9f6ef;
-      --card-white: #ffffff;
-      --card-soft: #f5f1e8;
-      --border: #e5dfd3;
-      --text: #163a30;
-      --muted: #5a6a64;
-      --primary: #143d33;
-      --terracotta: #d46a34;
-      --sage: #84a592;
-      --accent-soft: #e8f2ed;
-      --accent-text: #17614e;
-      --heavy-bg: #f9ebe4;
-      --heavy-border: #d9825b;
-      --sos: #dc5b3a;
-      --danger: #d94343;
-      --green: #16a34a;
+      --surface: #fbf9f5;
+      --surface-2: #efeae0;
+      --ink: #172421;
+      --muted: #5b6a65;
+      --brand: #1f443d;
+      --brand-2: #2d5f55;
+      --accent: #c96a4b;
+      --accent-soft: #f6e7e1;
+      --ok: #1d7a56;
+      --border: rgba(23, 36, 33, 0.11);
+      --shadow: 0 12px 32px rgba(23, 36, 33, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
     }
 
-    body.dark-mode {
-      --bg: #0b1411;
-      --card: #12201c;
-      --card-white: #182a25;
-      --card-soft: #1f352f;
-      --border: #2a463d;
-      --text: #e8f1ee;
-      --muted: #9eb3ac;
-      --primary: #2d8a71;
-      --accent-soft: #1b3830;
-      --accent-text: #8ce0c5;
-      --heavy-bg: #36251e;
-      --heavy-border: #d46a34;
+    body.dark {
+      --bg: #0f1715;
+      --surface: #17221f;
+      --surface-2: #1f2e2a;
+      --ink: #eef4f1;
+      --muted: #9eb0aa;
+      --brand: #3b7d70;
+      --brand-2: #4f9688;
+      --accent: #e07d5c;
+      --accent-soft: rgba(224, 125, 92, 0.16);
+      --ok: #38b282;
+      --border: rgba(238, 244, 241, 0.12);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif;
       background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 10px;
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
+      color: var(--ink);
+      min-height: 100dvh;
       transition: background 0.25s ease, color 0.25s ease;
     }
-    input, textarea { -webkit-user-select: text; user-select: text; }
 
     .app-shell {
-      width: 100%;
-      max-width: 460px;
-      background: var(--card);
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px 42px;
+    }
+
+    .card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 26px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
-      min-height: calc(100vh - 20px);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 12px;
     }
 
-    .inapp-banner {
-      display: none;
-      background: #fef3c7;
-      color: #78350f;
-      border-bottom: 1px solid #f59e0b;
-      padding: 8px 12px;
-      font-size: 11px;
-      font-weight: 700;
-      text-align: center;
-      line-height: 1.35;
-    }
-    .inapp-banner.show { display: block; }
-
+    /* Top Bar */
     .topbar {
-      padding: 11px 12px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      border-bottom: 1px solid var(--border);
-      background: var(--card-white);
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .brand-logo {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: var(--card); border: 1.5px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; overflow: hidden; padding: 3px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
     }
-    .brand-logo svg { width: 100%; height: 100%; display: block; }
-    .brand-text { min-width: 0; }
-    .brand-title { font-size: 14.5px; font-weight: 800; color: var(--text); line-height: 1.15; white-space: nowrap; }
-    .status-line { font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 4px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #d97706; flex-shrink: 0; }
-    .dot.ok { background: var(--green); }
-    .dot.err { background: var(--danger); }
 
-    .top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .lang-pill {
-      display: flex; align-items: center; background: var(--card-soft);
-      border: 1px solid var(--border); border-radius: 999px; padding: 2px;
+    .brand-title {
+      font-weight: 800;
+      font-size: 17px;
+      line-height: 1.2;
     }
-    .lang-btn {
-      border: none; background: transparent; color: var(--muted);
-      font-size: 10px; font-weight: 700; padding: 3px 6px; border-radius: 999px; cursor: pointer;
-    }
-    .lang-btn.active { background: var(--primary); color: #fff; }
 
-    .icon-btn {
-      width: 28px; height: 28px; border-radius: 50%;
-      border: 1px solid var(--border); background: var(--card-soft);
-      color: var(--text); font-size: 12px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ok);
+      font-weight: 600;
+      margin-top: 2px;
     }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-btn, .lang-btn, .sos-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 999px;
+      height: 34px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .lang-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
     .sos-btn {
-      background: var(--sos); color: #fff; border: none;
-      border-radius: 999px; padding: 5px 9px;
-      font-size: 10px; font-weight: 800; cursor: pointer;
+      background: #c83e37;
+      color: #fff;
+      border-color: #c83e37;
     }
 
-    .cloud-banner {
+    /* Live Banner */
+    .live-strip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .install-tip-banner {
+      background: #17352f;
+      color: #eef7f4;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .install-tip-banner button {
+      background: #2f6b5e;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .role-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .role-badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--brand-2);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 12px;
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mood-card {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .mood-card:active {
+      transform: scale(0.98);
+    }
+
+    .mood-card.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .mood-emoji {
+      font-size: 24px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .mood-te {
+      font-weight: 700;
+      font-size: 14px;
+      display: block;
+    }
+
+    .mood-en {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .info-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .info-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .info-val {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .code-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .primary-cta {
+      width: 100%;
+      border: none;
+      background: #17352f;
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin: 10px 0 12px;
+      box-shadow: 0 8px 20px rgba(23, 53, 47, 0.22);
+    }
+
+    .secondary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .soft-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-md);
+      padding: 13px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .soft-btn.warm {
+      background: var(--accent-soft);
+      border-color: rgba(201, 106, 75, 0.35);
+    }
+
+    .full-outline-btn {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .install-cta {
+      width: 100%;
+      border: none;
+      background: #17352f;
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .install-status {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
       display: none;
-      background: #ecfdf5; border-bottom: 1px solid #a7f3d0;
-      padding: 7px 14px; font-size: 11px; color: #065f46;
-      align-items: center; justify-content: space-between; font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
     }
-    .cloud-banner.show { display: flex; }
-    body.dark-mode .cloud-banner { background: #143329; border-bottom-color: #215746; color: #8ce0c5; }
-    .cloud-banner.warn { background: #fffbeb; border-bottom-color: #fde68a; color: #78350f; }
-    body.dark-mode .cloud-banner.warn { background: #302612; border-bottom-color: #6b531c; color: #fde68a; }
 
-    .toast-bar { display: none; background: #1c2421; color: #fff; font-size: 12px; padding: 9px 14px; text-align: center; font-weight: 600; }
-    .toast-bar.show { display: block; }
-
-    .drawer { display: none; background: var(--card-white); border-bottom: 1px solid var(--border); padding: 14px 16px; gap: 10px; flex-direction: column; }
-    .drawer.open { display: flex; }
-    .drawer-head { display: flex; align-items: center; justify-content: space-between; }
-    .drawer h3 { font-size: 14px; font-weight: 800; color: var(--text); }
-    .close-x { background: none; border: none; font-size: 16px; color: var(--muted); cursor: pointer; font-weight: 800; }
-    .drawer p { font-size: 12px; color: var(--muted); line-height: 1.45; }
-    .field-input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-white); color: var(--text); font-size: 13px; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn { padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-white); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn.ai-btn { background: var(--terracotta); color: #fff; border-color: var(--terracotta); }
-
-    .content { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto; }
-
-    .welcome-screen {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; flex: 1; gap: 9px; padding: 18px 10px;
-      background: radial-gradient(circle at 50% 34%, rgba(246, 198, 126, 0.22) 0%, rgba(132, 165, 146, 0.08) 42%, transparent 72%);
+    .modal-backdrop.open {
+      display: flex;
     }
-    .welcome-screen.hidden { display: none; }
-    .welcome-emblem-wrap { position: relative; width: 176px; height: 156px; display: flex; align-items: center; justify-content: center; }
-    .welcome-aura {
-      position: absolute; width: 154px; height: 154px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(251, 211, 141, 0.52) 0%, rgba(212, 106, 52, 0.14) 50%, transparent 76%);
-      animation: auraReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) both, auraPulse 3.2s ease-in-out 1.2s infinite;
-      pointer-events: none;
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
     }
-    .welcome-emblem {
-      width: 164px; height: 146px; position: relative; z-index: 2;
-      animation: logoVideoEnter 1.05s cubic-bezier(0.16, 1, 0.3, 1) both, gentleFloat 3.2s ease-in-out 1.05s infinite;
-    }
-    .welcome-emblem svg { width: 100%; height: 100%; overflow: visible; }
-    .trail-green { stroke-dasharray: 260; stroke-dashoffset: 260; animation: strokeDraw 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards; }
-    .trail-orange { stroke-dasharray: 260; stroke-dashoffset: 260; animation: strokeDraw 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards; }
-    .sparkle-dot { transform-box: fill-box; transform-origin: center; animation: sparklePop 1.8s ease-in-out infinite; }
-    .sparkle-dot.s2 { animation-delay: 0.45s; }
-    .sparkle-dot.s3 { animation-delay: 0.9s; }
-    @keyframes strokeDraw { to { stroke-dashoffset: 0; } }
-    @keyframes logoVideoEnter { 0% { opacity: 0; transform: scale(0.68) translateY(12px); } 65% { opacity: 1; transform: scale(1.04) translateY(-2px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-    @keyframes auraReveal { 0% { opacity: 0; transform: scale(0.4); } 100% { opacity: 1; transform: scale(1.15); } }
-    @keyframes auraPulse { 0%, 100% { opacity: 0.7; transform: scale(1.05); } 50% { opacity: 1; transform: scale(1.2); } }
-    @keyframes sparklePop { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.25); } }
-    @keyframes gentleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-    @keyframes textRevealUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
-    .anim-step-1 { animation: textRevealUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both; }
-    .anim-step-2 { animation: textRevealUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.68s both; }
-    .anim-step-3 { animation: textRevealUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.85s both; }
-    .anim-step-4 { animation: textRevealUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.02s both; }
-    .anim-step-5 { animation: textRevealUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.15s both; }
-    .welcome-kicker { font-size: 15px; font-weight: 800; color: var(--text); }
-    .welcome-brand-en { font-size: 34px; font-weight: 900; color: var(--text); line-height: 1.05; }
-    .welcome-brand-te { font-size: 25px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
-    .welcome-sub { font-size: 12.5px; color: var(--muted); max-width: 300px; margin-bottom: 5px; }
-    .welcome-cta { width: 100%; max-width: 310px; background: var(--primary); color: #fff; border: none; border-radius: 14px; padding: 14px 18px; font-size: 14.5px; font-weight: 800; cursor: pointer; }
-    .replay-intro-btn { background: none; border: none; color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; margin-top: 2px; text-decoration: underline; }
-
-    .login-gate { display: none; flex-direction: column; gap: 12px; flex: 1; justify-content: center; }
-    .login-gate.active { display: flex; }
-    .hero-card { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 18px; padding: 14px; text-align: center; }
-    .hero-card h2 { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
-    .hero-card p { font-size: 12px; color: var(--accent-text); line-height: 1.45; }
-    .auth-card { border: 1px solid var(--border); border-radius: 18px; padding: 14px; background: var(--card-white); display: flex; flex-direction: column; gap: 9px; }
-    .auth-card-title { font-size: 13px; font-weight: 800; color: var(--text); }
-    .divider-text { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); }
-    .full-btn { width: 100%; padding: 12px 14px; border-radius: 12px; border: none; background: var(--primary); color: #fff; font-size: 13.5px; font-weight: 800; cursor: pointer; }
-
-    .lobby-view { display: none; flex-direction: column; gap: 10px; flex: 1; }
-    .lobby-view.active { display: flex; }
-    .role-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .role-badge { background: var(--accent-soft); color: var(--accent-text); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .role-badge.listener { background: #fef3c7; color: #92400e; }
-    .switch-role-btn { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
-    .listener-note { display: none; background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 12px; padding: 8px 12px; font-size: 11.5px; font-weight: 700; }
-    .listener-note.show { display: block; }
-    .section-box { border: 1px solid var(--border); border-radius: 18px; padding: 12px; background: var(--card-white); }
-    .section-title { font-size: 13.5px; font-weight: 800; margin-bottom: 9px; color: var(--text); }
-    .mood-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .mood-card { border: 1.5px solid var(--border); background: var(--card); border-radius: 14px; padding: 10px 8px; display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; }
-    .mood-card .emoji { font-size: 18px; }
-    .mood-card .label-main { font-size: 12px; font-weight: 800; color: var(--text); display: block; }
-    .mood-card .label-sub { font-size: 10.5px; color: var(--muted); display: block; }
-    .mood-card.active { background: var(--heavy-bg); border-color: var(--heavy-border); }
-    .lang-box { background: var(--accent-soft); border-radius: 14px; padding: 9px 13px; display: flex; align-items: center; justify-content: space-between; }
-    .lang-box-label { font-size: 10px; font-weight: 800; color: var(--muted); }
-    .lang-box-val { font-size: 13.5px; font-weight: 800; color: var(--text); }
-    .lang-hint { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .room-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card-white); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; }
-    .room-box span { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-    .room-box input { border: none; background: transparent; font-size: 12.5px; font-weight: 800; color: var(--text); width: 100%; text-align: right; outline: none; }
-    .connect-cta { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 14px; padding: 13px 16px; font-size: 14px; font-weight: 800; cursor: pointer; }
-    .backup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .backup-btn { background: var(--card-white); border: 1.5px solid var(--border); color: var(--text); border-radius: 12px; padding: 9px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center; }
-    .backup-btn.ai { background: var(--heavy-bg); border-color: var(--heavy-border); color: var(--terracotta); }
-    .backup-btn.nudge { box-shadow: 0 0 0 2px #f59e0b; }
-    .install-home-btn { grid-column: span 2; background: var(--primary); color: #fff; border: none; border-radius: 13px; padding: 11px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-    .install-home-btn.installed { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-    .matching-box { display: none; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 16px; padding: 13px; text-align: center; flex-direction: column; gap: 8px; }
-    .matching-box.active { display: flex; }
-    .matching-title { font-size: 13px; font-weight: 800; color: #92400e; }
-    .matching-sub { font-size: 11.5px; color: #78350f; }
-    .matching-actions { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; }
-
-    .wall-view { display: none; flex-direction: column; gap: 10px; flex: 1; }
-    .wall-view.active { display: flex; }
-    .wall-header { display: flex; align-items: center; justify-content: space-between; background: var(--accent-soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
-    .wall-header h3 { font-size: 13.5px; font-weight: 800; color: var(--text); }
-    .wall-post-box { display: flex; gap: 7px; }
-    .wall-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .wall-card { background: var(--card-white); border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
-    .wall-meta { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; }
-    .wall-text { font-size: 13px; color: var(--text); line-height: 1.4; }
-    .hug-btn { background: var(--accent-soft); border: 1px solid var(--border); color: var(--accent-text); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
-
-    .chat-view { display: none; flex-direction: column; flex: 1; min-height: 360px; }
-    .chat-view.active { display: flex; }
-    .chat-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 5px; background: var(--accent-soft); padding: 9px 10px; border-radius: 12px; margin-bottom: 6px; }
-    .chat-room-info { font-size: 12px; font-weight: 800; color: var(--text); }
-    .chat-room-sub { font-size: 10.5px; color: var(--accent-text); }
-    .chat-header-btns { display: flex; align-items: center; gap: 4px; }
-    .call-btn { background: var(--green); color: #fff; border: none; border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 800; cursor: pointer; }
-    .mini-tool-btn { background: var(--card-white); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 5px 7px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
-    .mini-tool-btn.warn { color: var(--danger); }
-    .leave-btn { background: var(--card-white); border: 1px solid var(--border); color: var(--danger); border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
-    .messages-area { flex: 1; min-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px 8px; }
-    .msg-wrap { display: flex; flex-direction: column; max-width: 85%; }
-    .msg-wrap.me { align-self: flex-end; align-items: flex-end; }
-    .msg-wrap.other, .msg-wrap.ai { align-self: flex-start; align-items: flex-start; }
-    .msg-bubble { padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.42; word-wrap: break-word; width: 100%; }
-    .msg-bubble.me { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
-    .msg-bubble.other { background: var(--card-white); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
-    .msg-bubble.ai { background: var(--heavy-bg); border: 1px solid var(--heavy-border); color: var(--text); border-bottom-left-radius: 4px; }
-    .msg-meta { font-size: 9.5px; opacity: 0.78; margin-bottom: 3px; }
-    .quick-chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 6px; scrollbar-width: none; }
-    .quick-chips::-webkit-scrollbar { display: none; }
-    .q-chip { flex-shrink: 0; background: var(--card-white); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .composer { display: flex; gap: 7px; padding-top: 6px; border-top: 1px solid var(--border); }
-    .composer input { flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-white); color: var(--text); font-size: 13px; outline: none; }
-    .composer button { background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 0 15px; font-size: 13px; font-weight: 800; cursor: pointer; }
-
-    .call-fullscreen {
-      display: none; position: fixed; inset: 0; z-index: 90;
-      background: linear-gradient(160deg, #0d2b24 0%, #091714 55%, #16221e 100%);
-      color: #fff; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: 58px 24px 46px; text-align: center;
-    }
-    .call-fullscreen.active { display: flex; }
-    .call-top-badge { font-size: 11.5px; letter-spacing: 0.8px; text-transform: uppercase; opacity: 0.78; font-weight: 700; }
-    .call-avatar-ring {
-      width: 118px; height: 118px; border-radius: 50%;
-      background: rgba(140, 224, 197, 0.14); border: 2px solid rgba(140, 224, 197, 0.45);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 46px; margin: 0 auto 18px;
-      animation: callPulse 2s ease-in-out infinite;
-    }
-    @keyframes callPulse {
-      0%, 100% { box-shadow: 0 0 0 10px rgba(140, 224, 197, 0.06); }
-      50% { box-shadow: 0 0 0 24px rgba(140, 224, 197, 0.12); }
-    }
-    .call-peer-name { font-size: 26px; font-weight: 800; }
-    .call-peer-timer { font-size: 15px; color: #8ce0c5; font-weight: 700; margin-top: 6px; }
-    .call-controls-grid { width: 100%; max-width: 320px; display: flex; justify-content: space-around; align-items: center; gap: 18px; }
-    .phone-btn-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.88); }
-    .phone-btn { width: 64px; height: 64px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .phone-btn.active-state { background: #ffffff; color: #0d2b24; }
-    .phone-btn.accept-btn { background: #22c55e; color: #fff; width: 68px; height: 68px; }
-    .phone-btn.end-btn { background: #ef4444; color: #fff; width: 68px; height: 68px; }
-
-    .footer-bar { border-top: 1px solid var(--border); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; background: var(--card-white); }
-    .footer-left { color: var(--muted); font-weight: 700; }
-    .footer-links { display: flex; gap: 12px; }
-    .footer-link { background: none; border: none; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .footer-link.safety { color: var(--accent-text); }
-    .footer-link.logout { color: var(--danger); }
-
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); align-items: center; justify-content: center; padding: 16px; z-index: 70; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { background: var(--card-white); color: var(--text); border-radius: 20px; max-width: 390px; width: 100%; padding: 18px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
-    .helpline-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; display: flex; align-items: center; justify-content: space-between; text-align: left; }
-    .dial-pill { background: var(--primary); color: #fff; text-decoration: none; padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
-    .breath-circle { width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, #a7f3d0 0%, #143d33 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 14px; margin: 14px auto; transition: transform 4s ease-in-out; }
-    .breath-circle.expand { transform: scale(1.4); }
-    .rating-row { display: flex; justify-content: center; gap: 10px; }
-    .rate-btn { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--card); font-size: 20px; cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <div class="inapp-banner" id="inappBanner">
-      ⚠️ Best experience kosam top-right <strong>⋮</strong> nokki <strong>Open in Chrome / Safari</strong> lo open cheyyandi.
-    </div>
-
-    <div class="topbar">
-      <div class="brand">
-        <div class="brand-logo" aria-label="Thodu Logo">
-          <svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M104 46 C72 22, 24 44, 24 96 C24 146, 70 168, 106 138 L132 114 C144 102, 144 82, 130 72 L120 64" stroke="#143d33" stroke-width="14" stroke-linecap="round"/>
-            <circle cx="66" cy="70" r="13" fill="#143d33"/>
-            <path d="M116 154 C148 178, 196 156, 196 104 C196 54, 150 32, 114 62 L88 86 C76 98, 76 118, 90 128 L100 136" stroke="#d46a34" stroke-width="14" stroke-linecap="round"/>
-            <circle cx="154" cy="70" r="13" fill="#d46a34"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <div class="brand-title">Thodu • తోడు</div>
-          <div class="status-line"><span class="dot" id="statusDot"></span><span id="statusText">Welcome</span></div>
-        </div>
-      </div>
-      <div class="top-actions">
-        <div class="lang-pill">
-          <button class="lang-btn active" data-lang="te">తె</button>
-          <button class="lang-btn" data-lang="en">EN</button>
-          <button class="lang-btn" data-lang="hi">हि</button>
-        </div>
-        <button class="icon-btn" id="themeToggleBtn" title="Night Mode">🌙</button>
-        <button class="icon-btn" id="toggleAccountBtn" title="Account">👤</button>
-        <button class="sos-btn" id="openSosBtn">● SOS</button>
-      </div>
-    </div>
-
-    <div class="cloud-banner" id="cloudBanner"><span id="bannerMsg">🟢 Active Now: 0</span></div>
-    <div class="toast-bar" id="toastBar"></div>
-
-    <div class="drawer" id="accountDrawer">
-      <div class="drawer-head"><h3>👤 Account & Nickname</h3><button class="close-x" id="closeAccountBtn">✕</button></div>
-      <p id="authStateInfo">Not signed in</p>
-      <input class="field-input" id="displayNameInput" placeholder="Your Nickname" />
-      <button class="btn primary" id="saveNameBtn">Save Nickname</button>
-    </div>
-
-    <div class="drawer" id="safetyDrawer">
-      <div class="drawer-head"><h3>🛡️ Safety Code</h3><button class="close-x" id="closeSafetyBtn">✕</button></div>
-      <p>• Personal phone number, address, OTP, or bank details share cheyyakandi.<br>• Respectful ga matladandi; ibbandi pedithe chat lo <strong>⚠️ Report</strong> nokkandi.<br>• Emergency unte top <strong>SOS</strong> nokki <strong>100</strong> or helpline ki call cheyyandi.</p>
-    </div>
-
-    <div class="content">
-      <div class="welcome-screen" id="welcomeScreen">
-        <div class="welcome-emblem-wrap">
-          <div class="welcome-aura"></div>
-          <div class="welcome-emblem">
-            <svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M108 42 C108 26, 94 18, 86 18 C86 30, 96 40, 108 42 Z" fill="#84a592"/>
-              <path d="M112 40 C114 22, 128 12, 138 12 C136 26, 124 38, 112 40 Z" fill="#84a592"/>
-              <path d="M108 158 C104 174, 90 184, 80 184 C82 170, 94 160, 108 158 Z" fill="#84a592"/>
-              <path d="M112 160 C116 172, 128 178, 136 178 C134 166, 124 160, 112 160 Z" fill="#84a592"/>
-              <path class="trail-green" d="M104 46 C72 22, 24 44, 24 96 C24 146, 70 168, 106 138 L132 114 C144 102, 144 82, 130 72 L120 64" stroke="#143d33" stroke-width="13" stroke-linecap="round"/>
-              <circle cx="66" cy="70" r="12.5" fill="#143d33"/>
-              <path d="M48 134 C46 106, 54 88, 68 88 C78 88, 84 100, 98 112 C104 117, 102 124, 94 122 C84 119, 78 114, 74 110 L74 138 Z" fill="#143d33"/>
-              <path class="trail-orange" d="M116 154 C148 178, 196 156, 196 104 C196 54, 150 32, 114 62 L88 86 C76 98, 76 118, 90 128 L100 136" stroke="#d46a34" stroke-width="13" stroke-linecap="round"/>
-              <circle cx="154" cy="70" r="12.5" fill="#d46a34"/>
-              <path d="M172 134 C174 106, 166 88, 152 88 C142 88, 136 100, 122 112 C116 117, 118 124, 126 122 C136 119, 142 114, 146 110 L146 138 Z" fill="#d46a34"/>
-              <path class="sparkle-dot" d="M182 32 L185 39 L192 42 L185 45 L182 52 L179 45 L172 42 L179 39 Z" fill="#eab308"/>
-              <path class="sparkle-dot s2" d="M36 44 L38 49 L43 51 L38 53 L36 58 L34 53 L29 51 L34 49 Z" fill="#d46a34"/>
-              <path class="sparkle-dot s3" d="M176 156 L178 160 L182 162 L178 164 L176 168 L174 164 L170 162 L174 160 Z" fill="#84a592"/>
-            </svg>
-          </div>
-        </div>
-        <div class="welcome-kicker anim-step-1">Welcome to Thodu</div>
-        <div class="welcome-brand-en anim-step-2">Thodu</div>
-        <div class="welcome-brand-te anim-step-3">తోడు</div>
-        <div class="welcome-sub anim-step-4">మీ మనసులో ఉన్న మాటలు పంచుకోవడానికి ఒక సురక్షితమైన తోడు.</div>
-        <button class="welcome-cta anim-step-5" id="enterLoginBtn">Continue to Login →</button>
-        <button type="button" class="replay-intro-btn anim-step-5" id="replayIntroBtn">↻ Replay Intro Animation</button>
-      </div>
-
-      <div class="login-gate" id="loginGate">
-        <div class="hero-card">
-          <h2>Thodu (తోడు) కి స్వాగతం 💚</h2>
-          <p>Nickname enter చేసి Login అవ్వండి—Chat & Voice Call unlock avthayi.</p>
-        </div>
-        <div class="auth-card">
-          <div class="auth-card-title">🌱 Anonymous Guest Login</div>
-          <input class="field-input" id="gateNickInput" placeholder="Enter your Nickname (Required)" />
-          <button class="full-btn" id="gateGuestBtn">Continue as Guest →</button>
-        </div>
-        <div class="divider-text">— OR EMAIL LOGIN —</div>
-        <div class="auth-card">
-          <input class="field-input" id="emailInput" type="email" placeholder="Email address" />
-          <input class="field-input" id="passwordInput" type="password" placeholder="Password (6+ characters)" />
-          <div class="btn-row">
-            <button class="btn primary" style="flex:1;" id="emailLoginBtn">Sign In</button>
-            <button class="btn" style="flex:1;" id="emailSignupBtn">Create Account</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="lobby-view" id="lobbyView">
-        <div class="role-row">
-          <div class="role-badge" id="roleBadge">🌱 Seeker: Guest</div>
-          <button class="switch-role-btn" id="switchRoleBtn">Switch to Listener →</button>
-        </div>
-        <div class="listener-note" id="listenerNote">🛡️ Active Listener Mode: Respectful ga vinnadi, personal info adagakandi.</div>
-        <div class="section-box">
-          <div class="section-title" id="moodPromptTitle">ఇప్పుడు మీ మనసు ఎలా ఉంది?</div>
-          <div class="mood-grid">
-            <button class="mood-card active" data-mood="Heavy"><span class="emoji">🌧️</span><span><span class="label-main" data-i18n="moodHeavy">బాధగా ఉంది</span><span class="label-sub">(Heavy)</span></span></button>
-            <button class="mood-card" data-mood="Lonely"><span class="emoji">👥</span><span><span class="label-main" data-i18n="moodLonely">ఒంటరిగా ఉంది</span><span class="label-sub">(Lonely)</span></span></button>
-            <button class="mood-card" data-mood="Stressed"><span class="emoji">🌊</span><span><span class="label-main" data-i18n="moodStressed">ఒత్తిడిగా ఉంది</span><span class="label-sub">(Stressed)</span></span></button>
-            <button class="mood-card" data-mood="Just Talk"><span class="emoji">💬</span><span><span class="label-main" data-i18n="moodTalk">మాట్లాడాలి అంతే</span><span class="label-sub">(Just Talk)</span></span></button>
-          </div>
-        </div>
-        <div class="lang-box">
-          <div><div class="lang-box-label">MATCHING LANGUAGE</div><div class="lang-box-val" id="selectedLangDisplay">తెలుగు (Telugu)</div></div>
-          <div class="lang-hint">Top bar ↑</div>
-        </div>
-        <div class="room-box"><span>🔒 Private Code:</span><input id="roomCodeInput" placeholder="Auto-Match (Leave empty)" /></div>
-        <div class="matching-box" id="matchingBox">
-          <div class="matching-title" id="matchingTitle">🔍 Searching for peer...</div>
-          <div class="matching-sub" id="matchingSub">Iddaru Connect nokkagane ventane pair avtharu...</div>
-          <div class="matching-actions">
-            <button class="btn ai-btn" id="startAiMatchBtn">💚 AI Thodu</button>
-            <button class="btn primary" id="joinCommonRoomBtn">Open Lounge</button>
-            <button class="btn" id="cancelMatchBtn">Cancel</button>
-          </div>
-        </div>
-        <button class="connect-cta" id="startChatBtn">లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →</button>
-        <div class="backup-row" id="backupRow">
-          <button class="backup-btn ai" id="directAiBtn">💚 24/7 AI Thodu</button>
-          <button class="backup-btn" id="directLoungeBtn">🌐 Open Lounge</button>
-          <button class="backup-btn" id="openBreathLobbyBtn">🫁 Calm (4-4-4)</button>
-          <button class="backup-btn" id="openWallBtn">🧱 Care Wall</button>
-          <button class="backup-btn" style="grid-column:span 2;" id="shareInviteBtn">🔗 Share Thodu / Room Link</button>
-          <button class="install-home-btn" id="installHomeBtn">📲 Add to Home Screen</button>
-        </div>
-      </div>
-
-      <div class="wall-view" id="wallView">
-        <div class="wall-header"><h3>🧱 Anonymous Care Wall</h3><button class="leave-btn" id="closeWallBtn">← Back</button></div>
-        <form class="wall-post-box" id="wallForm"><input class="field-input" id="wallInput" placeholder="Share anonymously..." /><button class="btn primary" type="submit">Post</button></form>
-        <div class="wall-list" id="wallList"></div>
-      </div>
-
-      <div class="chat-view" id="chatView">
-        <div class="chat-header-bar">
+    <div class="card">
+      <!-- Top Header -->
+      <div class="topbar">
+        <div class="brand-box">
+          <div class="brand-logo">తొ</div>
           <div>
-            <div class="chat-room-info" id="activeRoomTitle">Connected</div>
-            <div class="chat-room-sub" id="activeRoleSub">Seeker</div>
-          </div>
-          <div class="chat-header-btns">
-            <button class="mini-tool-btn" id="shareRoomBtn">🔗</button>
-            <button class="mini-tool-btn" id="openBreathChatBtn">🫁</button>
-            <button class="call-btn" id="startCallBtn">📞 Call</button>
-            <button class="mini-tool-btn warn" id="reportBtn">⚠️</button>
-            <button class="leave-btn" id="leaveChatBtn">← Back</button>
+            <div class="brand-title">Thodu • తోడు</div>
+            <div class="status-pill"><span class="dot"></span> Connected</div>
           </div>
         </div>
-        <audio id="remoteAudio" autoplay playsinline></audio>
-        <div class="messages-area" id="messagesArea"></div>
-        <div class="quick-chips">
-          <button type="button" class="q-chip">Nenu vintunnanu 💚</button>
-          <button type="button" class="q-chip">Take your time</button>
-          <button type="button" class="q-chip">Meeru ontari kadhu 🫂</button>
+
+        <div class="top-controls">
+          <button class="lang-btn active" id="lang-te" onclick="setLang('te')">తె</button>
+          <button class="lang-btn" id="lang-en" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" id="lang-hi" onclick="setLang('hi')">हि</button>
+          <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Theme">🌙</button>
+          <button class="icon-btn" onclick="openProfileInfo()" title="Account">👤</button>
+          <button class="sos-btn" onclick="triggerSOS()">• SOS</button>
         </div>
-        <form class="composer" id="messageForm">
-          <input id="messageInput" placeholder="Message rayi..." autocomplete="off" />
-          <button type="submit">Send</button>
-        </form>
+      </div>
+
+      <!-- Active Counter -->
+      <div class="live-strip">
+        <span class="dot"></span>
+        <span>Active Now: 1 (1 Seekers • 0 Listeners)</span>
+      </div>
+
+      <!-- Install Prompt Banner -->
+      <div class="install-tip-banner" id="topInstallBanner">
+        <span id="topBannerText">Direct app install kosam kinda "Add to Home Screen" button tap cheyyandi.</span>
+        <button id="topBannerActionBtn" onclick="handleInstallClick()">Install</button>
+      </div>
+
+      <!-- Role Row -->
+      <div class="role-row">
+        <span class="role-badge" id="roleBadge">🌿 Seeker: Bhanu</span>
+        <button class="link-btn" id="switchRoleBtn" onclick="switchRole()">Switch to Listener →</button>
+      </div>
+
+      <!-- Mood Selector -->
+      <h2 class="section-title" id="moodHeading">ఇప్పుడు మీ మనసు ఎలా ఉంది?</h2>
+      <div class="mood-grid">
+        <button class="mood-card selected" data-mood="Heavy" onclick="selectMood(this, 'Heavy')">
+          <span class="mood-emoji">🌧️</span>
+          <span class="mood-te">బాధగా ఉంది</span>
+          <span class="mood-en">(Heavy)</span>
+        </button>
+        <button class="mood-card" data-mood="Lonely" onclick="selectMood(this, 'Lonely')">
+          <span class="mood-emoji">👥</span>
+          <span class="mood-te">ఒంటరిగా ఉంది</span>
+          <span class="mood-en">(Lonely)</span>
+        </button>
+        <button class="mood-card" data-mood="Stressed" onclick="selectMood(this, 'Stressed')">
+          <span class="mood-emoji">🌊</span>
+          <span class="mood-te">ఒత్తిడిగా ఉంది</span>
+          <span class="mood-en">(Stressed)</span>
+        </button>
+        <button class="mood-card" data-mood="Just Talk" onclick="selectMood(this, 'Just Talk')">
+          <span class="mood-emoji">💬</span>
+          <span class="mood-te">మాట్లాడాలి అంతే</span>
+          <span class="mood-en">(Just Talk)</span>
+        </button>
+      </div>
+
+      <!-- Matching Language -->
+      <div class="info-box">
+        <div>
+          <div class="info-label">MATCHING LANGUAGE</div>
+          <div class="info-val" id="matchLangDisplay">తెలుగు (Telugu)</div>
+        </div>
+        <button class="link-btn" onclick="cycleMatchLang()">Top bar ↑</button>
+      </div>
+
+      <!-- Private Code -->
+      <div class="info-box" style="display:block;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="info-val" style="font-size:14px;">🔒 Private Code:</span>
+          <span style="font-size:13px; color:var(--muted); font-weight:600;">Auto-Match (Leave empty)</span>
+        </div>
+        <input type="text" id="privateCodeInput" class="code-input" placeholder="Optional private room code..." />
+      </div>
+
+      <!-- Connect CTA -->
+      <button class="primary-cta" id="connectBtn" onclick="startMatching()">
+        లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →
+      </button>
+
+      <!-- Secondary Actions -->
+      <div class="secondary-grid">
+        <button class="soft-btn warm" onclick="openFeature('24/7 AI Thodu')">💚 24/7 AI Thodu</button>
+        <button class="soft-btn" onclick="openFeature('Open Lounge')">🌐 Open Lounge</button>
+        <button class="soft-btn warm" onclick="openFeature('Calm (4-4-4)')">🫁 Calm (4-4-4)</button>
+        <button class="soft-btn" onclick="openFeature('Care Wall')">🧱 Care Wall</button>
+      </div>
+
+      <button class="full-outline-btn" onclick="shareThoduLink()">
+        🔗 Share Thodu / Room Link
+      </button>
+
+      <!-- Direct Install / Add to Home Screen Button -->
+      <button class="install-cta" id="installAppBtn" onclick="handleInstallClick()">
+        📲 Add to Home Screen
+      </button>
+      <div class="install-status" id="installStatusText">
+        App install option ready avthundhi...
       </div>
     </div>
+  </div>
 
-    <div class="footer-bar">
-      <div class="footer-left">🔒 Anonymous & Safe</div>
-      <div class="footer-links">
-        <button class="footer-link safety" id="openSafetyBtn">Safety Code</button>
-        <button class="footer-link logout" id="logoutBtn" style="display:none;">Logout</button>
-      </div>
+  <!-- Info / Guide Modal -->
+  <div class="modal-backdrop" id="infoModal" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 id="modalTitle" style="margin:0 0 8px; font-size:17px;">Thodu</h3>
+      <p id="modalBody" style="margin:0 0 14px; font-size:14px; line-height:1.5; color:var(--muted);"></p>
+      <button class="primary-cta" style="margin:0;" onclick="document.getElementById('infoModal').classList.remove('open')">OK</button>
     </div>
   </div>
 
-  <div class="call-fullscreen" id="callFullscreen">
-    <div class="call-top-badge">🔒 Encrypted Thodu Voice Call</div>
-    <div>
-      <div class="call-avatar-ring">🎙️</div>
-      <div class="call-peer-name" id="callPeerName">Peer</div>
-      <div class="call-peer-timer" id="callPeerTimer">Connecting...</div>
-    </div>
-    <div class="call-controls-grid" id="callControlsGrid"></div>
-  </div>
+  <script>
+    // 1. Dynamic PWA Manifest + Inline Service Worker (Single-file GitHub Pages PWA support)
+    (function setupPWA() {
+      const iconSvg = encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="120" fill="#17352f"/>
+          <circle cx="256" cy="256" r="150" fill="#2d5f55"/>
+          <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle"
+                font-family="sans-serif" font-size="190" font-weight="800" fill="#ffffff">తొ</text>
+        </svg>
+      `);
+      const iconUrl = `data:image/svg+xml,${iconSvg}`;
 
-  <div class="modal-backdrop" id="breathModal">
-    <div class="modal-card">
-      <h3>🫁 Calm Down (4-4-4)</h3>
-      <div class="breath-circle" id="breathCircle">Ready</div>
-      <div id="breathText" style="font-size:13px; font-weight:800;">Tap Start</div>
-      <div class="btn-row" style="justify-content:center;">
-        <button class="btn primary" id="startBreathBtn">Start</button>
-        <button class="btn" id="closeBreathBtn">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="feedbackModal">
-    <div class="modal-card">
-      <h3>💚 Ippudu Mee Manasu Ela Undhi?</h3>
-      <div class="rating-row">
-        <button class="rate-btn" data-rate="1">😔</button>
-        <button class="rate-btn" data-rate="2">😕</button>
-        <button class="rate-btn" data-rate="3">😐</button>
-        <button class="rate-btn" data-rate="4">🙂</button>
-        <button class="rate-btn" data-rate="5">😊</button>
-      </div>
-      <button class="btn" id="skipFeedbackBtn">Skip</button>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="sosModal">
-    <div class="modal-card">
-      <h3 style="color:var(--sos);">🆘 24/7 Emergency Helplines</h3>
-      <div class="helpline-item"><div><strong>🚨 Police Emergency</strong><br>100 / 112</div><a class="dial-pill" href="tel:100">Call</a></div>
-      <div class="helpline-item"><div><strong>Tele-MANAS Mental Health</strong><br>14416</div><a class="dial-pill" href="tel:14416">Call</a></div>
-      <div class="helpline-item"><div><strong>Kiran Helpline</strong><br>1800-599-0019</div><a class="dial-pill" href="tel:18005990019">Call</a></div>
-      <button class="btn primary" id="closeSosBtn">Close</button>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, limit, query, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyC89UnxoQnprNrjv2wY-rtSRdg6h4toODs",
-      authDomain: "thodu-app.firebaseapp.com",
-      projectId: "thodu-app",
-      storageBucket: "thodu-app.firebasestorage.app",
-      messagingSenderId: "380657407123",
-      appId: "1:380657407123:web:1b42e26166d4a6c1066966"
-    };
-    const ICE_SERVERS = { iceServers: [{ urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }] };
-    const LANG_DATA = {
-      te: { name: "తెలుగు (Telugu)", prompt: "ఇప్పుడు మీ మనసు ఎలా ఉంది?", moodHeavy: "బాధగా ఉంది", moodLonely: "ఒంటరిగా ఉంది", moodStressed: "ఒత్తిడిగా ఉంది", moodTalk: "మాట్లాడాలి అంతే", ctaSeeker: "లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →", ctaListener: "లైవ్ తెలుగు Seeker కి జాయిన్ అవ్వండి →", commonRoom: "thodu-telugu-lobby" },
-      en: { name: "English", prompt: "How are you feeling right now?", moodHeavy: "Feeling Heavy", moodLonely: "Feeling Lonely", moodStressed: "Feeling Stressed", moodTalk: "Just Want to Talk", ctaSeeker: "Connect with Live English Listener →", ctaListener: "Join as English Listener →", commonRoom: "thodu-english-lobby" },
-      hi: { name: "हिंदी (Hindi)", prompt: "अभी आपका मन कैसा है?", moodHeavy: "मन भारी है", moodLonely: "अकेलापन", moodStressed: "तनाव", moodTalk: "बस बात करनी है", ctaSeeker: "लाइव हिंदी Listener से जुड़ें →", ctaListener: "हिंदी Listener बनें →", commonRoom: "thodu-hindi-lobby" }
-    };
-
-    let state = {
-      lang: "te", role: "Seeker", mood: "Heavy",
-      nickname: localStorage.getItem("thodu_nick") || "",
-      user: null, activeRoom: "", isAiMode: false, isMatching: false, hasSeenWelcomeInSession: false,
-      unsubMessages: null, unsubCall: null, unsubCandidates: null, unsubQueue: null, unsubPresence: null, unsubWall: null
-    };
-    let app = null, auth = null, db = null;
-    let pc = null, localStream = null, isMuted = false, isSpeakerOn = false, callTimer = null, callSeconds = 0;
-    let toastTimeout = null, heartbeatTimer = null, matchNudgeTimer = null, breathInterval = null, deferredInstallPrompt = null, audioCtx = null;
-
-    const $ = (id) => document.getElementById(id);
-
-    function setBannerVisibility(isVisible) {
-      $("cloudBanner").classList.toggle("show", Boolean(isVisible));
-    }
-
-    function replayWelcomeAnimation() {
-      const ws = $("welcomeScreen");
-      ws.classList.remove("hidden");
-      ws.querySelectorAll(".welcome-aura, .welcome-emblem, .trail-green, .trail-orange, .sparkle-dot, .anim-step-1, .anim-step-2, .anim-step-3, .anim-step-4, .anim-step-5").forEach((el) => {
-        el.style.animation = "none";
-        void el.offsetWidth;
-        el.style.animation = "";
-      });
-    }
-
-    function playChime(type = "msg") {
-      try {
-        if (navigator.vibrate) navigator.vibrate(type === "call" ? [250, 150, 250] : 60);
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(type === "call" ? 660 : 520, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (type === "call" ? 0.5 : 0.2));
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + (type === "call" ? 0.5 : 0.2));
-      } catch {}
-    }
-
-    function checkInAppBrowser() {
-      const ua = navigator.userAgent || navigator.vendor || "";
-      if (/Instagram|FBAN|FBAV|WhatsApp/i.test(ua)) $("inappBanner").classList.add("show");
-    }
-
-    function initTheme() {
-      const saved = localStorage.getItem("thodu_theme");
-      if (saved === "dark") { document.body.classList.add("dark-mode"); $("themeToggleBtn").textContent = "☀️"; }
-      $("themeToggleBtn").onclick = () => {
-        const isDark = document.body.classList.toggle("dark-mode");
-        $("themeToggleBtn").textContent = isDark ? "☀️" : "🌙";
-        localStorage.setItem("thodu_theme", isDark ? "dark" : "light");
+      const manifestObj = {
+        name: "Thodu • తోడు",
+        short_name: "Thodu",
+        description: "Connect with real human listeners in Telugu, English, and Hindi.",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        background_color: "#f4f1ea",
+        theme_color: "#17352f",
+        icons: [
+          {
+            src: iconUrl,
+            sizes: "192x192",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          },
+          {
+            src: iconUrl,
+            sizes: "512x512",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
       };
-    }
 
-    function setupPwa() {
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
       if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        const swCode = `
+          const CACHE_NAME = "thodu-pwa-v1";
+          self.addEventListener("install", (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener("activate", (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener("fetch", (event) => {
+            event.respondWith(
+              fetch(event.request).catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
       }
+    })();
 
-      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-      if (isStandalone) {
-        $("installHomeBtn").textContent = "✅ Added to Home Screen";
-        $("installHomeBtn").classList.add("installed");
-      }
+    // 2. Native Install Prompt Handling (No fallback banner spam when prompt is ready)
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById("installAppBtn");
+    const installStatus = document.getElementById("installStatusText");
+    const topBanner = document.getElementById("topInstallBanner");
+    const topBannerText = document.getElementById("topBannerText");
 
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-      });
-
-      window.addEventListener("appinstalled", () => {
-        deferredInstallPrompt = null;
-        $("installHomeBtn").textContent = "✅ Added to Home Screen";
-        $("installHomeBtn").classList.add("installed");
-        showToast("Thodu home screen lo add ayindhi!");
-      });
+    function isStandaloneMode() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     }
+
+    function isIOSDevice() {
+      return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    }
+
+    function updateInstallUI(state) {
+      if (isStandaloneMode() || state === "installed") {
+        topBanner.style.display = "none";
+        installBtn.innerHTML = "✅ Installed on Home Screen";
+        installStatus.textContent = "Thodu app mee phone home screen lo already install ayyi undhi.";
+        return;
+      }
+
+      if (deferredInstallPrompt) {
+        topBanner.style.display = "flex";
+        topBannerText.textContent = "Thodu app ni direct home screen lo install cheyyadaniki Install tap cheyyandi.";
+        installBtn.innerHTML = "📲 Install App to Home Screen";
+        installStatus.textContent = "Direct install prompt ready! Button tap chesthe phone 'Install app' pop-up chupisthundhi.";
+        return;
+      }
+
+      if (isIOSDevice()) {
+        topBanner.style.display = "flex";
+        topBannerText.textContent = "iPhone Safari lo Share (⎙) → Add to Home Screen tap chesi add cheyyandi.";
+        installBtn.innerHTML = "📲 Add to Home Screen (iPhone)";
+        installStatus.textContent = "iOS lo Safari Share menu dwara home screen shortcut add avuthundhi.";
+        return;
+      }
+
+      topBanner.style.display = "flex";
+      topBannerText.textContent = "Chrome install prompt ready avthundhi — lekapothe button tap chesi check cheyyandi.";
+      installBtn.innerHTML = "📲 Add to Home Screen";
+      installStatus.textContent = "Android Chrome lo PWA criteria verify avuthundhi. Button tap chesthe direct install try avuthundhi.";
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallUI("ready");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      updateInstallUI("installed");
+    });
 
     async function handleInstallClick() {
+      if (isStandaloneMode()) {
+        showModal("Already Installed", "Thodu app already mee home screen lo install ayyi undhi.");
+        return;
+      }
+
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
+        const choiceResult = await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
-        if (choice.outcome === "accepted") {
-          $("installHomeBtn").textContent = "✅ Added to Home Screen";
-          $("installHomeBtn").classList.add("installed");
-          showToast("Thodu home screen lo add ayindhi!");
-        }
-        return;
-      }
-      showToast("Chrome menu (⋮) → Add to Home screen / Install app tap cheyyandi.");
-    }
-
-    function showToast(msg) {
-      const bar = $("toastBar"); bar.textContent = msg; bar.classList.add("show");
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => bar.classList.remove("show"), 3200);
-    }
-
-    function setStatus(type, text) {
-      $("statusDot").className = "dot " + (type === "ok" ? "ok" : type === "err" ? "err" : "");
-      $("statusText").textContent = text;
-    }
-
-    function showWelcomeScreen() {
-      $("loginGate").classList.remove("active"); $("lobbyView").classList.remove("active");
-      $("wallView").classList.remove("active"); $("chatView").classList.remove("active");
-      $("welcomeScreen").classList.remove("hidden");
-      $("enterLoginBtn").textContent = state.user ? "Continue to Thodu →" : "Continue to Login →";
-      setBannerVisibility(false);
-      replayWelcomeAnimation();
-    }
-
-    function showLoginGate() {
-      state.hasSeenWelcomeInSession = true;
-      $("welcomeScreen").classList.add("hidden"); $("loginGate").classList.add("active");
-      $("lobbyView").classList.remove("active"); $("logoutBtn").style.display = "none";
-      setBannerVisibility(false);
-    }
-
-    function showLobby() {
-      state.hasSeenWelcomeInSession = true;
-      $("welcomeScreen").classList.add("hidden"); $("loginGate").classList.remove("active");
-      $("wallView").classList.remove("active"); $("chatView").classList.remove("active");
-      $("lobbyView").classList.add("active"); $("logoutBtn").style.display = "inline-block";
-      setBannerVisibility(true);
-    }
-
-    function updateUI() {
-      const t = LANG_DATA[state.lang];
-      $("selectedLangDisplay").textContent = t.name; $("moodPromptTitle").textContent = t.prompt;
-      document.querySelector('[data-i18n="moodHeavy"]').textContent = t.moodHeavy;
-      document.querySelector('[data-i18n="moodLonely"]').textContent = t.moodLonely;
-      document.querySelector('[data-i18n="moodStressed"]').textContent = t.moodStressed;
-      document.querySelector('[data-i18n="moodTalk"]').textContent = t.moodTalk;
-      const isListener = state.role === "Listener";
-      $("roleBadge").className = "role-badge" + (isListener ? " listener" : "");
-      $("roleBadge").textContent = (isListener ? "🛡️ Listener: " : "🌱 Seeker: ") + (state.nickname || "User");
-      $("switchRoleBtn").textContent = isListener ? "Switch to Seeker →" : "Switch to Listener →";
-      $("listenerNote").classList.toggle("show", isListener);
-      $("startChatBtn").textContent = isListener ? t.ctaListener : t.ctaSeeker;
-      $("displayNameInput").value = state.nickname || "";
-      syncPresence();
-    }
-
-    async function syncPresence() {
-      if (!db || !state.user || !state.nickname) return;
-      try { await setDoc(doc(db, "presence", state.user.uid), { uid: state.user.uid, role: state.role, lang: state.lang, nickname: state.nickname, lastSeen: Date.now() }); } catch {}
-    }
-
-    function startPresenceTracking() {
-      if (heartbeatTimer) clearInterval(heartbeatTimer);
-      syncPresence(); heartbeatTimer = setInterval(syncPresence, 25000);
-      if (state.unsubPresence) state.unsubPresence();
-      state.unsubPresence = onSnapshot(collection(db, "presence"), (snap) => {
-        const now = Date.now(); let s = 0, l = 0;
-        snap.forEach((d) => { const v = d.data(); if (now - (v.lastSeen || 0) < 70000) { if (v.role === "Listener") l++; else s++; } });
-        $("bannerMsg").textContent = `🟢 Active Now: ${s + l} (${s} Seekers • ${l} Listeners)`;
-      });
-    }
-
-    async function initFirebase(cfg) {
-      for (const ex of getApps()) await deleteApp(ex);
-      app = initializeApp(cfg); auth = getAuth(app); db = getFirestore(app);
-      onAuthStateChanged(auth, async (user) => {
-        const nick = (localStorage.getItem("thodu_nick") || "").trim();
-        if (user && (nick || user.displayName || user.email)) {
-          state.user = user; state.nickname = nick || user.displayName || user.email.split("@")[0];
-          $("authStateInfo").textContent = user.isAnonymous ? `Guest: ${state.nickname}` : user.email;
-          setStatus("ok", "Connected"); updateUI(); startPresenceTracking();
-          if (!state.hasSeenWelcomeInSession) showWelcomeScreen(); else showLobby();
+        if (choiceResult.outcome === "accepted") {
+          updateInstallUI("installed");
+          showModal("Installing Thodu", "Thodu app mee home screen lo install avuthundhi!");
         } else {
-          state.user = null; showWelcomeScreen();
+          updateInstallUI("dismissed");
+          showModal("Install Cancelled", "Install cancel ayyindhi. Eppudaina malli button tap chesi install cheyyochu.");
         }
-      });
-    }
-
-    function clearMatchNudge() {
-      if (matchNudgeTimer) { clearTimeout(matchNudgeTimer); matchNudgeTimer = null; }
-      $("startAiMatchBtn").classList.remove("nudge");
-      $("joinCommonRoomBtn").classList.remove("nudge");
-    }
-
-    async function cancelAutoMatch(keepQueueDoc = false) {
-      state.isMatching = false;
-      clearMatchNudge();
-      $("matchingBox").classList.remove("active");
-      $("startChatBtn").style.display = "block";
-      $("backupRow").style.display = "grid";
-      if (state.unsubQueue) { state.unsubQueue(); state.unsubQueue = null; }
-      if (!keepQueueDoc && db && state.user) {
-        try { await deleteDoc(doc(db, "match_queue", state.user.uid)); } catch {}
-      }
-    }
-
-    async function handleConnectClick() {
-      if (!db || !state.user || !state.nickname) { showToast("Mundhu login avvandi mama."); return showLoginGate(); }
-      const manualRoom = $("roomCodeInput").value.trim().toLowerCase();
-      if (manualRoom) return enterRoom(manualRoom, `Private: ${manualRoom}`);
-
-      state.isMatching = true;
-      clearMatchNudge();
-      $("startChatBtn").style.display = "none";
-      $("backupRow").style.display = "none";
-      $("matchingBox").classList.add("active");
-      const targetRole = state.role === "Seeker" ? "Listener" : "Seeker";
-      $("matchingTitle").textContent = state.role === "Seeker" ? "🔍 Searching for an online Listener..." : "🔍 Searching for a Seeker...";
-      $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo active peer kosam chusthunnam...`;
-
-      matchNudgeTimer = setTimeout(() => {
-        if (!state.isMatching) return;
-        $("matchingTitle").textContent = "💡 Inka peer dorakaledha? Instant options ready!";
-        $("matchingSub").textContent = "💚 AI Thodu tho ventane matladachu or 🌐 Open Lounge loki vellochu.";
-        $("startAiMatchBtn").classList.add("nudge");
-        $("joinCommonRoomBtn").classList.add("nudge");
-      }, 12000);
-
-      const myQueueRef = doc(db, "match_queue", state.user.uid);
-      try {
-        await setDoc(myQueueRef, {
-          uid: state.user.uid, role: state.role, lang: state.lang, mood: state.mood,
-          nickname: state.nickname, status: "waiting", updatedAt: Date.now()
-        });
-      } catch (err) {
-        await cancelAutoMatch(false);
-        return showToast("Queue error: " + err.message);
-      }
-
-      if (state.unsubQueue) state.unsubQueue();
-      state.unsubQueue = onSnapshot(collection(db, "match_queue"), async (snap) => {
-        if (!state.isMatching) return;
-        let preferred = null, fallback = null;
-        const now = Date.now();
-        snap.forEach((d) => {
-          const data = d.data();
-          if (data.uid && data.uid !== state.user.uid && data.status === "waiting" && data.lang === state.lang && now - (data.updatedAt || 0) < 180000) {
-            if (!fallback) fallback = data;
-            if (data.role === targetRole) preferred = data;
-          }
-        });
-        const candidate = preferred || fallback;
-        if (candidate) {
-          const sharedRoom = "pair_" + [state.user.uid, candidate.uid].sort().join("_");
-          setTimeout(() => { if (db && state.user) deleteDoc(doc(db, "match_queue", state.user.uid)).catch(() => {}); }, 4000);
-          await cancelAutoMatch(true);
-          enterRoom(sharedRoom, candidate.nickname || "Peer");
-        }
-      });
-    }
-
-    function formatDuration(sec) { return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`; }
-    function startCallTimer() { stopCallTimer(); callSeconds = 0; callTimer = setInterval(() => { callSeconds++; $("callPeerTimer").textContent = formatDuration(callSeconds); }, 1000); }
-    function stopCallTimer() { if (callTimer) clearInterval(callTimer); callTimer = null; }
-
-    function showFullCallScreen(mode, name, sub, incomingData = null) {
-      $("callFullscreen").classList.add("active");
-      $("callPeerName").textContent = name || "Peer";
-      $("callPeerTimer").textContent = sub;
-      const grid = $("callControlsGrid");
-      if (mode === "incoming") {
-        playChime("call");
-        grid.innerHTML = `
-          <div class="phone-btn-wrap"><button class="phone-btn end-btn" id="rejectCallBtn">✖</button><span>Decline</span></div>
-          <div class="phone-btn-wrap"><button class="phone-btn accept-btn" id="acceptCallBtn">📞</button><span>Accept</span></div>
-        `;
-        $("acceptCallBtn").onclick = () => answerVoiceCall(incomingData);
-        $("rejectCallBtn").onclick = () => hangupVoiceCall(true);
-      } else {
-        grid.innerHTML = `
-          <div class="phone-btn-wrap"><button class="phone-btn ${isMuted ? "active-state" : ""}" id="muteCallBtn">${isMuted ? "🔇" : "🎤"}</button><span>${isMuted ? "Unmute" : "Mute"}</span></div>
-          <div class="phone-btn-wrap"><button class="phone-btn end-btn" id="endCallBtn">📵</button><span>End</span></div>
-          <div class="phone-btn-wrap"><button class="phone-btn ${isSpeakerOn ? "active-state" : ""}" id="speakerCallBtn">🔊</button><span>Speaker</span></div>
-        `;
-        $("muteCallBtn").onclick = () => {
-          if (!localStream) return;
-          isMuted = !isMuted;
-          localStream.getAudioTracks().forEach((t) => (t.enabled = !isMuted));
-          $("muteCallBtn").classList.toggle("active-state", isMuted);
-          $("muteCallBtn").textContent = isMuted ? "🔇" : "🎤";
-          $("muteCallBtn").nextElementSibling.textContent = isMuted ? "Unmute" : "Mute";
-        };
-        $("speakerCallBtn").onclick = async () => {
-          isSpeakerOn = !isSpeakerOn;
-          const aud = $("remoteAudio");
-          aud.volume = isSpeakerOn ? 1.0 : 0.7;
-          $("speakerCallBtn").classList.toggle("active-state", isSpeakerOn);
-          if (typeof aud.setSinkId === "function" && navigator.mediaDevices?.enumerateDevices) {
-            try {
-              const devices = await navigator.mediaDevices.enumerateDevices();
-              const speaker = devices.find((d) => d.kind === "audiooutput" && /speaker/i.test(d.label));
-              if (speaker && isSpeakerOn) await aud.setSinkId(speaker.deviceId);
-            } catch {}
-          }
-          showToast(isSpeakerOn ? "Speaker mode ON 🔊" : "Normal earpiece volume");
-        };
-        $("endCallBtn").onclick = () => hangupVoiceCall(true);
-      }
-    }
-
-    function resetCallUI() {
-      stopCallTimer();
-      if (state.unsubCandidates) { state.unsubCandidates(); state.unsubCandidates = null; }
-      if (pc) { try { pc.close(); } catch {} pc = null; }
-      if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
-      isMuted = false; isSpeakerOn = false; $("remoteAudio").srcObject = null;
-      $("callFullscreen").classList.remove("active");
-    }
-
-    async function setupPeerConnection(callDocRef, localCol, remoteCol) {
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-      pc = new RTCPeerConnection(ICE_SERVERS);
-      localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
-      const remoteStream = new MediaStream(); $("remoteAudio").srcObject = remoteStream;
-      pc.ontrack = (e) => e.streams[0].getTracks().forEach((t) => remoteStream.addTrack(t));
-      pc.onicecandidate = (e) => { if (e.candidate) addDoc(collection(callDocRef, localCol), e.candidate.toJSON()).catch(() => {}); };
-      pc.onconnectionstatechange = () => {
-        if (!pc) return;
-        if (pc.connectionState === "connected") { $("callPeerTimer").textContent = "00:00"; startCallTimer(); }
-        else if (["disconnected", "failed", "closed"].includes(pc.connectionState)) hangupVoiceCall(true);
-      };
-      state.unsubCandidates = onSnapshot(collection(callDocRef, remoteCol), (snap) => {
-        snap.docChanges().forEach((c) => { if (c.type === "added" && pc) pc.addIceCandidate(new RTCIceCandidate(c.doc.data())).catch(() => {}); });
-      });
-    }
-
-    async function startVoiceCall() {
-      if (!db || !state.user || !state.activeRoom || state.isAiMode) return;
-      try {
-        const ref = doc(db, "rooms", state.activeRoom, "calls", "active");
-        showFullCallScreen("outgoing", "Calling Peer...", "Ringing...");
-        await setupPeerConnection(ref, "callerCandidates", "calleeCandidates");
-        const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
-        await setDoc(ref, { status: "ringing", callerUid: state.user.uid, callerName: state.nickname, offer: { type: offer.type, sdp: offer.sdp }, createdAt: serverTimestamp() });
-      } catch (err) { resetCallUI(); showToast("Call error: " + err.message); }
-    }
-
-    async function answerVoiceCall(callData) {
-      try {
-        const ref = doc(db, "rooms", state.activeRoom, "calls", "active");
-        showFullCallScreen("active", callData.callerName || "Peer", "Connecting...");
-        await setupPeerConnection(ref, "calleeCandidates", "callerCandidates");
-        await pc.setRemoteDescription(new RTCSessionDescription(callData.offer));
-        const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
-        await updateDoc(ref, { status: "connected", calleeUid: state.user.uid, answer: { type: answer.type, sdp: answer.sdp } });
-      } catch (err) { resetCallUI(); showToast("Accept error: " + err.message); }
-    }
-
-    async function hangupVoiceCall(updateRemote = true) {
-      const room = state.activeRoom, wasAi = state.isAiMode;
-      resetCallUI();
-      if (updateRemote && !wasAi && db && room) { try { await setDoc(doc(db, "rooms", room, "calls", "active"), { status: "ended", endedAt: serverTimestamp() }); } catch {} }
-    }
-
-    function listenForRoomCalls(room) {
-      if (state.unsubCall) state.unsubCall();
-      state.unsubCall = onSnapshot(doc(db, "rooms", room, "calls", "active"), async (snap) => {
-        if (!snap.exists() || !state.user) return;
-        const d = snap.data();
-        if (d.status === "ringing" && d.callerUid !== state.user.uid && !pc) showFullCallScreen("incoming", d.callerName || "Peer", "Incoming Call...", d);
-        else if (d.status === "connected" && d.callerUid === state.user.uid && pc && d.answer && !pc.currentRemoteDescription) await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
-        else if (d.status === "ended" && $("callFullscreen").classList.contains("active")) resetCallUI();
-      });
-    }
-
-    function escapeHtml(s) { return s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
-
-    function enterRoom(roomId, label) {
-      state.isAiMode = false; state.activeRoom = roomId;
-      $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.add("active");
-      $("activeRoomTitle").textContent = `${label} • ${state.mood}`; $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
-      $("startCallBtn").style.display = "inline-flex"; setBannerVisibility(true); listenForRoomCalls(roomId);
-      if (state.unsubMessages) state.unsubMessages();
-      let firstLoad = true;
-      state.unsubMessages = onSnapshot(query(collection(db, "rooms", roomId, "messages"), limit(100)), (snap) => {
-        const area = $("messagesArea"); area.innerHTML = "";
-        if (!firstLoad && snap.docChanges().some((c) => c.type === "added" && c.doc.data().uid !== state.user?.uid)) playChime("msg");
-        firstLoad = false;
-        const docs = [...snap.docs].sort((a, b) => (a.data().clientTs || 0) - (b.data().clientTs || 0));
-        docs.forEach((docSnap) => {
-          const d = docSnap.data(), isMe = d.uid === state.user?.uid;
-          const wrap = document.createElement("div"); wrap.className = "msg-wrap " + (isMe ? "me" : "other");
-          wrap.innerHTML = `<div class="msg-bubble ${isMe ? "me" : "other"}"><div class="msg-meta"><span>${escapeHtml(d.sender || "Guest")}</span></div><div>${escapeHtml(d.text || "")}</div></div>`;
-          area.appendChild(wrap);
-        });
-        area.scrollTop = area.scrollHeight;
-      });
-    }
-
-    async function enterAiRoom() {
-      await cancelAutoMatch(false);
-      state.isAiMode = true; $("lobbyView").classList.remove("active"); $("chatView").classList.add("active");
-      $("activeRoomTitle").textContent = `AI Thodu • ${state.mood}`; $("startCallBtn").style.display = "none";
-      setBannerVisibility(true);
-      $("messagesArea").innerHTML = `<div class="msg-wrap ai"><div class="msg-bubble ai">Hi ${escapeHtml(state.nickname)}! 💚 Nenu mee 24/7 AI Thodu. Em jarigindho share cheyyandi.</div></div>`;
-    }
-
-    function openCareWall() {
-      $("lobbyView").classList.remove("active"); $("wallView").classList.add("active");
-      setBannerVisibility(true);
-      if (state.unsubWall) state.unsubWall();
-      state.unsubWall = onSnapshot(query(collection(db, "care_wall"), limit(50)), (snap) => {
-        const list = $("wallList"); list.innerHTML = "";
-        const docs = [...snap.docs].sort((a, b) => (b.data().clientTs || 0) - (a.data().clientTs || 0));
-        docs.forEach((docSnap) => {
-          const d = docSnap.data(), card = document.createElement("div"); card.className = "wall-card";
-          card.innerHTML = `<div class="wall-meta"><span>${escapeHtml(d.mood || "Feeling")} • Anonymous</span></div><div class="wall-text">${escapeHtml(d.text || "")}</div><div><button class="hug-btn">💚 Hug (${d.hugs || 0})</button></div>`;
-          card.querySelector(".hug-btn").onclick = () => updateDoc(doc(db, "care_wall", docSnap.id), { hugs: increment(1) }).catch(() => {});
-          list.appendChild(card);
-        });
-      });
-    }
-
-    document.addEventListener("contextmenu", (e) => { if (!["INPUT", "TEXTAREA"].includes(e.target.tagName)) e.preventDefault(); });
-    $("enterLoginBtn").onclick = () => { if (state.user && state.nickname) { showLobby(); updateUI(); } else showLoginGate(); };
-    $("replayIntroBtn").onclick = replayWelcomeAnimation;
-    document.querySelectorAll(".lang-btn").forEach((b) => b.onclick = () => { document.querySelectorAll(".lang-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.lang = b.dataset.lang; updateUI(); });
-    document.querySelectorAll(".mood-card").forEach((c) => c.onclick = () => { document.querySelectorAll(".mood-card").forEach((x) => x.classList.remove("active")); c.classList.add("active"); state.mood = c.dataset.mood; });
-    $("switchRoleBtn").onclick = () => { state.role = state.role === "Seeker" ? "Listener" : "Seeker"; updateUI(); };
-    $("startChatBtn").onclick = handleConnectClick;
-    $("cancelMatchBtn").onclick = () => cancelAutoMatch(false);
-    $("startAiMatchBtn").onclick = enterAiRoom;
-    $("joinCommonRoomBtn").onclick = async () => { await cancelAutoMatch(false); enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge"); };
-    $("directAiBtn").onclick = enterAiRoom;
-    $("directLoungeBtn").onclick = () => enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge");
-    $("startCallBtn").onclick = startVoiceCall;
-    $("leaveChatBtn").onclick = async () => { await hangupVoiceCall(true); showLobby(); $("feedbackModal").classList.add("open"); };
-    $("installHomeBtn").onclick = handleInstallClick;
-    $("shareInviteBtn").onclick = () => navigator.share ? navigator.share({ title: "Thodu", url: location.href }) : navigator.clipboard.writeText(location.href).then(() => showToast("Link copied!"));
-    $("shareRoomBtn").onclick = () => navigator.clipboard.writeText(`${location.href.split("?")[0]}?room=${encodeURIComponent(state.activeRoom)}`).then(() => showToast("Room link copied!"));
-    $("openBreathLobbyBtn").onclick = () => $("breathModal").classList.add("open");
-    $("openBreathChatBtn").onclick = () => $("breathModal").classList.add("open");
-    $("closeBreathBtn").onclick = () => { clearInterval(breathInterval); $("breathModal").classList.remove("open"); };
-    $("startBreathBtn").onclick = () => { let i = 0; clearInterval(breathInterval); breathInterval = setInterval(() => { const p = ["Inhale (4s)", "Hold (4s)", "Exhale (4s)"][i % 3]; $("breathCircle").textContent = p; $("breathCircle").classList.toggle("expand", i % 3 !== 2); i++; }, 4000); };
-    $("openWallBtn").onclick = openCareWall;
-    $("closeWallBtn").onclick = () => { if (state.unsubWall) state.unsubWall(); showLobby(); };
-    $("wallForm").onsubmit = async (e) => {
-      e.preventDefault(); const text = $("wallInput").value.trim(); if (!text || !db || !state.user) return; $("wallInput").value = "";
-      await addDoc(collection(db, "care_wall"), { text, mood: state.mood, hugs: 0, clientTs: Date.now() });
-    };
-    document.querySelectorAll(".rate-btn").forEach((btn) => btn.onclick = () => { $("feedbackModal").classList.remove("open"); showToast("Thank you for sharing! 💚"); });
-    $("skipFeedbackBtn").onclick = () => $("feedbackModal").classList.remove("open");
-    $("openSosBtn").onclick = () => $("sosModal").classList.add("open");
-    $("closeSosBtn").onclick = () => $("sosModal").classList.remove("open");
-    $("openSafetyBtn").onclick = () => $("safetyDrawer").classList.toggle("open");
-    $("closeSafetyBtn").onclick = () => $("safetyDrawer").classList.remove("open");
-    $("toggleAccountBtn").onclick = () => $("accountDrawer").classList.toggle("open");
-    $("closeAccountBtn").onclick = () => $("accountDrawer").classList.remove("open");
-    $("saveNameBtn").onclick = async () => {
-      const val = $("displayNameInput").value.trim(); if (!val) return showToast("Nickname empty ga undakudadhu!");
-      state.nickname = val; localStorage.setItem("thodu_nick", val);
-      if (auth?.currentUser) { try { await updateProfile(auth.currentUser, { displayName: val }); } catch {} }
-      updateUI(); $("accountDrawer").classList.remove("open"); showToast(`Saved: ${val}`);
-    };
-    $("reportBtn").onclick = async () => {
-      if (db && state.user && state.activeRoom && !state.isAiMode) { try { await addDoc(collection(db, "reports"), { room: state.activeRoom, reporter: state.user.uid, ts: Date.now() }); } catch {} }
-      await hangupVoiceCall(true); showLobby(); showToast("Reported & left room safely. 🛡️");
-    };
-    document.querySelectorAll(".q-chip").forEach((ch) => ch.onclick = () => { $("messageInput").value = ch.textContent; $("messageInput").focus(); });
-
-    $("messageForm").onsubmit = async (e) => {
-      e.preventDefault(); const text = $("messageInput").value.trim(); if (!text) return; $("messageInput").value = "";
-      if (state.isAiMode) {
-        $("messagesArea").innerHTML += `<div class="msg-wrap me"><div class="msg-bubble me">${escapeHtml(text)}</div></div>`;
-        setTimeout(() => { $("messagesArea").innerHTML += `<div class="msg-wrap ai"><div class="msg-bubble ai">Nenu vintunnanu ${escapeHtml(state.nickname)}. Meeru ontari kadhu 💚</div></div>`; }, 500);
         return;
       }
-      await addDoc(collection(db, "rooms", state.activeRoom, "messages"), { text, sender: state.nickname, role: state.role, uid: state.user.uid, clientTs: Date.now(), createdAt: serverTimestamp() });
-    };
 
-    $("gateGuestBtn").onclick = async () => {
-      const nick = $("gateNickInput").value.trim(); if (!nick) return showToast("Nickname enter cheyyandi mama!");
-      state.nickname = nick; localStorage.setItem("thodu_nick", nick); await signInAnonymously(auth);
-    };
-    $("emailLoginBtn").onclick = async () => {
-      const email = $("emailInput").value.trim(), pass = $("passwordInput").value;
-      if (!email || !pass) return showToast("Email & password enter cheyyandi.");
-      state.nickname = email.split("@")[0]; localStorage.setItem("thodu_nick", state.nickname); await signInWithEmailAndPassword(auth, email, pass);
-    };
-    $("emailSignupBtn").onclick = async () => {
-      const email = $("emailInput").value.trim(), pass = $("passwordInput").value;
-      if (!email || pass.length < 6) return showToast("Valid email & 6+ char password enter cheyyandi.");
-      state.nickname = email.split("@")[0]; localStorage.setItem("thodu_nick", state.nickname); await createUserWithEmailAndPassword(auth, email, pass);
-    };
-    $("logoutBtn").onclick = async () => { await cancelAutoMatch(false); await hangupVoiceCall(true); localStorage.removeItem("thodu_nick"); await signOut(auth); showWelcomeScreen(); };
+      if (isIOSDevice()) {
+        showModal(
+          "iPhone Home Screen",
+          "Safari kindha unna Share (⎙) icon tap chesi, 'Add to Home Screen' select chesi 'Add' nokkandi."
+        );
+        return;
+      }
 
-    checkInAppBrowser(); initTheme(); setupPwa(); initFirebase(FIREBASE_CONFIG);
+      // If Chrome hasn't fired beforeinstallprompt yet, guide cleanly without old menu text
+      showModal(
+        "Install Thodu App",
+        "Mee Chrome browser lo Thodu PWA install prompt inka trigger avvaledhu. Page ni okasari refresh chesi malli 'Add to Home Screen' tap cheyyandi; app already install ayyi unte home screen lo chudandi."
+      );
+    }
+
+    // 3. UI State & Interactions
+    let currentRole = "Seeker";
+    let selectedMood = "Heavy";
+    let currentLang = "te";
+    const langCycle = [
+      { code: "te", label: "తెలుగు (Telugu)", cta: "లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →" },
+      { code: "en", label: "English", cta: "Connect with Live English Listener →" },
+      { code: "hi", label: "हिन्दी (Hindi)", cta: "लाइव हिन्दी Listener से जुड़ें →" }
+    ];
+    let langIdx = 0;
+
+    function setLang(code) {
+      currentLang = code;
+      ["te", "en", "hi"].forEach((c) => {
+        document.getElementById("lang-" + c).classList.toggle("active", c === code);
+      });
+      const idx = langCycle.findIndex((item) => item.code === code);
+      if (idx !== -1) {
+        langIdx = idx;
+        document.getElementById("matchLangDisplay").textContent = langCycle[idx].label;
+        document.getElementById("connectBtn").textContent = langCycle[idx].cta;
+      }
+    }
+
+    function cycleMatchLang() {
+      langIdx = (langIdx + 1) % langCycle.length;
+      setLang(langCycle[langIdx].code);
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      document.getElementById("themeBtn").textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+    }
+
+    function switchRole() {
+      if (currentRole === "Seeker") {
+        currentRole = "Listener";
+        document.getElementById("roleBadge").textContent = "🎧 Listener: Bhanu";
+        document.getElementById("switchRoleBtn").textContent = "Switch to Seeker →";
+      } else {
+        currentRole = "Seeker";
+        document.getElementById("roleBadge").textContent = "🌿 Seeker: Bhanu";
+        document.getElementById("switchRoleBtn").textContent = "Switch to Listener →";
+      }
+    }
+
+    function selectMood(el, mood) {
+      selectedMood = mood;
+      document.querySelectorAll(".mood-card").forEach((card) => card.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+
+    function startMatching() {
+      const code = document.getElementById("privateCodeInput").value.trim();
+      const targetMsg = code
+        ? `Private Room "${code}" lo ${langCycle[langIdx].label} (${selectedMood}) matching start avuthundhi...`
+        : `${langCycle[langIdx].label} lo ${selectedMood} mood kosam live listener matching start avuthundhi...`;
+      showModal("Connecting to Thodu", targetMsg);
+    }
+
+    function openFeature(name) {
+      showModal(name, `${name} section open avuthundhi.`);
+    }
+
+    function shareThoduLink() {
+      const shareUrl = window.location.href;
+      if (navigator.share) {
+        navigator.share({ title: "Thodu • తోడు", url: shareUrl }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareUrl);
+        showModal("Link Copied", "Thodu link copy ayyindhi: " + shareUrl);
+      }
+    }
+
+    function openProfileInfo() {
+      showModal("Guest Session", "Signed in as Bhanu (" + currentRole + ").");
+    }
+
+    function triggerSOS() {
+      window.location.href = "tel:100";
+    }
+
+    function showModal(title, body) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").textContent = body;
+      document.getElementById("infoModal").classList.add("open");
+    }
+
+    function closeModal(e) {
+      if (e.target.id === "infoModal") {
+        e.currentTarget.classList.remove("open");
+      }
+    }
+
+    updateInstallUI("init");
   </script>
 </body>
 </html>

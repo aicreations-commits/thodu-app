@@ -59,7 +59,6 @@
       background: var(--bg);
       color: var(--ink);
       min-height: 100dvh;
-      transition: background 0.25s ease, color 0.25s ease;
     }
 
     .app-shell {
@@ -80,7 +79,7 @@
     .login-card {
       text-align: center;
       padding: 28px 20px;
-      margin-top: 18px;
+      margin-top: 20px;
     }
 
     .login-logo {
@@ -94,7 +93,6 @@
       place-items: center;
       font-size: 32px;
       font-weight: 800;
-      box-shadow: 0 10px 24px rgba(23, 53, 47, 0.25);
     }
 
     .field-group {
@@ -121,6 +119,7 @@
       font-weight: 600;
     }
 
+    /* Top Header */
     .topbar {
       display: flex;
       align-items: center;
@@ -139,12 +138,13 @@
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--brand), var(--brand-2));
-      color: #fff;
+      border: 2px solid #c96a4b;
+      background: var(--surface-2);
+      color: var(--brand);
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 18px;
+      font-size: 17px;
       flex-shrink: 0;
     }
 
@@ -179,12 +179,12 @@
       justify-content: flex-end;
     }
 
-    .icon-btn, .lang-btn, .sos-btn {
+    .lang-btn, .icon-btn, .sos-btn {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--ink);
       border-radius: 999px;
-      height: 34px;
+      height: 32px;
       padding: 0 10px;
       font-size: 12px;
       font-weight: 700;
@@ -192,7 +192,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
     }
 
     .lang-btn.active {
@@ -202,14 +201,15 @@
     }
 
     .sos-btn {
-      background: var(--danger);
+      background: #cf463b;
       color: #fff;
-      border-color: var(--danger);
+      border-color: #cf463b;
     }
 
     .live-strip {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: #e5f2ec;
+      border: 1px solid #b9dacb;
+      color: #164935;
       border-radius: var(--radius-md);
       padding: 10px 14px;
       font-size: 13px;
@@ -230,8 +230,9 @@
     }
 
     .role-badge {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: #e7f3ed;
+      border: 1px solid #b7d7c7;
+      color: #184a36;
       padding: 7px 12px;
       border-radius: 999px;
       font-weight: 700;
@@ -247,6 +248,14 @@
       padding: 4px;
     }
 
+    .mood-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
     .section-title {
       font-size: 17px;
       font-weight: 800;
@@ -257,7 +266,6 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 14px;
     }
 
     .mood-card {
@@ -265,19 +273,14 @@
       background: var(--surface);
       color: var(--ink);
       border-radius: var(--radius-md);
-      padding: 14px 12px;
+      padding: 14px 10px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .mood-card:active {
-      transform: scale(0.98);
     }
 
     .mood-card.selected {
-      background: var(--accent-soft);
-      border-color: var(--accent);
+      background: #f6e7e1;
+      border-color: #d07b5d;
     }
 
     .mood-emoji {
@@ -300,8 +303,8 @@
     }
 
     .info-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: #e8f2ed;
+      border: 1px solid #c3ddd0;
       border-radius: var(--radius-md);
       padding: 12px 14px;
       margin-bottom: 10px;
@@ -325,43 +328,31 @@
       margin-top: 2px;
     }
 
-    .code-input {
-      width: 100%;
-      border: 1px solid var(--border);
+    .private-pill {
       background: var(--surface);
-      color: var(--ink);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      font-size: 14px;
-      font-weight: 600;
-      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
     }
 
     .primary-cta {
       width: 100%;
       border: none;
-      background: var(--brand);
+      background: #17352f;
       color: #fff;
       border-radius: var(--radius-md);
       padding: 15px 16px;
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
-      margin: 10px 0 12px;
-      box-shadow: 0 8px 20px rgba(23, 53, 47, 0.22);
-    }
-
-    .logout-btn {
-      width: 100%;
-      border: 1.5px solid var(--danger);
-      background: transparent;
-      color: var(--danger);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 10px;
+      margin-bottom: 12px;
     }
 
     .secondary-grid {
@@ -372,9 +363,6 @@
     }
 
     .soft-btn {
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
       border-radius: var(--radius-md);
       padding: 13px 10px;
       font-size: 13px;
@@ -384,17 +372,35 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-    }
-
-    .soft-btn.warm {
-      background: var(--accent-soft);
-      border-color: rgba(201, 106, 75, 0.35);
-    }
-
-    .full-outline-btn {
-      width: 100%;
       border: 1.5px solid var(--border);
       background: var(--surface);
+      color: var(--ink);
+    }
+
+    .soft-btn.ai {
+      background: #f9ece7;
+      border-color: #e4b6a6;
+    }
+
+    .soft-btn.lounge {
+      background: #e9f1f7;
+      border-color: #bdd3e3;
+    }
+
+    .soft-btn.calm {
+      background: #e7f3ec;
+      border-color: #b7d7c6;
+    }
+
+    .soft-btn.wall {
+      background: #efebf7;
+      border-color: #cbc0e3;
+    }
+
+    .share-btn {
+      width: 100%;
+      border: 1.5px solid #c3d7e6;
+      background: #eef5fa;
       color: var(--ink);
       border-radius: var(--radius-md);
       padding: 13px 14px;
@@ -408,30 +414,59 @@
       gap: 8px;
     }
 
-    .install-cta {
+    .home-added-btn {
       width: 100%;
-      border: none;
-      background: var(--brand);
-      color: #fff;
+      border: 1.5px solid #b5d9c6;
+      background: #e6f4ec;
+      color: #16543a;
       border-radius: var(--radius-md);
-      padding: 15px 16px;
-      font-size: 15px;
+      padding: 14px 16px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
     }
 
-    .install-status {
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
       font-size: 12px;
+      font-weight: 700;
       color: var(--muted);
-      margin-top: 8px;
-      line-height: 1.45;
-      text-align: center;
     }
 
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .footer-action {
+      background: none;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .footer-action.safety {
+      color: #266b52;
+    }
+
+    .footer-action.logout {
+      color: var(--danger);
+    }
+
+    /* Subpage Screen */
     .page-head {
       display: flex;
       align-items: center;
@@ -451,16 +486,6 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .match-banner {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      font-size: 13px;
-      line-height: 1.45;
-      margin-bottom: 12px;
     }
 
     .mode-switch-row {
@@ -616,12 +641,12 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Login Screen -->
+    <!-- Login Gate -->
     <div class="card login-card" id="loginScreen">
       <div class="login-logo">తొ</div>
       <h1 style="margin:0 0 4px; font-size:22px; font-weight:800;">Thodu • తోడు</h1>
       <p style="margin:0 0 18px; font-size:13px; color:var(--muted);">
-        Real Human Listener Space • Telugu • English • Hindi
+        Telugu • English • Hindi Listener Space
       </p>
 
       <div class="field-group">
@@ -630,7 +655,7 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="loginEmailInput">Email (Optional for session profile)</label>
+        <label class="field-label" for="loginEmailInput">Email (Optional)</label>
         <input type="email" id="loginEmailInput" class="text-input" placeholder="you@example.com (optional)" />
       </div>
 
@@ -639,7 +664,7 @@
       </button>
     </div>
 
-    <!-- Main Home Screen -->
+    <!-- Main Home Screen (Exact 110492.jpg layout) -->
     <div class="card" id="mainAppScreen" style="display:none;">
       <div class="topbar">
         <div class="brand-box">
@@ -654,8 +679,7 @@
           <button class="lang-btn active" id="lang-te" onclick="setLang('te')">తె</button>
           <button class="lang-btn" id="lang-en" onclick="setLang('en')">EN</button>
           <button class="lang-btn" id="lang-hi" onclick="setLang('hi')">हि</button>
-          <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Theme">🌙</button>
-          <button class="icon-btn" onclick="openSubPage('account')" title="Account & Logout">👤</button>
+          <button class="icon-btn" onclick="openSubPage('account')" title="Login Details">👤</button>
           <button class="sos-btn" onclick="triggerSOS()">• SOS</button>
         </div>
       </div>
@@ -670,28 +694,30 @@
         <button class="link-btn" id="switchRoleBtn" onclick="switchRole()">Switch to Listener →</button>
       </div>
 
-      <h2 class="section-title" id="moodHeading">ఇప్పుడు మీ మనసు ఎలా ఉంది?</h2>
-      <div class="mood-grid">
-        <button class="mood-card selected" data-mood="Heavy" onclick="selectMood(this, 'Heavy')">
-          <span class="mood-emoji">🌧️</span>
-          <span class="mood-te">బాధగా ఉంది</span>
-          <span class="mood-en">(Heavy)</span>
-        </button>
-        <button class="mood-card" data-mood="Lonely" onclick="selectMood(this, 'Lonely')">
-          <span class="mood-emoji">👥</span>
-          <span class="mood-te">ఒంటరిగా ఉంది</span>
-          <span class="mood-en">(Lonely)</span>
-        </button>
-        <button class="mood-card" data-mood="Stressed" onclick="selectMood(this, 'Stressed')">
-          <span class="mood-emoji">🌊</span>
-          <span class="mood-te">ఒత్తిడిగా ఉంది</span>
-          <span class="mood-en">(Stressed)</span>
-        </button>
-        <button class="mood-card" data-mood="Just Talk" onclick="selectMood(this, 'Just Talk')">
-          <span class="mood-emoji">💬</span>
-          <span class="mood-te">మాట్లాడాలి అంతే</span>
-          <span class="mood-en">(Just Talk)</span>
-        </button>
+      <div class="mood-panel">
+        <h2 class="section-title" id="moodHeading">ఇప్పుడు మీ మనసు ఎలా ఉంది?</h2>
+        <div class="mood-grid">
+          <button class="mood-card selected" data-mood="Heavy" onclick="selectMood(this, 'Heavy')">
+            <span class="mood-emoji">🌧️</span>
+            <span class="mood-te">బాధగా ఉంది</span>
+            <span class="mood-en">(Heavy)</span>
+          </button>
+          <button class="mood-card" data-mood="Lonely" onclick="selectMood(this, 'Lonely')">
+            <span class="mood-emoji">👥</span>
+            <span class="mood-te">ఒంటరిగా ఉంది</span>
+            <span class="mood-en">(Lonely)</span>
+          </button>
+          <button class="mood-card" data-mood="Stressed" onclick="selectMood(this, 'Stressed')">
+            <span class="mood-emoji">🌊</span>
+            <span class="mood-te">ఒత్తిడిగా ఉంది</span>
+            <span class="mood-en">(Stressed)</span>
+          </button>
+          <button class="mood-card" data-mood="Just Talk" onclick="selectMood(this, 'Just Talk')">
+            <span class="mood-emoji">💬</span>
+            <span class="mood-te">మాట్లాడాలి అంతే</span>
+            <span class="mood-en">(Just Talk)</span>
+          </button>
+        </div>
       </div>
 
       <div class="info-box">
@@ -699,42 +725,41 @@
           <div class="info-label">MATCHING LANGUAGE</div>
           <div class="info-val" id="matchLangDisplay">తెలుగు (Telugu)</div>
         </div>
-        <button class="link-btn" onclick="cycleMatchLang()">Top bar ↑</button>
+        <button class="link-btn" onclick="cycleMatchLang()">Change at top bar ↑</button>
       </div>
 
-      <div class="info-box" style="display:block;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="info-val" style="font-size:14px;">🔒 Private Code:</span>
-          <span style="font-size:13px; color:var(--muted); font-weight:600;">Auto-Match (Leave empty)</span>
-        </div>
-        <input type="text" id="privateCodeInput" class="code-input" placeholder="Optional private room code..." />
+      <div class="private-pill">
+        <span>🔒 Private Code (Optional):</span>
+        <input type="text" id="privateCodeInput" placeholder="Auto-Match (Leave empty)"
+               style="border:none; background:transparent; color:var(--muted); font-weight:600; text-align:right; width:52%; outline:none;" />
       </div>
 
-      <button class="primary-cta" id="connectBtn" onclick="openConnectPage('chat', 'Live Human Listener')">
+      <button class="primary-cta" id="connectBtn" onclick="openConnectPage('chat', 'Live Listener')">
         లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →
       </button>
 
       <div class="secondary-grid">
-        <button class="soft-btn warm" onclick="openConnectPage('chat', 'AI Fallback (No Listener Online)')">💚 AI Fallback</button>
-        <button class="soft-btn" onclick="openConnectPage('chat', 'Open Lounge')">🌐 Open Lounge</button>
-        <button class="soft-btn warm" onclick="openSubPage('calm')">🫁 Calm (4-4-4)</button>
-        <button class="soft-btn" onclick="openSubPage('wall')">🧱 Care Wall</button>
+        <button class="soft-btn ai" onclick="openConnectPage('chat', '24/7 AI Thodu')">💚 24/7 AI Thodu</button>
+        <button class="soft-btn lounge" onclick="openConnectPage('chat', 'Open Lounge')">🌐 Open Lounge</button>
+        <button class="soft-btn calm" onclick="openSubPage('calm')">🫁 Calm Down (4-4-4)</button>
+        <button class="soft-btn wall" onclick="openSubPage('wall')">🧱 Care Wall</button>
       </div>
 
-      <button class="full-outline-btn" onclick="shareThoduLink()">
+      <button class="share-btn" onclick="shareThoduLink()">
         🔗 Share Thodu / Room Link
       </button>
 
-      <button class="install-cta" id="installAppBtn" onclick="handleInstallClick()">
-        📲 Add to Home Screen
+      <button class="home-added-btn" id="homeScreenBtn" onclick="handleHomeScreenAction()">
+        ✅ Thodu Added to Home Screen
       </button>
-      <div class="install-status" id="installStatusText">
-        Direct install prompt ready avthundhi...
-      </div>
 
-      <button class="logout-btn" onclick="logoutSession()">
-        🚪 Logout
-      </button>
+      <div class="footer-bar">
+        <span>🔒 Anonymous & Safe</span>
+        <div class="footer-right">
+          <button class="footer-action safety" onclick="openSubPage('safety')">Safety Code</button>
+          <button class="footer-action logout" onclick="logoutSession()">Logout</button>
+        </div>
+      </div>
     </div>
 
     <!-- Subpage Screen -->
@@ -792,65 +817,47 @@
     })();
 
     let deferredInstallPrompt = null;
-    const installBtn = document.getElementById("installAppBtn");
-    const installStatus = document.getElementById("installStatusText");
+    const homeScreenBtn = document.getElementById("homeScreenBtn");
 
     function isStandaloneMode() {
       return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     }
 
-    function isIOSDevice() {
-      return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-    }
-
-    function refreshInstallLabel(state) {
-      if (!installBtn || !installStatus) return;
-      if (isStandaloneMode() || state === "installed") {
-        installBtn.innerHTML = "✅ Installed on Home Screen";
-        installStatus.textContent = "Standalone home screen mode lo open ayyi undhi.";
-      } else if (deferredInstallPrompt) {
-        installBtn.innerHTML = "📲 Install App to Home Screen";
-        installStatus.textContent = "Direct install prompt ready! Button tap chesthe phone install dialog vasthundhi.";
-      } else if (isIOSDevice()) {
-        installBtn.innerHTML = "📲 Add to Home Screen (iPhone)";
-        installStatus.textContent = "iPhone Safari lo Share (⎙) -> Add to Home Screen tap chesi add cheyyandi.";
+    function updateHomeBtn() {
+      if (!homeScreenBtn) return;
+      if (deferredInstallPrompt && !isStandaloneMode()) {
+        homeScreenBtn.innerHTML = "📲 Install Thodu to Home Screen";
       } else {
-        installBtn.innerHTML = "📲 Add to Home Screen";
-        installStatus.textContent = "Chrome lo PWA prompt ready avthundhi — tap chesthe install option check avuthundhi.";
+        homeScreenBtn.innerHTML = "✅ Thodu Added to Home Screen";
       }
     }
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      refreshInstallLabel("ready");
+      updateHomeBtn();
     });
 
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
-      refreshInstallLabel("installed");
+      updateHomeBtn();
     });
 
-    async function handleInstallClick() {
+    async function handleHomeScreenAction() {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
+        await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
-        refreshInstallLabel(choice.outcome === "accepted" ? "installed" : "dismissed");
+        updateHomeBtn();
         return;
       }
-      if (isIOSDevice()) {
-        openInfoPage("iPhone Home Screen", "Safari kindha Share (⎙) icon tap chesi 'Add to Home Screen' select chesi 'Add' nokkandi.");
-        return;
-      }
-      openInfoPage("Install Thodu", "Mee browser lo native install prompt inka raledhu. Page refresh chesi malli try cheyyandi.");
+      openInfoPage("Home Screen", "Thodu app home screen shortcut ready ga undhi.");
     }
 
     const SESSION_KEY = "thodu_active_session_v1";
     let session = null;
     let currentRole = "Seeker";
     let selectedMood = "Heavy";
-    let currentLang = "te";
     const langCycle = [
       { code: "te", label: "తెలుగు (Telugu)", cta: "లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →" },
       { code: "en", label: "English", cta: "Connect with Live English Listener →" },
@@ -858,7 +865,7 @@
     ];
     let langIdx = 0;
 
-    let activeSpace = "Live Human Listener";
+    let activeSpace = "Live Listener";
     let activeMode = "chat";
     let callTimer = null;
     let callSeconds = 0;
@@ -877,7 +884,7 @@
 
     function completeLogin() {
       const nameVal = (document.getElementById("loginNameInput").value || "").trim() || "Bhanu";
-      const emailVal = (document.getElementById("loginEmailInput").value || "").trim() || "Guest Session";
+      const emailVal = (document.getElementById("loginEmailInput").value || "").trim() || "Anonymous Session";
       session = { name: nameVal, email: emailVal, loginTime: new Date().toLocaleString() };
       try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (_) {}
       applyScreenVisibility();
@@ -930,7 +937,6 @@
     }
 
     function setLang(code) {
-      currentLang = code;
       ["te", "en", "hi"].forEach((c) => {
         document.getElementById("lang-" + c).classList.toggle("active", c === code);
       });
@@ -947,11 +953,6 @@
       setLang(langCycle[langIdx].code);
     }
 
-    function toggleTheme() {
-      document.body.classList.toggle("dark");
-      document.getElementById("themeBtn").textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
-    }
-
     function switchRole() {
       if (!requireLogin()) return;
       currentRole = currentRole === "Seeker" ? "Listener" : "Seeker";
@@ -965,20 +966,14 @@
       el.classList.add("selected");
     }
 
-    function getRoomKey() {
-      const code = document.getElementById("privateCodeInput").value.trim();
-      const base = code ? `room_${code}` : `queue_${langCycle[langIdx].code}_${selectedMood}`;
-      return `${activeSpace}__${base}`;
-    }
-
     function openConnectPage(mode = "chat", spaceName = null) {
       if (!requireLogin()) return;
       cleanupTimers();
       const code = document.getElementById("privateCodeInput").value.trim();
-      activeSpace = spaceName || (code ? `Room: ${code}` : "Live Human Listener");
+      activeSpace = spaceName || (code ? `Room: ${code}` : "Live Listener");
       activeMode = mode;
 
-      const key = getRoomKey();
+      const key = `${activeSpace}__${langCycle[langIdx].code}`;
       if (!chatThreads[key]) chatThreads[key] = [];
 
       document.getElementById("subPageTitle").textContent = `${activeSpace} • ${langCycle[langIdx].label}`;
@@ -988,22 +983,11 @@
 
     function renderConnectPageBody(key) {
       const bodyEl = document.getElementById("subPageBody");
-      const code = document.getElementById("privateCodeInput").value.trim();
-      const isAIFallback = activeSpace.startsWith("AI Fallback");
-
-      const matchingInfoHtml = isAIFallback
-        ? `<div class="match-banner"><b>Backup Mode:</b> Human listener evaru online lekapothe matrame ikkada matladukovachu.</div>`
-        : `<div class="match-banner">
-             <b>Real-Time Matching:</b> Role: <b>${escapeHtml(currentRole)}</b> • Mood: <b>${escapeHtml(selectedMood)}</b> • ${code ? `Private Code: <b>${escapeHtml(code)}</b>` : "Auto-Match Queue"}<br/>
-             <span style="color:var(--muted);">Real multi-user sync kosam Firebase Firestore/Realtime DB listener ee room key (<code>${escapeHtml(key)}</code>) ki attach cheyyali.</span>
-           </div>`;
-
       const messagesHtml = chatThreads[key]
         .map((m) => `<div class="msg user"><b>${escapeHtml(m.author)}:</b> ${escapeHtml(m.text)}</div>`)
         .join("");
 
       bodyEl.innerHTML = `
-        ${matchingInfoHtml}
         <div class="mode-switch-row">
           <button class="mode-btn ${activeMode === "chat" ? "active" : ""}" onclick="switchMode('${key}', 'chat')">
             💬 Chat
@@ -1019,7 +1003,7 @@
       if (activeMode === "chat") {
         modeContent.innerHTML = `
           <div class="chat-box" id="liveChatBox">
-            ${messagesHtml || `<div style="font-size:13px; color:var(--muted); text-align:center; margin:auto;">Waiting for peer in <b>${escapeHtml(activeSpace)}</b>. First message rayandi.</div>`}
+            ${messagesHtml || `<div style="font-size:13px; color:var(--muted); text-align:center; margin:auto;">Mood: <b>${selectedMood}</b> • ${escapeHtml(getUserName())} ga chat start cheyyandi.</div>`}
           </div>
           <div class="composer-row">
             <input type="text" id="chatInput" placeholder="Message rayandi..." onkeydown="if(event.key==='Enter') sendChatMessage('${key}')" />
@@ -1091,19 +1075,27 @@
       const bodyEl = document.getElementById("subPageBody");
 
       if (type === "account") {
-        titleEl.textContent = "👤 Login Details & Session";
+        titleEl.textContent = "👤 Login Details";
         bodyEl.innerHTML = `
           <div class="note-card">
             <div><b>Name:</b> ${escapeHtml(session.name)}</div>
-            <div style="margin-top:4px;"><b>Account / Email:</b> ${escapeHtml(session.email)}</div>
+            <div style="margin-top:4px;"><b>Email / Session:</b> ${escapeHtml(session.email)}</div>
             <div style="margin-top:4px;"><b>Role:</b> ${escapeHtml(currentRole)}</div>
             <div style="margin-top:4px;"><b>Language:</b> ${escapeHtml(langCycle[langIdx].label)}</div>
             <div style="margin-top:4px;"><b>Logged in at:</b> ${escapeHtml(session.loginTime)}</div>
           </div>
-          <button class="logout-btn" onclick="logoutSession()">🚪 Logout from Thodu</button>
+          <button class="primary-cta" style="background:var(--danger);" onclick="logoutSession()">Logout</button>
+        `;
+      } else if (type === "safety") {
+        titleEl.textContent = "🛡️ Safety Code";
+        bodyEl.innerHTML = `
+          <div class="note-card">
+            • Personal phone number, UPI, or address share cheyyakandi.<br/>
+            • Respectful ga matladandi; emergency lo paina <b>• SOS</b> tap chesi 100 ki call cheyyochu.
+          </div>
         `;
       } else if (type === "calm") {
-        titleEl.textContent = "🫁 Calm (4-4-4) Breathing";
+        titleEl.textContent = "🫁 Calm Down (4-4-4)";
         bodyEl.innerHTML = `
           <p style="font-size:13px; color:var(--muted); text-align:center; margin-top:0;">4s Inhale → 4s Hold → 4s Exhale</p>
           <div class="breath-circle" id="breathCircle" style="transform:scale(1);">
@@ -1209,7 +1201,7 @@
     }
 
     loadSession();
-    refreshInstallLabel("init");
+    updateHomeBtn();
   </script>
 </body>
 </html>

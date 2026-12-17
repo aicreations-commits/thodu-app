@@ -939,6 +939,7 @@
       lang: "te", role: "Seeker", mood: "Heavy",
       nickname: localStorage.getItem("thodu_nick") || "",
       user: null, activeRoom: "", isAiMode: false, aiTurnCount: 0, isMatching: false,
+      hasSeenWelcomeInSession: false,
       unsubMessages: null, unsubCall: null, unsubCandidates: null, unsubQueue: null,
       unsubPresence: null, unsubTyping: null, unsubWall: null
     };
@@ -978,7 +979,7 @@
         display: "standalone",
         background_color: "#f4f1ea",
         theme_color: "#143d33",
-        icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" }]
+        icons: [{ src: iconUrl, sizes: "any", type: "image/svg+xml", purpose: "any" }]
       };
       const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
       const manifestLink = document.createElement("link");
@@ -1046,12 +1047,25 @@
       $("lobbyView").classList.remove("active");
       $("wallView").classList.remove("active");
       $("chatView").classList.remove("active");
-      $("logoutBtn").style.display = "none";
-      setStatus("", "Welcome", "✨ Welcome to Thodu • తోడు");
+      $("welcomeScreen").classList.remove("hidden");
+      $("logoutBtn").style.display = state.user ? "inline-block" : "none";
+      $("enterLoginBtn").textContent = state.user ? "Continue to Thodu →" : "Continue to Login →";
+      setStatus(state.user ? "ok" : "", state.user ? "Connected" : "Welcome", "✨ Welcome to Thodu • తోడు");
       replayWelcomeAnimation();
     }
 
+    function handleWelcomeContinue() {
+      state.hasSeenWelcomeInSession = true;
+      if (state.user && state.nickname) {
+        showLobby();
+        updateUI();
+      } else {
+        showLoginGate();
+      }
+    }
+
     function showLoginGate() {
+      state.hasSeenWelcomeInSession = true;
       $("welcomeScreen").classList.add("hidden");
       $("loginGate").classList.add("active");
       $("lobbyView").classList.remove("active");
@@ -1063,6 +1077,7 @@
     }
 
     function showLobby() {
+      state.hasSeenWelcomeInSession = true;
       $("welcomeScreen").classList.add("hidden");
       $("loginGate").classList.remove("active");
       $("wallView").classList.remove("active");
@@ -1187,10 +1202,14 @@
             state.nickname = storedNick || user.displayName || user.email.split("@")[0];
             localStorage.setItem("thodu_nick", state.nickname);
             $("authStateInfo").textContent = user.isAnonymous ? `Guest Session Active • ${state.nickname}` : `Signed in as ${user.email}`;
-            setStatus("ok", "Connected", "🟢 Live peer network connected");
-            showLobby();
             updateUI();
             startPresenceTracking();
+            if (!state.hasSeenWelcomeInSession) {
+              showWelcomeScreen();
+            } else {
+              setStatus("ok", "Connected", "🟢 Live peer network connected");
+              showLobby();
+            }
           } else {
             if (user) { try { await signOut(auth); } catch {} }
             state.user = null;
@@ -1550,7 +1569,7 @@
     });
 
     // UI Events
-    $("enterLoginBtn").onclick = showLoginGate;
+    $("enterLoginBtn").onclick = handleWelcomeContinue;
     $("replayIntroBtn").onclick = replayWelcomeAnimation;
     document.querySelectorAll(".lang-btn").forEach((btn) => btn.onclick = () => {
       document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));

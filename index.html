@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#143d33" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Thodu" />
   <title>Thodu (తోడు) — Real-Time Peer Support</title>
   <style>
     :root {
@@ -192,7 +197,14 @@
     .lobby-view.active { display: flex; }
     .role-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .role-badge { background: var(--accent-soft); color: var(--accent-text); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+    .role-badge.listener { background: #fef3c7; color: #92400e; }
     .switch-role-btn { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .listener-note {
+      display: none; background: #fffbeb; border: 1px solid #fde68a; color: #78350f;
+      border-radius: 12px; padding: 8px 12px; font-size: 11.5px; font-weight: 700; line-height: 1.35;
+    }
+    .listener-note.show { display: block; }
 
     .section-box { border: 1px solid var(--border); border-radius: 18px; padding: 12px; background: var(--card-white); }
     .section-title { font-size: 13.5px; font-weight: 800; margin-bottom: 9px; color: var(--text); }
@@ -225,6 +237,8 @@
     .backup-btn.ai { background: #fdf3ee; border-color: #eab99f; color: #9a4419; }
     .backup-btn.calm { background: #eef7f5; border-color: #b7dbd1; color: #145344; }
     .backup-btn.wall { background: #f8f5ff; border-color: #d6c8f5; color: #4c2d8a; }
+    .backup-btn.share { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; grid-column: span 2; }
+    .backup-btn.nudge { box-shadow: 0 0 0 2px #f59e0b; }
 
     .matching-box {
       display: none; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 16px;
@@ -478,6 +492,10 @@
           <button class="switch-role-btn" id="switchRoleBtn">Switch to Listener →</button>
         </div>
 
+        <div class="listener-note" id="listenerNote">
+          🛡️ Active Listener Mode: Meeru oka Seeker ki safe, calm & judgment-free space isthunnaru. Respectful ga vinnadi, personal info adagakandi.
+        </div>
+
         <div class="section-box">
           <div class="section-title" id="moodPromptTitle">ఇప్పుడు మీ మనసు ఎలా ఉంది?</div>
           <div class="mood-grid">
@@ -525,12 +543,13 @@
 
         <button class="connect-cta" id="startChatBtn">లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →</button>
 
-        <!-- 24/7 Backup + Calm + Care Wall Grid -->
+        <!-- 24/7 Backup + Calm + Care Wall + Share Link Grid -->
         <div class="backup-row" id="backupRow">
           <button class="backup-btn ai" id="directAiBtn">💚 24/7 AI Thodu</button>
           <button class="backup-btn" id="directLoungeBtn">🌐 Open Lounge</button>
           <button class="backup-btn calm" id="openBreathLobbyBtn">🫁 Calm Down (4-4-4)</button>
           <button class="backup-btn wall" id="openWallBtn">🧱 Care Wall</button>
+          <button class="backup-btn share" id="shareInviteBtn">🔗 Share Thodu / Room Link</button>
         </div>
       </div>
 
@@ -558,6 +577,7 @@
           </div>
           <div class="chat-header-btns">
             <button class="switch-human-btn" id="switchHumanBtn">🔔 Peer!</button>
+            <button class="mini-tool-btn" id="shareRoomBtn" title="Share Room Link">🔗</button>
             <button class="mini-tool-btn" id="openBreathChatBtn" title="Calm Down Breathing">🫁</button>
             <button class="call-btn" id="startCallBtn">📞 Call</button>
             <button class="mini-tool-btn warn" id="reportBtn" title="Report & Leave">⚠️</button>
@@ -642,7 +662,7 @@
   <div class="modal-backdrop" id="sosModal">
     <div class="modal-card">
       <h3 style="color:var(--sos);">🆘 24/7 Emergency & Support Helplines</h3>
-      <p style="font-size:12px; color:var(--muted);">Immediate emergency unte Police (100) ki, leda mental health support kosam free ga call cheyyandi:</p>
+      <p style="font-size:12px; color:var(--muted);">Immediate emergency unte Police (100) ki, leda mental health support kosam trained counselors ki free ga call cheyyandi:</p>
       <div class="helpline-item urgent">
         <div><strong>🚨 Police Emergency Helpline</strong><span>Dial 100 (or 112)</span></div>
         <a class="dial-pill" href="tel:100">📞 Call 100</a>
@@ -720,10 +740,42 @@
 
     let app = null, auth = null, db = null;
     let pc = null, localStream = null, isMuted = false, callTimer = null, callSeconds = 0;
-    let toastTimeout = null, heartbeatTimer = null, matchFallbackTimer = null, typingTimeout = null;
+    let toastTimeout = null, heartbeatTimer = null, matchNudgeTimer = null, typingTimeout = null;
     let breathInterval = null;
 
     const $ = (id) => document.getElementById(id);
+
+    /* ================= INLINE PWA MANIFEST & ICON ================= */
+    function setupInlinePwa() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#143d33"/><circle cx="60" cy="60" r="34" fill="#f9f6ef"/><path d="M44 62 C44 48, 76 48, 76 62 C76 76, 60 86, 60 86 C60 86, 44 76, 44 62 Z" fill="#d46a34"/></svg>`;
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+
+      const appleLink = document.createElement("link");
+      appleLink.rel = "apple-touch-icon";
+      appleLink.href = iconUrl;
+      document.head.appendChild(appleLink);
+
+      const manifestObj = {
+        name: "Thodu (తోడు) — Peer Support",
+        short_name: "Thodu",
+        start_url: location.href.split("?")[0],
+        display: "standalone",
+        background_color: "#f4f1ea",
+        theme_color: "#143d33",
+        icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" }]
+      };
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = URL.createObjectURL(blob);
+      document.head.appendChild(manifestLink);
+    }
+
+    function applyUrlRoomParam() {
+      const params = new URLSearchParams(location.search);
+      const roomParam = (params.get("room") || "").trim().toLowerCase();
+      if (roomParam) $("roomCodeInput").value = roomParam;
+    }
 
     function showToast(msg) {
       const bar = $("toastBar");
@@ -780,11 +832,37 @@
       document.querySelector('[data-i18n="moodTalk"]').textContent = t.moodTalk;
 
       const displayNick = state.nickname || "User";
-      $("roleBadge").textContent = (state.role === "Seeker" ? "🌱 Seeker: " : "🤝 Listener: ") + displayNick;
-      $("switchRoleBtn").textContent = state.role === "Seeker" ? "Switch to Listener →" : "Switch to Seeker →";
-      $("startChatBtn").textContent = state.role === "Seeker" ? t.ctaSeeker : t.ctaListener;
+      const isListener = state.role === "Listener";
+      $("roleBadge").className = "role-badge" + (isListener ? " listener" : "");
+      $("roleBadge").textContent = (isListener ? "🛡️ Active Listener: " : "🌱 Seeker: ") + displayNick;
+      $("switchRoleBtn").textContent = isListener ? "Switch to Seeker →" : "Switch to Listener →";
+      $("listenerNote").classList.toggle("show", isListener);
+      $("startChatBtn").textContent = isListener ? t.ctaListener : t.ctaSeeker;
       $("displayNameInput").value = displayNick;
       syncPresence();
+    }
+
+    /* ================= SHAREABLE INVITE / ROOM LINK ================= */
+    async function shareLink(roomCode = "") {
+      const baseUrl = location.href.split("?")[0];
+      const cleanCode = (roomCode || $("roomCodeInput").value || "").trim().toLowerCase();
+      const targetUrl = cleanCode ? `${baseUrl}?room=${encodeURIComponent(cleanCode)}` : baseUrl;
+      const shareText = cleanCode
+        ? `Join my Thodu (తోడు) private room "${cleanCode}" here:`
+        : `Talk safely on Thodu (తోడు) — Telugu • English • Hindi peer support:`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Thodu (తోడు)", text: shareText, url: targetUrl });
+          return;
+        } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(targetUrl);
+        showToast("Link copied! 📋 Paste & share anywhere.");
+      } catch {
+        showToast(targetUrl);
+      }
     }
 
     /* ================= GUIDED BREATHING (4-4-4) ================= */
@@ -960,16 +1038,23 @@
       $("activeRoomTitle").textContent = `AI Thodu • ${state.mood}`;
       $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
       $("startCallBtn").style.display = "none";
+      $("shareRoomBtn").style.display = "none";
       $("switchHumanBtn").style.display = "none";
       $("typingBar").textContent = "";
       $("messagesArea").innerHTML = "";
       appendLocalBubble("AI Thodu", "24/7 Companion", getAiGreeting(), false, true);
     }
 
-    /* ================= ZERO-CONFLICT SYMMETRIC MATCHING ================= */
+    /* ================= ZERO-CONFLICT SYMMETRIC MATCHING + SMART NUDGE ================= */
+    function clearMatchNudge() {
+      if (matchNudgeTimer) { clearTimeout(matchNudgeTimer); matchNudgeTimer = null; }
+      $("startAiMatchBtn").classList.remove("nudge");
+      $("joinCommonRoomBtn").classList.remove("nudge");
+    }
+
     async function cancelAutoMatch(keepQueueDoc = false) {
       state.isMatching = false;
-      if (matchFallbackTimer) { clearTimeout(matchFallbackTimer); matchFallbackTimer = null; }
+      clearMatchNudge();
       $("matchingBox").classList.remove("active");
       $("startChatBtn").style.display = "block";
       $("backupRow").style.display = "grid";
@@ -985,11 +1070,21 @@
       if (manualRoom) return enterRoom(manualRoom, `Private: ${manualRoom}`);
 
       state.isMatching = true;
+      clearMatchNudge();
       $("startChatBtn").style.display = "none";
       $("backupRow").style.display = "none";
       $("matchingBox").classList.add("active");
       const targetRole = state.role === "Seeker" ? "Listener" : "Seeker";
       $("matchingTitle").textContent = state.role === "Seeker" ? "🔍 Searching for an online Listener..." : "🔍 Searching for a Seeker...";
+      $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo active peer kosam chusthunnam...`;
+
+      matchNudgeTimer = setTimeout(() => {
+        if (!state.isMatching) return;
+        $("matchingTitle").textContent = "💡 Inka peer dorakaledha? Instant options ready!";
+        $("matchingSub").textContent = "💚 AI Thodu tho ventane matladachu or 🌐 Open Lounge loki vellochu.";
+        $("startAiMatchBtn").classList.add("nudge");
+        $("joinCommonRoomBtn").classList.add("nudge");
+      }, 12000);
 
       const myQueueRef = doc(db, "match_queue", state.user.uid);
       try {
@@ -1137,6 +1232,7 @@
       $("activeRoomTitle").textContent = `${headerLabel} • ${state.mood}`;
       $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
       $("startCallBtn").style.display = "inline-flex";
+      $("shareRoomBtn").style.display = "inline-block";
       $("switchHumanBtn").style.display = "none";
       $("typingBar").textContent = "";
 
@@ -1144,7 +1240,6 @@
       if (state.unsubTyping) state.unsubTyping();
       listenForRoomCalls(roomId);
 
-      // Typing listener
       state.unsubTyping = onSnapshot(collection(db, "rooms", roomId, "typing"), (snap) => {
         const now = Date.now(), typers = [];
         snap.forEach((d) => {
@@ -1154,7 +1249,6 @@
         $("typingBar").textContent = typers.length ? `✍️ ${typers.join(", ")} typing...` : "";
       });
 
-      // Messages listener with client-side sort & reactions
       state.unsubMessages = onSnapshot(query(collection(db, "rooms", roomId, "messages"), limit(100)), (snap) => {
         const area = $("messagesArea");
         area.innerHTML = "";
@@ -1219,6 +1313,8 @@
     $("directLoungeBtn").onclick = () => enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge");
     $("switchHumanBtn").onclick = () => { state.isAiMode = false; showLobby(); handleConnectClick(); };
     $("startCallBtn").onclick = startVoiceCall;
+    $("shareInviteBtn").onclick = () => shareLink();
+    $("shareRoomBtn").onclick = () => shareLink(state.activeRoom);
 
     // Breathing Modal Events
     $("openBreathLobbyBtn").onclick = () => $("breathModal").classList.add("open");
@@ -1344,6 +1440,8 @@
       $("accountDrawer").classList.remove("open"); showWelcomeScreen(); showToast("Logged out.");
     };
 
+    setupInlinePwa();
+    applyUrlRoomParam();
     updateUI();
     initFirebase(FIREBASE_CONFIG);
   </script>

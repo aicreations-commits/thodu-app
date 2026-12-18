@@ -1029,12 +1029,12 @@
       user: null, activeRoom: "", isAiMode: false, aiTurnCount: 0, isMatching: false,
       hasSeenWelcomeInSession: false,
       unsubMessages: null, unsubCall: null, unsubCandidates: null, unsubQueue: null,
-      unsubPresence: null, unsubTyping: null, unsubWall: null, unsubStats: null
+      unsubPresence: null, unsubTyping: null, unsubWall: null, unsubStats: null, unsubMembers: null
     };
 
     let app = null, auth = null, db = null;
     let pc = null, localStream = null, isMuted = false, isSpeaker = true, callTimer = null, callSeconds = 0;
-    let toastTimeout = null, heartbeatTimer = null, matchFallbackTimer = null, typingTimeout = null;
+    let toastTimeout = null, heartbeatTimer = null, matchFallbackTimer = null, typingTimeout = null, roomMemberTimer = null;
     let breathInterval = null, deferredInstallPrompt = null;
 
     const $ = (id) => document.getElementById(id);
@@ -1421,6 +1421,7 @@
 
     async function enterAiCompanionRoom() {
       await cancelAutoMatch(false);
+      stopRoomMemberSync();
       state.isAiMode = true;
       state.activeRoom = "ai-thodu-companion";
       state.aiTurnCount = 0;
@@ -1643,8 +1644,45 @@
       });
     }
 
+    function stopRoomMemberSync() {
+      if (roomMemberTimer) { clearInterval(roomMemberTimer); roomMemberTimer = null; }
+      if (state.unsubMembers) { state.unsubMembers(); state.unsubMembers = null; }
+    }
+
+    function startRoomMemberSync(roomId, headerLabel) {
+      stopRoomMemberSync();
+      if (!db || !state.user) return;
+      const writeMember = () => {
+        setDoc(doc(db, "rooms", roomId, "members", state.user.uid), {
+          uid: state.user.uid,
+          nickname: state.nickname,
+          role: state.role,
+          lastSeen: Date.now()
+        }, { merge: true }).catch(() => {});
+      };
+      writeMember();
+      roomMemberTimer = setInterval(writeMember, 15000);
+
+      state.unsubMembers = onSnapshot(collection(db, "rooms", roomId, "members"), (snap) => {
+        if (state.isAiMode || state.activeRoom !== roomId) return;
+        const now = Date.now();
+        const peers = [];
+        snap.forEach((d) => {
+          const v = d.data();
+          if (v.uid && v.uid !== state.user.uid && now - (v.lastSeen || 0) < 45000) {
+            peers.push(v.nickname || "Peer");
+          }
+        });
+        $("activeRoomTitle").textContent = peers.length
+          ? `${headerLabel} • 🟢 ${peers[0]} live • ${state.mood}`
+          : `${headerLabel} • ${state.mood}`;
+      }, () => {});
+    }
+
     /* ================= CHAT ROOM (REAL HUMAN PEER MESSAGES) ================= */
     function enterRoom(roomId, headerLabel) {
+      clearMatchFallback();
+      state.isMatching = false;
       state.isAiMode = false;
       state.activeRoom = roomId;
       $("lobbyView").classList.remove("active");
@@ -1660,6 +1698,7 @@
       if (state.unsubMessages) state.unsubMessages();
       if (state.unsubTyping) state.unsubTyping();
       listenForRoomCalls(roomId);
+      startRoomMemberSync(roomId, headerLabel);
 
       state.unsubTyping = onSnapshot(collection(db, "rooms", roomId, "typing"), (snap) => {
         const now = Date.now(), typers = [];
@@ -1670,45 +1709,54 @@
         $("typingBar").textContent = typers.length ? `✍️ ${typers.join(", ")} typing...` : "";
       });
 
-      state.unsubMessages = onSnapshot(query(collection(db, "rooms", roomId, "messages"), limit(100)), (snap) => {
-        const area = $("messagesArea");
-        area.innerHTML = "";
-        if (snap.empty) {
-          area.innerHTML = `<div class="empty-chat">Connected! Kindha message type chesi or top lo <strong>📞 Call</strong> nokki matladandi.</div>`;
-          return;
-        }
-        const sortedDocs = [...snap.docs].sort((a, b) => (a.data().clientTs || 0) - (b.data().clientTs || 0));
-        sortedDocs.forEach((docSnap) => {
-          const d = docSnap.data();
-          const isMe = state.user && d.uid === state.user.uid;
-          const timeStr = d.clientTs ? new Date(d.clientTs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "now";
-          const reactions = d.reactions || {};
+      state.unsubMessages = onSnapshot(
+        query(collection(db, "rooms", roomId, "messages"), limit(100)),
+        { includeMetadataChanges: true },
+        (snap) => {
+          if (state.isAiMode || state.activeRoom !== roomId) return;
+          const area = $("messagesArea");
+          area.innerHTML = "";
+          if (snap.empty) {
+            area.innerHTML = `<div class="empty-chat">Connected! Kindha message type chesi or top lo <strong>📞 Call</strong> nokki matladandi.</div>`;
+            return;
+          }
+          const sortedDocs = [...snap.docs].sort((a, b) => (a.data().clientTs || 0) - (b.data().clientTs || 0));
+          sortedDocs.forEach((docSnap) => {
+            const d = docSnap.data();
+            const isMe = state.user && d.uid === state.user.uid;
+            const timeStr = d.clientTs ? new Date(d.clientTs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "now";
+            const reactions = d.reactions || {};
 
-          const wrap = document.createElement("div");
-          wrap.className = "msg-wrap " + (isMe ? "me" : "other");
+            const wrap = document.createElement("div");
+            wrap.className = "msg-wrap " + (isMe ? "me" : "other");
 
-          const reactHtml = REACTION_EMOJIS.map((em) => {
-            const count = reactions[em] || 0;
-            return `<button type="button" class="react-chip ${count > 0 ? "active" : ""}" data-em="${em}">${em}${count > 0 ? " " + count : ""}</button>`;
-          }).join("");
+            const reactHtml = REACTION_EMOJIS.map((em) => {
+              const count = reactions[em] || 0;
+              return `<button type="button" class="react-chip ${count > 0 ? "active" : ""}" data-em="${em}">${em}${count > 0 ? " " + count : ""}</button>`;
+            }).join("");
 
-          wrap.innerHTML = `
-            <div class="msg-bubble ${isMe ? "me" : "other"}">
-              <div class="msg-meta"><span>${escapeHtml(d.sender || "Guest")} (${escapeHtml(d.role || "Peer")})</span><span>${timeStr}</span></div>
-              <div>${escapeHtml(d.text || "")}</div>
-            </div>
-            <div class="reaction-bar">${reactHtml}</div>
-          `;
-          wrap.querySelectorAll(".react-chip").forEach((btn) => {
-            btn.onclick = async () => {
-              const em = btn.dataset.em;
-              try { await updateDoc(doc(db, "rooms", roomId, "messages", docSnap.id), { [`reactions.${em}`]: increment(1) }); } catch {}
-            };
+            wrap.innerHTML = `
+              <div class="msg-bubble ${isMe ? "me" : "other"}">
+                <div class="msg-meta"><span>${escapeHtml(d.sender || "Guest")} (${escapeHtml(d.role || "Peer")})</span><span>${timeStr}</span></div>
+                <div>${escapeHtml(d.text || "")}</div>
+              </div>
+              <div class="reaction-bar">${reactHtml}</div>
+            `;
+            wrap.querySelectorAll(".react-chip").forEach((btn) => {
+              btn.onclick = async () => {
+                const em = btn.dataset.em;
+                try { await updateDoc(doc(db, "rooms", roomId, "messages", docSnap.id), { [`reactions.${em}`]: increment(1) }); } catch {}
+              };
+            });
+            area.appendChild(wrap);
           });
-          area.appendChild(wrap);
-        });
-        area.scrollTop = area.scrollHeight;
-      }, (err) => showToast("Messages sync error: " + err.message));
+          area.scrollTop = area.scrollHeight;
+        },
+        (err) => {
+          showToast("Chat sync error: " + err.message);
+          $("messagesArea").innerHTML = `<div class="empty-chat">⚠️ Messages sync issue (${escapeHtml(err.message)}). Firestore rules check cheyyandi.</div>`;
+        }
+      );
     }
 
     function escapeHtml(str) {
@@ -1782,7 +1830,9 @@
     // Leave & Feedback Modal
     async function exitActiveChat(showFeedback = true) {
       await hangupVoiceCall(true);
+      stopRoomMemberSync();
       state.isAiMode = false;
+      state.activeRoom = "";
       if (state.unsubMessages) state.unsubMessages();
       if (state.unsubCall) state.unsubCall();
       if (state.unsubTyping) state.unsubTyping();
@@ -1892,6 +1942,7 @@
     $("logoutBtn").onclick = async () => {
       await cancelAutoMatch(false);
       await hangupVoiceCall(true);
+      stopRoomMemberSync();
       state.isAiMode = false;
       state.activeRoom = "";
       if (state.unsubMessages) { state.unsubMessages(); state.unsubMessages = null; }

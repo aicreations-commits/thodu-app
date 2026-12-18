@@ -452,7 +452,9 @@
         <div class="matching-box" id="matchingBox">
           <div class="matching-title" id="matchingTitle">🔍 Searching for a real human...</div>
           <div class="matching-sub" id="matchingSub">Opposite role & same language peer kosam wait chesthunnam...</div>
-          <div class="matching-actions">
+          <div class="matching-actions" id="matchingActions">
+            <button class="btn primary" id="fallbackLoungeBtn" style="display:none;">🌐 Open Lounge</button>
+            <button class="btn ai-btn" id="fallbackAiBtn" style="display:none;">💚 AI Thodu</button>
             <button class="btn" id="cancelMatchBtn">Cancel</button>
           </div>
         </div>
@@ -489,7 +491,6 @@
         </div>
         <audio id="remoteAudio" autoplay playsinline></audio>
         <div class="messages-area" id="messagesArea"></div>
-        <div class="typing-bar" id="typingBar"></div>
         <div class="quick-chips">
           <button type="button" class="q-chip">Nenu vintunnanu 💚</button>
           <button type="button" class="q-chip">Take your time</button>
@@ -570,7 +571,23 @@
       messagingSenderId: "380657407123",
       appId: "1:380657407123:web:1b42e26166d4a6c1066966"
     };
-    const ICE_SERVERS = { iceServers: [{ urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }] };
+
+    const ICE_SERVERS = {
+      iceServers: [
+        { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] },
+        {
+          urls: "turn:openrelay.metered.ca:80",
+          username: "openrelayproject",
+          credential: "openrelayproject"
+        },
+        {
+          urls: "turn:openrelay.metered.ca:443",
+          username: "openrelayproject",
+          credential: "openrelayproject"
+        }
+      ]
+    };
+
     const LANG_DATA = {
       te: { name: "తెలుగు (Telugu)", prompt: "ఇప్పుడు మీ మనసు ఎలా ఉంది?", moodHeavy: "బాధగా ఉంది", moodLonely: "ఒంటరిగా ఉంది", moodStressed: "ఒత్తిడిగా ఉంది", moodTalk: "మాట్లాడాలి అంతే", ctaSeeker: "లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →", ctaListener: "లైవ్ తెలుగు Seeker కి జాయిన్ అవ్వండి →", commonRoom: "thodu-telugu-lobby" },
       en: { name: "English", prompt: "How are you feeling right now?", moodHeavy: "Feeling Heavy", moodLonely: "Feeling Lonely", moodStressed: "Feeling Stressed", moodTalk: "Just Want to Talk", ctaSeeker: "Connect with Live English Listener →", ctaListener: "Join as English Listener →", commonRoom: "thodu-english-lobby" },
@@ -580,12 +597,12 @@
     let state = {
       lang: "te", role: "Seeker", mood: "Heavy",
       nickname: localStorage.getItem("thodu_nick") || "",
-      user: null, activeRoom: "", isAiMode: false, isMatching: false, hasSeenWelcomeInSession: false,
+      user: null, activeRoom: "", activePeerLabel: "Peer", isAiMode: false, isMatching: false, hasSeenWelcomeInSession: false,
       unsubMessages: null, unsubCall: null, unsubCandidates: null, unsubQueue: null, unsubPresence: null, unsubWall: null
     };
     let app = null, auth = null, db = null;
-    let pc = null, localStream = null, isMuted = false, isSpeakerOn = false, callTimer = null, callSeconds = 0;
-    let toastTimeout = null, heartbeatTimer = null, breathInterval = null, deferredInstallPrompt = null, audioCtx = null;
+    let pc = null, localStream = null, isMuted = false, isSpeakerOn = false, callTimer = null, callTimeout = null, callSeconds = 0;
+    let toastTimeout = null, heartbeatTimer = null, matchFallbackTimer = null, breathInterval = null, deferredInstallPrompt = null, audioCtx = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -726,6 +743,9 @@
 
     async function cancelAutoMatch(keepQueueDoc = false) {
       state.isMatching = false;
+      if (matchFallbackTimer) { clearTimeout(matchFallbackTimer); matchFallbackTimer = null; }
+      $("fallbackLoungeBtn").style.display = "none";
+      $("fallbackAiBtn").style.display = "none";
       $("matchingBox").classList.remove("active");
       $("startChatBtn").style.display = "block"; $("backupRow").style.display = "grid";
       if (state.unsubQueue) { state.unsubQueue(); state.unsubQueue = null; }
@@ -738,11 +758,22 @@
       if (manualRoom) return enterRoom(manualRoom, `Private: ${manualRoom}`);
 
       state.isMatching = true;
+      $("fallbackLoungeBtn").style.display = "none";
+      $("fallbackAiBtn").style.display = "none";
       $("startChatBtn").style.display = "none"; $("backupRow").style.display = "none";
       $("matchingBox").classList.add("active");
       const targetRole = state.role === "Seeker" ? "Listener" : "Seeker";
       $("matchingTitle").textContent = state.role === "Seeker" ? "🔍 Searching for an online Listener..." : "🔍 Searching for a Seeker...";
       $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo ${targetRole} online vaste ventane pair avtharu...`;
+
+      // Show fallback options after 10s so user is never stuck
+      matchFallbackTimer = setTimeout(() => {
+        if (!state.isMatching) return;
+        $("matchingTitle").textContent = "⏳ Opposite user inka Connect nokkaledhu";
+        $("matchingSub").textContent = "Wait cheyyachu, leda Open Lounge / AI Thodu try cheyyandi:";
+        $("fallbackLoungeBtn").style.display = "inline-block";
+        $("fallbackAiBtn").style.display = "inline-block";
+      }, 10000);
 
       const myQueueRef = doc(db, "match_queue", state.user.uid);
       try {
@@ -752,7 +783,7 @@
         });
       } catch (err) {
         await cancelAutoMatch(false);
-        return showToast("Queue error (check Firestore rules): " + err.message);
+        return showToast("Queue error: " + err.message);
       }
 
       if (state.unsubQueue) state.unsubQueue();
@@ -776,7 +807,7 @@
         if (peer) {
           const sharedRoom = "pair_" + [state.user.uid, peer.uid].sort().join("_");
           await updateDoc(myQueueRef, { status: "matched", room: sharedRoom, updatedAt: Date.now() }).catch(() => {});
-          setTimeout(() => { if (db && state.user) deleteDoc(myQueueRef).catch(() => {}); }, 5000);
+          setTimeout(() => { if (db && state.user) deleteDoc(myQueueRef).catch(() => {}); }, 8000);
           await cancelAutoMatch(true);
           enterRoom(sharedRoom, peer.nickname || targetRole);
         }
@@ -785,11 +816,12 @@
 
     function formatDuration(sec) { return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`; }
     function startCallTimer() { stopCallTimer(); callSeconds = 0; callTimer = setInterval(() => { callSeconds++; $("callPeerTimer").textContent = formatDuration(callSeconds); }, 1000); }
-    function stopCallTimer() { if (callTimer) clearInterval(callTimer); callTimer = null; }
+    function stopCallTimer() { if (callTimer) clearInterval(callTimer); callTimer = null; if (callTimeout) { clearTimeout(callTimeout); callTimeout = null; } }
 
     function showFullCallScreen(mode, name, sub, incomingData = null) {
       $("callFullscreen").classList.add("active");
-      $("callPeerName").textContent = name || "Peer"; $("callPeerTimer").textContent = sub;
+      $("callPeerName").textContent = name || state.activePeerLabel || "Peer";
+      $("callPeerTimer").textContent = sub;
       const grid = $("callControlsGrid");
       if (mode === "incoming") {
         playChime("call");
@@ -829,7 +861,11 @@
       pc.onicecandidate = (e) => { if (e.candidate) addDoc(collection(callDocRef, localCol), e.candidate.toJSON()).catch(() => {}); };
       pc.onconnectionstatechange = () => {
         if (!pc) return;
-        if (pc.connectionState === "connected") { $("callPeerTimer").textContent = "00:00"; startCallTimer(); }
+        if (pc.connectionState === "connected") {
+          if (callTimeout) { clearTimeout(callTimeout); callTimeout = null; }
+          $("callPeerTimer").textContent = "00:00";
+          startCallTimer();
+        }
         else if (["disconnected", "failed", "closed"].includes(pc.connectionState)) hangupVoiceCall(true);
       };
       state.unsubCandidates = onSnapshot(collection(callDocRef, remoteCol), (snap) => {
@@ -841,7 +877,13 @@
       if (!db || !state.user || !state.activeRoom || state.isAiMode) return;
       try {
         const ref = doc(db, "rooms", state.activeRoom, "calls", "active");
-        showFullCallScreen("outgoing", "Calling Peer...", "Ringing...");
+        showFullCallScreen("outgoing", state.activePeerLabel, "Ringing...");
+        callTimeout = setTimeout(() => {
+          if ($("callFullscreen").classList.contains("active") && !callTimer) {
+            hangupVoiceCall(true);
+            showToast("Peer answer cheyyaledhu. Try again.");
+          }
+        }, 30000);
         await setupPeerConnection(ref, "callerCandidates", "calleeCandidates");
         const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
         await setDoc(ref, { status: "ringing", callerUid: state.user.uid, callerName: state.nickname, offer: { type: offer.type, sdp: offer.sdp }, createdAt: serverTimestamp() });
@@ -878,7 +920,7 @@
     function escapeHtml(s) { return s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
 
     function enterRoom(roomId, label) {
-      state.isAiMode = false; state.activeRoom = roomId;
+      state.isAiMode = false; state.activeRoom = roomId; state.activePeerLabel = label || "Peer";
       $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.add("active");
       $("activeRoomTitle").textContent = `${label} • ${state.mood}`; $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
       $("startCallBtn").style.display = "inline-flex"; setBannerVisibility(true); listenForRoomCalls(roomId);
@@ -929,6 +971,8 @@
     $("switchRoleBtn").onclick = () => { state.role = state.role === "Seeker" ? "Listener" : "Seeker"; updateUI(); };
     $("startChatBtn").onclick = handleConnectClick;
     $("cancelMatchBtn").onclick = () => cancelAutoMatch(false);
+    $("fallbackLoungeBtn").onclick = async () => { await cancelAutoMatch(false); enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge"); };
+    $("fallbackAiBtn").onclick = enterAiRoom;
     $("directAiBtn").onclick = enterAiRoom;
     $("directLoungeBtn").onclick = () => enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge");
     $("startCallBtn").onclick = startVoiceCall;

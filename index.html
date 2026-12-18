@@ -742,11 +742,11 @@
       <div class="login-gate" id="loginGate">
         <div class="hero-card">
           <h2>Thodu (తోడు) కి స్వాగతం 💚</h2>
-          <p>మనసు విప్పి మాట్లాడటానికి Login అవ్వండి. కొత్త Nickname enter చేసి Login అయిన తర్వాతే Chat & Voice Call options open అవుతాయి.</p>
+          <p>మనసు విప్పి మాట్లాడటానికి Login అవ్వండి. Nickname enter చేసి Login అయిన తర్వాతే Chat & Voice Call options open అవుతాయి.</p>
         </div>
         <div class="auth-card">
           <div class="auth-card-title">🌱 Quick Anonymous Guest Login</div>
-          <input class="field-input" id="gateNickInput" placeholder="Enter a new Nickname (Required)" />
+          <input class="field-input" id="gateNickInput" placeholder="Enter your Nickname (Required)" />
           <button class="full-btn" id="gateGuestBtn">Continue as Guest →</button>
         </div>
         <div class="divider-text">— OR EMAIL ACCOUNT LOGIN —</div>
@@ -1025,7 +1025,6 @@
     let state = {
       lang: "te", role: "Seeker", mood: "Heavy",
       nickname: "",
-      lastUsedNick: localStorage.getItem("thodu_last_nick") || "",
       user: null, activeRoom: "", isAiMode: false, aiTurnCount: 0, isMatching: false,
       hasSeenWelcomeInSession: false,
       unsubMessages: null, unsubCall: null, unsubCandidates: null, unsubQueue: null,
@@ -1189,9 +1188,7 @@
       $("chatView").classList.remove("active");
       $("logoutBtn").style.display = "none";
       $("gateNickInput").value = "";
-      $("gateNickInput").placeholder = state.lastUsedNick
-        ? `Enter a new Nickname (not "${state.lastUsedNick}")`
-        : "Enter a new Nickname (Required)";
+      $("gateNickInput").placeholder = "Enter your Nickname (Required)";
       setStatus("", "Login Required", "🔒 Enter a nickname & Login to unlock Chat & Call");
     }
 
@@ -1321,8 +1318,6 @@
           if (user && sessionNick) {
             state.user = user;
             state.nickname = sessionNick;
-            state.lastUsedNick = sessionNick;
-            localStorage.setItem("thodu_last_nick", sessionNick);
             $("authStateInfo").textContent = user.isAnonymous ? `Guest Session Active • ${state.nickname}` : `Signed in as ${user.email}`;
             updateUI();
             startPresenceTracking();
@@ -1880,7 +1875,7 @@
       } catch (err) { showToast("Send failed: " + err.message); }
     };
 
-    // Drawers & Auth (Strict New Nickname Gate + Full Logout)
+    // Drawers & Auth (Any non-empty Nickname allowed + Full Logout)
     $("toggleAccountBtn").onclick = () => { if (!state.user) return showLoginGate(); $("accountDrawer").classList.toggle("open"); };
     $("closeAccountBtn").onclick = () => $("accountDrawer").classList.remove("open");
     $("openSafetyBtn").onclick = () => $("safetyDrawer").classList.toggle("open");
@@ -1892,9 +1887,7 @@
       const val = $("displayNameInput").value.trim();
       if (!val) return showToast("Nickname empty ga undakudadhu!");
       state.nickname = val;
-      state.lastUsedNick = val;
       sessionStorage.setItem("thodu_session_nick", val);
-      localStorage.setItem("thodu_last_nick", val);
       if (auth?.currentUser) { try { await updateProfile(auth.currentUser, { displayName: val }); } catch {} }
       updateUI(); $("accountDrawer").classList.remove("open"); showToast(`Saved: ${val}`);
     };
@@ -1902,14 +1895,8 @@
     $("gateGuestBtn").onclick = async () => {
       const entered = $("gateNickInput").value.trim();
       if (!entered) { $("gateNickInput").focus(); return showToast("Mundhu nickname enter cheyyandi mama!"); }
-      if (state.lastUsedNick && entered.toLowerCase() === state.lastUsedNick.toLowerCase()) {
-        $("gateNickInput").focus();
-        return showToast(`Kotha nickname ivvandi mama ("${state.lastUsedNick}" already used)`);
-      }
       state.nickname = entered;
-      state.lastUsedNick = entered;
       sessionStorage.setItem("thodu_session_nick", entered);
-      localStorage.setItem("thodu_last_nick", entered);
       try { await signInAnonymously(auth); showToast(`Welcome, ${entered}!`); } catch (err) { showToast("Login error: " + err.message); }
     };
 
@@ -1919,9 +1906,7 @@
       try {
         const nick = email.split("@")[0];
         state.nickname = nick;
-        state.lastUsedNick = nick;
         sessionStorage.setItem("thodu_session_nick", nick);
-        localStorage.setItem("thodu_last_nick", nick);
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) { showToast("Login error: " + err.message); }
     };
@@ -1932,9 +1917,7 @@
       try {
         const nick = email.split("@")[0];
         state.nickname = nick;
-        state.lastUsedNick = nick;
         sessionStorage.setItem("thodu_session_nick", nick);
-        localStorage.setItem("thodu_last_nick", nick);
         await createUserWithEmailAndPassword(auth, email, pass);
       } catch (err) { showToast("Signup error: " + err.message); }
     };
@@ -1953,7 +1936,7 @@
       if (auth) { try { await signOut(auth); } catch {} }
       $("accountDrawer").classList.remove("open");
       showWelcomeScreen();
-      showToast("Logged out. Kotha nickname tho login avvandi!");
+      showToast("Logged out!");
     };
 
     setupInlinePwa();

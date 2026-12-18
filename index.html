@@ -175,6 +175,7 @@
       background: #fff; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn.ai-btn { background: var(--terracotta); color: #fff; border-color: var(--terracotta); }
 
     /* Main Content Area */
@@ -905,6 +906,18 @@
     </div>
   </div>
 
+  <!-- Exit Chat Confirmation Modal (Phone Back / Header Back) -->
+  <div class="modal-backdrop" id="exitConfirmModal">
+    <div class="modal-card">
+      <h3>Are you sure you want to exit the chat?</h3>
+      <p style="font-size:12px; color:var(--muted);">Anukokunda back nokkinatlaithe <strong>Stay in Chat</strong> tap cheyyandi.</p>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn primary" id="stayInChatBtn">Stay in Chat</button>
+        <button class="btn danger" id="confirmExitChatBtn">Yes, Exit Chat</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Add to Home Screen Guide Modal -->
   <div class="modal-backdrop" id="installModal">
     <div class="modal-card">
@@ -1026,7 +1039,7 @@
       lang: "te", role: "Seeker", mood: "Heavy",
       nickname: "",
       user: null, activeRoom: "", isAiMode: false, aiTurnCount: 0, isMatching: false,
-      hasSeenWelcomeInSession: false,
+      hasSeenWelcomeInSession: false, chatGuardPushed: false, bypassBackGuard: false,
       unsubMessages: null, unsubCall: null, unsubCandidates: null, unsubQueue: null,
       unsubPresence: null, unsubTyping: null, unsubWall: null, unsubStats: null, unsubMembers: null
     };
@@ -1037,6 +1050,44 @@
     let breathInterval = null, deferredInstallPrompt = null;
 
     const $ = (id) => document.getElementById(id);
+
+    /* ================= PHONE BACK GUARD FOR ACTIVE CHAT ================= */
+    function pushChatBackGuard() {
+      if (state.chatGuardPushed) return;
+      try {
+        history.pushState({ thoduChatGuard: true }, "");
+        state.chatGuardPushed = true;
+      } catch {}
+    }
+
+    function clearChatBackGuard() {
+      state.chatGuardPushed = false;
+    }
+
+    function openExitConfirmModal() {
+      $("exitConfirmModal").classList.add("open");
+    }
+
+    function closeExitConfirmModal() {
+      $("exitConfirmModal").classList.remove("open");
+      if ($("chatView").classList.contains("active")) {
+        pushChatBackGuard();
+      }
+    }
+
+    window.addEventListener("popstate", () => {
+      const inChat = $("chatView").classList.contains("active");
+      if (state.bypassBackGuard) {
+        state.bypassBackGuard = false;
+        clearChatBackGuard();
+        return;
+      }
+      if (inChat) {
+        state.chatGuardPushed = false;
+        pushChatBackGuard();
+        openExitConfirmModal();
+      }
+    });
 
     /* ================= LIVE INSTALL COUNTER (FIRESTORE) ================= */
     function isRunningStandalone() {
@@ -1422,6 +1473,7 @@
       state.aiTurnCount = 0;
       $("lobbyView").classList.remove("active");
       $("chatView").classList.add("active");
+      pushChatBackGuard();
       $("activeRoomTitle").textContent = `AI Thodu • ${state.mood}`;
       $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
       $("startCallBtn").style.display = "none";
@@ -1683,6 +1735,7 @@
       $("lobbyView").classList.remove("active");
       $("wallView").classList.remove("active");
       $("chatView").classList.add("active");
+      pushChatBackGuard();
       $("activeRoomTitle").textContent = `${headerLabel} • ${state.mood}`;
       $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
       $("startCallBtn").style.display = "inline-flex";
@@ -1822,10 +1875,11 @@
       typingTimeout = setTimeout(() => { typingTimeout = null; }, 2000);
     });
 
-    // Leave & Feedback Modal
+    // Leave & Feedback Modal + Phone Back Validation
     async function exitActiveChat(showFeedback = true) {
       await hangupVoiceCall(true);
       stopRoomMemberSync();
+      clearChatBackGuard();
       state.isAiMode = false;
       state.activeRoom = "";
       if (state.unsubMessages) state.unsubMessages();
@@ -1834,7 +1888,13 @@
       showLobby();
       if (showFeedback) $("feedbackModal").classList.add("open");
     }
-    $("leaveChatBtn").onclick = () => exitActiveChat(true);
+    $("leaveChatBtn").onclick = () => openExitConfirmModal();
+    $("stayInChatBtn").onclick = () => closeExitConfirmModal();
+    $("confirmExitChatBtn").onclick = async () => {
+      $("exitConfirmModal").classList.remove("open");
+      state.bypassBackGuard = true;
+      await exitActiveChat(true);
+    };
 
     // Report Button
     $("reportBtn").onclick = async () => {
@@ -1926,6 +1986,7 @@
       await cancelAutoMatch(false);
       await hangupVoiceCall(true);
       stopRoomMemberSync();
+      clearChatBackGuard();
       state.isAiMode = false;
       state.activeRoom = "";
       if (state.unsubMessages) { state.unsubMessages(); state.unsubMessages = null; }

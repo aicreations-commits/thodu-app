@@ -843,10 +843,12 @@
     let pc = null, localStream = null, isMuted = false, isSpeaker = true, callTimer = null, callSeconds = 0;
     let toastTimeout = null, heartbeatTimer = null, matchFallbackTimer = null, typingTimeout = null, roomMemberTimer = null;
     let breathInterval = null, deferredInstallPrompt = null;
+    let recentDigitsByUser = new Map();
+    let latestRoomDocs = [];
 
     const $ = (id) => document.getElementById(id);
 
-    /* ================= AUTO-BLOCK PHONE / NUMBERS / INSTA / LINKS ================= */
+    /* ================= AUTO-BLOCK PHONE / NUMBERS / SPLIT DIGITS / INSTA / LINKS ================= */
     function hasRestrictedContactInfo(text) {
       const compactDigits = text.replace(/[^\d]/g, "");
       if (/(?:\+?\d[\d\s\-().]{4,}\d)/.test(text) || compactDigits.length >= 6) return true;
@@ -854,6 +856,71 @@
       if (/\b(insta|instagram|ig|snap|snapchat|telegram|whatsapp|wa\.me|t\.me|fb|facebook)\b/i.test(text)) return true;
       if (/(https?:\/\/|www\.|\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b|\b[a-z0-9-]+\.(com|in|net|org|co|io|me|link)\b)/i.test(text)) return true;
       return false;
+    }
+
+    function wouldExceedSplitDigitLimit(uid, text, nowTs = Date.now()) {
+      const digits = text.replace(/[^\d]/g, "");
+      if (!digits) return false;
+      const prev = (recentDigitsByUser.get(uid) || []).filter((e) => nowTs - e.ts < 120000);
+      const total = prev.reduce((sum, e) => sum + e.count, 0) + digits.length;
+      return total >= 8;
+    }
+
+    function recordSplitDigits(uid, text, nowTs = Date.now()) {
+      const digits = text.replace(/[^\d]/g, "");
+      if (!digits) return;
+      const prev = (recentDigitsByUser.get(uid) || []).filter((e) => nowTs - e.ts < 120000);
+      prev.push({ ts: nowTs, count: digits.length });
+      recentDigitsByUser.set(uid, prev);
+    }
+
+    function renderChatMessages(roomId) {
+      if (state.isAiMode || state.activeRoom !== roomId) return;
+      const area = $("messagesArea");
+      area.innerHTML = "";
+      if (!latestRoomDocs.length) {
+        area.innerHTML = `<div class="empty-chat">Connected! Kindha message type chesi or top lo <strong>📞 Call</strong> nokki matladandi.</div>`;
+        return;
+      }
+
+      const sortedDocs = [...latestRoomDocs].sort((a, b) => (a.data().clientTs || 0) - (b.data().clientTs || 0));
+      const windowBuckets = new Map();
+
+      sortedDocs.forEach((docSnap) => {
+        const d = docSnap.data();
+        const text = d.text || "";
+        const uid = d.uid || "anon";
+        const ts = d.clientTs || 0;
+
+        if (hasRestrictedContactInfo(text)) return;
+
+        const digits = text.replace(/[^\d]/g, "");
+        if (digits) {
+          const bucket = (windowBuckets.get(uid) || []).filter((e) => ts - e.ts < 120000);
+          const nextTotal = bucket.reduce((sum, e) => sum + e.count, 0) + digits.length;
+          bucket.push({ ts, count: digits.length });
+          windowBuckets.set(uid, bucket);
+          if (nextTotal >= 8) return;
+        }
+
+        const isMe = state.user && uid === state.user.uid;
+        const timeStr = ts ? new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "now";
+        const reactions = d.reactions || {};
+        const wrap = document.createElement("div");
+        wrap.className = "msg-wrap " + (isMe ? "me" : "other");
+        const reactHtml = REACTION_EMOJIS.map((em) => {
+          const count = reactions[em] || 0;
+          return `<button type="button" class="react-chip ${count > 0 ? "active" : ""}" data-em="${em}">${em}${count > 0 ? " " + count : ""}</button>`;
+        }).join("");
+        wrap.innerHTML = `<div class="msg-bubble ${isMe ? "me" : "other"}"><div class="msg-meta"><span>${escapeHtml(d.sender || "Guest")} (${escapeHtml(d.role || "Peer")})</span><span>${timeStr}</span></div><div>${escapeHtml(text)}</div></div><div class="reaction-bar">${reactHtml}</div>`;
+        wrap.querySelectorAll(".react-chip").forEach((btn) => {
+          btn.onclick = async () => {
+            try { await updateDoc(doc(db, "rooms", roomId, "messages", docSnap.id), { [`reactions.${btn.dataset.em}`]: increment(1) }); } catch {}
+          };
+        });
+        area.appendChild(wrap);
+      });
+      area.scrollTop = area.scrollHeight;
     }
 
     function pushChatBackGuard() {
@@ -1136,6 +1203,7 @@
 
     function enterRoom(roomId, headerLabel) {
       clearMatchFallback(); state.isMatching = false; state.isAiMode = false; state.activeRoom = roomId;
+      latestRoomDocs = [];
       $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.add("active"); pushChatBackGuard();
       $("activeRoomTitle").textContent = `${headerLabel} • ${state.mood}`; $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
       $("startCallBtn").style.display = "inline-flex"; $("shareRoomBtn").style.display = "inline-block"; $("switchHumanBtn").style.display = "none"; $("typingBar").textContent = "";
@@ -1147,20 +1215,8 @@
       });
       state.unsubMessages = onSnapshot(query(collection(db, "rooms", roomId, "messages"), limit(100)), { includeMetadataChanges: true }, (snap) => {
         if (state.isAiMode || state.activeRoom !== roomId) return;
-        const area = $("messagesArea"); area.innerHTML = "";
-        if (snap.empty) { area.innerHTML = `<div class="empty-chat">Connected! Kindha message type chesi or top lo <strong>📞 Call</strong> nokki matladandi.</div>`; return; }
-        const sortedDocs = [...snap.docs].sort((a, b) => (a.data().clientTs || 0) - (b.data().clientTs || 0));
-        sortedDocs.forEach((docSnap) => {
-          const d = docSnap.data();
-          if (hasRestrictedContactInfo(d.text || "")) return;
-          const isMe = state.user && d.uid === state.user.uid, timeStr = d.clientTs ? new Date(d.clientTs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "now", reactions = d.reactions || {};
-          const wrap = document.createElement("div"); wrap.className = "msg-wrap " + (isMe ? "me" : "other");
-          const reactHtml = REACTION_EMOJIS.map((em) => { const count = reactions[em] || 0; return `<button type="button" class="react-chip ${count > 0 ? "active" : ""}" data-em="${em}">${em}${count > 0 ? " " + count : ""}</button>`; }).join("");
-          wrap.innerHTML = `<div class="msg-bubble ${isMe ? "me" : "other"}"><div class="msg-meta"><span>${escapeHtml(d.sender || "Guest")} (${escapeHtml(d.role || "Peer")})</span><span>${timeStr}</span></div><div>${escapeHtml(d.text || "")}</div></div><div class="reaction-bar">${reactHtml}</div>`;
-          wrap.querySelectorAll(".react-chip").forEach((btn) => { btn.onclick = async () => { try { await updateDoc(doc(db, "rooms", roomId, "messages", docSnap.id), { [`reactions.${btn.dataset.em}`]: increment(1) }); } catch {} }; });
-          area.appendChild(wrap);
-        });
-        area.scrollTop = area.scrollHeight;
+        latestRoomDocs = [...snap.docs];
+        renderChatMessages(roomId);
       }, (err) => { showToast("Chat sync error: " + err.message); $("messagesArea").innerHTML = `<div class="empty-chat">⚠️ Messages sync issue (${escapeHtml(err.message)}). Firestore rules check cheyyandi.</div>`; });
     }
 
@@ -1187,7 +1243,7 @@
     $("messageInput").addEventListener("input", () => { if (state.isAiMode || !db || !state.user || !state.activeRoom || typingTimeout) return; setDoc(doc(db, "rooms", state.activeRoom, "typing", state.user.uid), { uid: state.user.uid, name: state.nickname, ts: Date.now() }).catch(() => {}); typingTimeout = setTimeout(() => { typingTimeout = null; }, 2000); });
 
     async function exitActiveChat(showFeedback = true) {
-      await hangupVoiceCall(true); stopRoomMemberSync(); clearChatBackGuard(); state.isAiMode = false; state.activeRoom = "";
+      await hangupVoiceCall(true); stopRoomMemberSync(); clearChatBackGuard(); state.isAiMode = false; state.activeRoom = ""; latestRoomDocs = [];
       if (state.unsubMessages) state.unsubMessages(); if (state.unsubCall) state.unsubCall(); if (state.unsubTyping) state.unsubTyping();
       showLobby(); if (showFeedback) $("feedbackModal").classList.add("open");
     }
@@ -1200,10 +1256,14 @@
 
     $("messageForm").onsubmit = async (e) => {
       e.preventDefault(); const input = $("messageInput"), text = input.value.trim(); if (!text) return;
-      if (!state.isAiMode && hasRestrictedContactInfo(text)) {
-        input.value = "";
-        showToast("⚠️ Safety Alert: Phone number, Insta ID, or links block ayyayi!");
-        return;
+      if (!state.isAiMode && state.user) {
+        const nowTs = Date.now();
+        if (hasRestrictedContactInfo(text) || wouldExceedSplitDigitLimit(state.user.uid, text, nowTs)) {
+          input.value = "";
+          showToast("⚠️ Safety Alert: Phone number, split digits, Insta ID, or links block ayyayi!");
+          return;
+        }
+        recordSplitDigits(state.user.uid, text, nowTs);
       }
       input.value = "";
       if (state.isAiMode) { appendLocalBubble(state.nickname, state.role, text, true, false); setTimeout(() => { if (state.isAiMode) appendLocalBubble("AI Thodu", "24/7 Companion", generateAiReply(text), false, true); }, 650); return; }
@@ -1221,7 +1281,7 @@
     $("emailSignupBtn").onclick = async () => { const email = $("emailInput").value.trim(), pass = $("passwordInput").value; if (!email || pass.length < 6) return showToast("Valid email & 6+ char password enter cheyyandi."); try { const nick = email.split("@")[0]; state.nickname = nick; sessionStorage.setItem("thodu_session_nick", nick); await createUserWithEmailAndPassword(auth, email, pass); } catch (err) { showToast("Signup error: " + err.message); } };
 
     $("logoutBtn").onclick = async () => {
-      await cancelAutoMatch(false); await hangupVoiceCall(true); stopRoomMemberSync(); clearChatBackGuard(); state.isAiMode = false; state.activeRoom = "";
+      await cancelAutoMatch(false); await hangupVoiceCall(true); stopRoomMemberSync(); clearChatBackGuard(); state.isAiMode = false; state.activeRoom = ""; latestRoomDocs = [];
       if (state.unsubMessages) { state.unsubMessages(); state.unsubMessages = null; } if (state.unsubCall) { state.unsubCall(); state.unsubCall = null; } if (state.unsubTyping) { state.unsubTyping(); state.unsubTyping = null; }
       sessionStorage.removeItem("thodu_session_nick"); state.nickname = ""; if (auth) { try { await signOut(auth); } catch {} }
       $("accountDrawer").classList.remove("open"); showWelcomeScreen(); showToast("Logged out!");

@@ -845,10 +845,17 @@
     let breathInterval = null, deferredInstallPrompt = null;
     let recentDigitsByUser = new Map();
     let latestRoomDocs = [];
+    let safetyStrikeCount = 0;
 
     const $ = (id) => document.getElementById(id);
 
-    /* ================= AUTO-BLOCK PHONE / NUMBERS / SPLIT DIGITS / INSTA / LINKS ================= */
+    /* ================= AUTO-BLOCK PHONE / NUMBERS / SPLIT DIGITS / INSTA / LINKS / CASTE & ABUSE ================= */
+    const BLOCKED_CASTE_ABUSE_PATTERN = /\b(mala|madiga|bapan|bapana|reddy\s*ga|kamma\s*ga|kapu\s*ga|komati|chamar|bhangi|dalit\s*slur|lower\s*caste|upper\s*caste|caste|kulam|kula|matam|matham|lanja|lajja|dengu|dengey|dengei|modda|puku|puka|boshdike|bhosdike|madarchod|behenchod|mc|bc|fuck|bitch|bastard|asshole)\b/i;
+
+    function hasAbusiveOrCasteContent(text) {
+      return BLOCKED_CASTE_ABUSE_PATTERN.test(text || "");
+    }
+
     function hasRestrictedContactInfo(text) {
       const compactDigits = text.replace(/[^\d]/g, "");
       if (/(?:\+?\d[\d\s\-().]{4,}\d)/.test(text) || compactDigits.length >= 6) return true;
@@ -874,6 +881,17 @@
       recentDigitsByUser.set(uid, prev);
     }
 
+    function registerSafetyStrike() {
+      safetyStrikeCount++;
+      if (safetyStrikeCount >= 3) {
+        safetyStrikeCount = 0;
+        showToast("🚫 3 Safety warnings reached. Returning to lobby.");
+        exitActiveChat(false);
+        return true;
+      }
+      return false;
+    }
+
     function renderChatMessages(roomId) {
       if (state.isAiMode || state.activeRoom !== roomId) return;
       const area = $("messagesArea");
@@ -892,7 +910,7 @@
         const uid = d.uid || "anon";
         const ts = d.clientTs || 0;
 
-        if (hasRestrictedContactInfo(text)) return;
+        if (hasRestrictedContactInfo(text) || hasAbusiveOrCasteContent(text)) return;
 
         const digits = text.replace(/[^\d]/g, "");
         if (digits) {
@@ -1079,7 +1097,7 @@
         const docs = [...snap.docs].sort((a, b) => (b.data().clientTs || 0) - (a.data().clientTs || 0));
         docs.forEach((docSnap) => {
           const d = docSnap.data();
-          if (hasRestrictedContactInfo(d.text || "")) return;
+          if (hasRestrictedContactInfo(d.text || "") || hasAbusiveOrCasteContent(d.text || "")) return;
           const card = document.createElement("div"); card.className = "wall-card";
           const tStr = d.clientTs ? new Date(d.clientTs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "now";
           card.innerHTML = `<div class="wall-meta"><span>${escapeHtml(d.mood || "Feeling")} • Anonymous</span><span>${tStr}</span></div><div class="wall-text">${escapeHtml(d.text || "")}</div><div class="wall-actions"><button class="hug-btn" data-id="${docSnap.id}">💚 Send Hug (${d.hugs || 0})</button></div>`;
@@ -1204,6 +1222,7 @@
     function enterRoom(roomId, headerLabel) {
       clearMatchFallback(); state.isMatching = false; state.isAiMode = false; state.activeRoom = roomId;
       latestRoomDocs = [];
+      safetyStrikeCount = 0;
       $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.add("active"); pushChatBackGuard();
       $("activeRoomTitle").textContent = `${headerLabel} • ${state.mood}`; $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
       $("startCallBtn").style.display = "inline-flex"; $("shareRoomBtn").style.display = "inline-block"; $("switchHumanBtn").style.display = "none"; $("typingBar").textContent = "";
@@ -1235,7 +1254,11 @@
     $("openWallBtn").onclick = openCareWall; $("closeWallBtn").onclick = () => { if (state.unsubWall) state.unsubWall(); showLobby(); };
     $("wallForm").onsubmit = async (e) => {
       e.preventDefault(); const text = $("wallInput").value.trim(); if (!text || !db || !state.user) return;
-      if (hasRestrictedContactInfo(text)) { showToast("⚠️ Phone number, Insta ID, or links share cheyyadam allowed kaadhu!"); return; }
+      if (hasRestrictedContactInfo(text) || hasAbusiveOrCasteContent(text)) {
+        $("wallInput").value = "";
+        showToast("⚠️ Safety Alert: Numbers, links, caste or abusive words allowed kaadhu!");
+        return;
+      }
       $("wallInput").value = "";
       try { await addDoc(collection(db, "care_wall"), { text, mood: state.mood, hugs: 0, clientTs: Date.now() }); showToast("Shared anonymously on Care Wall! 💚"); } catch (err) { showToast("Post failed: " + err.message); }
     };
@@ -1258,9 +1281,14 @@
       e.preventDefault(); const input = $("messageInput"), text = input.value.trim(); if (!text) return;
       if (!state.isAiMode && state.user) {
         const nowTs = Date.now();
+        if (hasAbusiveOrCasteContent(text)) {
+          input.value = "";
+          if (!registerSafetyStrike()) showToast("⚠️ Safety Alert: Caste, religion, or abusive words strict ga prohibited!");
+          return;
+        }
         if (hasRestrictedContactInfo(text) || wouldExceedSplitDigitLimit(state.user.uid, text, nowTs)) {
           input.value = "";
-          showToast("⚠️ Safety Alert: Phone number, split digits, Insta ID, or links block ayyayi!");
+          if (!registerSafetyStrike()) showToast("⚠️ Safety Alert: Phone number, split digits, Insta ID, or links block ayyayi!");
           return;
         }
         recordSplitDigits(state.user.uid, text, nowTs);

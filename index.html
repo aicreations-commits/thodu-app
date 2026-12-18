@@ -142,6 +142,8 @@
     }
     .cloud-banner.show { display: flex; }
     body.dark-mode .cloud-banner { background: #143329; border-bottom-color: #215746; color: #8ce0c5; }
+    .cloud-banner.warn { background: #fffbeb; border-bottom-color: #fde68a; color: #78350f; }
+    body.dark-mode .cloud-banner.warn { background: #302612; border-bottom-color: #6b531c; color: #fde68a; }
 
     .toast-bar { display: none; background: #1c2421; color: #fff; font-size: 12px; padding: 9px 14px; text-align: center; font-weight: 600; }
     .toast-bar.show { display: block; }
@@ -239,6 +241,7 @@
     .backup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .backup-btn { background: var(--card-white); border: 1.5px solid var(--border); color: var(--text); border-radius: 12px; padding: 9px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center; }
     .backup-btn.ai { background: var(--heavy-bg); border-color: var(--heavy-border); color: var(--terracotta); }
+    .backup-btn.nudge { box-shadow: 0 0 0 2px #f59e0b; }
     .install-home-btn { grid-column: span 2; background: var(--primary); color: #fff; border: none; border-radius: 13px; padding: 11px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
     .install-home-btn.installed { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
     .matching-box { display: none; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 16px; padding: 13px; text-align: center; flex-direction: column; gap: 8px; }
@@ -450,11 +453,11 @@
         </div>
         <div class="room-box"><span>🔒 Private Code:</span><input id="roomCodeInput" placeholder="Auto-Match (Leave empty)" /></div>
         <div class="matching-box" id="matchingBox">
-          <div class="matching-title" id="matchingTitle">🔍 Searching for a real human...</div>
-          <div class="matching-sub" id="matchingSub">Opposite role & same language peer kosam wait chesthunnam...</div>
-          <div class="matching-actions" id="matchingActions">
-            <button class="btn primary" id="fallbackLoungeBtn" style="display:none;">🌐 Open Lounge</button>
-            <button class="btn ai-btn" id="fallbackAiBtn" style="display:none;">💚 AI Thodu</button>
+          <div class="matching-title" id="matchingTitle">🔍 Searching for peer...</div>
+          <div class="matching-sub" id="matchingSub">Iddaru Connect nokkagane ventane pair avtharu...</div>
+          <div class="matching-actions">
+            <button class="btn ai-btn" id="startAiMatchBtn">💚 AI Thodu</button>
+            <button class="btn primary" id="joinCommonRoomBtn">Open Lounge</button>
             <button class="btn" id="cancelMatchBtn">Cancel</button>
           </div>
         </div>
@@ -571,23 +574,7 @@
       messagingSenderId: "380657407123",
       appId: "1:380657407123:web:1b42e26166d4a6c1066966"
     };
-
-    const ICE_SERVERS = {
-      iceServers: [
-        { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] },
-        {
-          urls: "turn:openrelay.metered.ca:80",
-          username: "openrelayproject",
-          credential: "openrelayproject"
-        },
-        {
-          urls: "turn:openrelay.metered.ca:443",
-          username: "openrelayproject",
-          credential: "openrelayproject"
-        }
-      ]
-    };
-
+    const ICE_SERVERS = { iceServers: [{ urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }] };
     const LANG_DATA = {
       te: { name: "తెలుగు (Telugu)", prompt: "ఇప్పుడు మీ మనసు ఎలా ఉంది?", moodHeavy: "బాధగా ఉంది", moodLonely: "ఒంటరిగా ఉంది", moodStressed: "ఒత్తిడిగా ఉంది", moodTalk: "మాట్లాడాలి అంతే", ctaSeeker: "లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →", ctaListener: "లైవ్ తెలుగు Seeker కి జాయిన్ అవ్వండి →", commonRoom: "thodu-telugu-lobby" },
       en: { name: "English", prompt: "How are you feeling right now?", moodHeavy: "Feeling Heavy", moodLonely: "Feeling Lonely", moodStressed: "Feeling Stressed", moodTalk: "Just Want to Talk", ctaSeeker: "Connect with Live English Listener →", ctaListener: "Join as English Listener →", commonRoom: "thodu-english-lobby" },
@@ -597,22 +584,26 @@
     let state = {
       lang: "te", role: "Seeker", mood: "Heavy",
       nickname: localStorage.getItem("thodu_nick") || "",
-      user: null, activeRoom: "", activePeerLabel: "Peer", isAiMode: false, isMatching: false, hasSeenWelcomeInSession: false,
+      user: null, activeRoom: "", isAiMode: false, isMatching: false, hasSeenWelcomeInSession: false,
       unsubMessages: null, unsubCall: null, unsubCandidates: null, unsubQueue: null, unsubPresence: null, unsubWall: null
     };
     let app = null, auth = null, db = null;
-    let pc = null, localStream = null, isMuted = false, isSpeakerOn = false, callTimer = null, callTimeout = null, callSeconds = 0;
-    let toastTimeout = null, heartbeatTimer = null, matchFallbackTimer = null, breathInterval = null, deferredInstallPrompt = null, audioCtx = null;
+    let pc = null, localStream = null, isMuted = false, isSpeakerOn = false, callTimer = null, callSeconds = 0;
+    let toastTimeout = null, heartbeatTimer = null, matchNudgeTimer = null, breathInterval = null, deferredInstallPrompt = null, audioCtx = null;
 
     const $ = (id) => document.getElementById(id);
 
-    function setBannerVisibility(isVisible) { $("cloudBanner").classList.toggle("show", Boolean(isVisible)); }
+    function setBannerVisibility(isVisible) {
+      $("cloudBanner").classList.toggle("show", Boolean(isVisible));
+    }
 
     function replayWelcomeAnimation() {
       const ws = $("welcomeScreen");
       ws.classList.remove("hidden");
       ws.querySelectorAll(".welcome-aura, .welcome-emblem, .trail-green, .trail-orange, .sparkle-dot, .anim-step-1, .anim-step-2, .anim-step-3, .anim-step-4, .anim-step-5").forEach((el) => {
-        el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+        el.style.animation = "none";
+        void el.offsetWidth;
+        el.style.animation = "";
       });
     }
 
@@ -621,7 +612,8 @@
         if (navigator.vibrate) navigator.vibrate(type === "call" ? [250, 150, 250] : 60);
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = "sine"; osc.frequency.setValueAtTime(type === "call" ? 660 : 520, audioCtx.currentTime);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(type === "call" ? 660 : 520, audioCtx.currentTime);
         gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (type === "call" ? 0.5 : 0.2));
         osc.connect(gain); gain.connect(audioCtx.destination);
@@ -645,13 +637,25 @@
     }
 
     function setupPwa() {
-      if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
       const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-      if (isStandalone) { $("installHomeBtn").textContent = "✅ Added to Home Screen"; $("installHomeBtn").classList.add("installed"); }
-      window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; });
+      if (isStandalone) {
+        $("installHomeBtn").textContent = "✅ Added to Home Screen";
+        $("installHomeBtn").classList.add("installed");
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
       window.addEventListener("appinstalled", () => {
         deferredInstallPrompt = null;
-        $("installHomeBtn").textContent = "✅ Added to Home Screen"; $("installHomeBtn").classList.add("installed");
+        $("installHomeBtn").textContent = "✅ Added to Home Screen";
+        $("installHomeBtn").classList.add("installed");
         showToast("Thodu home screen lo add ayindhi!");
       });
     }
@@ -661,7 +665,11 @@
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
-        if (choice.outcome === "accepted") { $("installHomeBtn").textContent = "✅ Added to Home Screen"; $("installHomeBtn").classList.add("installed"); }
+        if (choice.outcome === "accepted") {
+          $("installHomeBtn").textContent = "✅ Added to Home Screen";
+          $("installHomeBtn").classList.add("installed");
+          showToast("Thodu home screen lo add ayindhi!");
+        }
         return;
       }
       showToast("Chrome menu (⋮) → Add to Home screen / Install app tap cheyyandi.");
@@ -673,23 +681,31 @@
       toastTimeout = setTimeout(() => bar.classList.remove("show"), 3200);
     }
 
-    function setStatus(type, text) { $("statusDot").className = "dot " + (type === "ok" ? "ok" : type === "err" ? "err" : ""); $("statusText").textContent = text; }
+    function setStatus(type, text) {
+      $("statusDot").className = "dot " + (type === "ok" ? "ok" : type === "err" ? "err" : "");
+      $("statusText").textContent = text;
+    }
 
     function showWelcomeScreen() {
-      $("loginGate").classList.remove("active"); $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.remove("active");
-      $("welcomeScreen").classList.remove("hidden"); $("enterLoginBtn").textContent = state.user ? "Continue to Thodu →" : "Continue to Login →";
-      setBannerVisibility(false); replayWelcomeAnimation();
+      $("loginGate").classList.remove("active"); $("lobbyView").classList.remove("active");
+      $("wallView").classList.remove("active"); $("chatView").classList.remove("active");
+      $("welcomeScreen").classList.remove("hidden");
+      $("enterLoginBtn").textContent = state.user ? "Continue to Thodu →" : "Continue to Login →";
+      setBannerVisibility(false);
+      replayWelcomeAnimation();
     }
 
     function showLoginGate() {
       state.hasSeenWelcomeInSession = true;
-      $("welcomeScreen").classList.add("hidden"); $("loginGate").classList.add("active"); $("lobbyView").classList.remove("active"); $("logoutBtn").style.display = "none";
+      $("welcomeScreen").classList.add("hidden"); $("loginGate").classList.add("active");
+      $("lobbyView").classList.remove("active"); $("logoutBtn").style.display = "none";
       setBannerVisibility(false);
     }
 
     function showLobby() {
       state.hasSeenWelcomeInSession = true;
-      $("welcomeScreen").classList.add("hidden"); $("loginGate").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.remove("active");
+      $("welcomeScreen").classList.add("hidden"); $("loginGate").classList.remove("active");
+      $("wallView").classList.remove("active"); $("chatView").classList.remove("active");
       $("lobbyView").classList.add("active"); $("logoutBtn").style.display = "inline-block";
       setBannerVisibility(true);
     }
@@ -737,19 +753,28 @@
           $("authStateInfo").textContent = user.isAnonymous ? `Guest: ${state.nickname}` : user.email;
           setStatus("ok", "Connected"); updateUI(); startPresenceTracking();
           if (!state.hasSeenWelcomeInSession) showWelcomeScreen(); else showLobby();
-        } else { state.user = null; showWelcomeScreen(); }
+        } else {
+          state.user = null; showWelcomeScreen();
+        }
       });
+    }
+
+    function clearMatchNudge() {
+      if (matchNudgeTimer) { clearTimeout(matchNudgeTimer); matchNudgeTimer = null; }
+      $("startAiMatchBtn").classList.remove("nudge");
+      $("joinCommonRoomBtn").classList.remove("nudge");
     }
 
     async function cancelAutoMatch(keepQueueDoc = false) {
       state.isMatching = false;
-      if (matchFallbackTimer) { clearTimeout(matchFallbackTimer); matchFallbackTimer = null; }
-      $("fallbackLoungeBtn").style.display = "none";
-      $("fallbackAiBtn").style.display = "none";
+      clearMatchNudge();
       $("matchingBox").classList.remove("active");
-      $("startChatBtn").style.display = "block"; $("backupRow").style.display = "grid";
+      $("startChatBtn").style.display = "block";
+      $("backupRow").style.display = "grid";
       if (state.unsubQueue) { state.unsubQueue(); state.unsubQueue = null; }
-      if (!keepQueueDoc && db && state.user) { try { await deleteDoc(doc(db, "match_queue", state.user.uid)); } catch {} }
+      if (!keepQueueDoc && db && state.user) {
+        try { await deleteDoc(doc(db, "match_queue", state.user.uid)); } catch {}
+      }
     }
 
     async function handleConnectClick() {
@@ -758,22 +783,21 @@
       if (manualRoom) return enterRoom(manualRoom, `Private: ${manualRoom}`);
 
       state.isMatching = true;
-      $("fallbackLoungeBtn").style.display = "none";
-      $("fallbackAiBtn").style.display = "none";
-      $("startChatBtn").style.display = "none"; $("backupRow").style.display = "none";
+      clearMatchNudge();
+      $("startChatBtn").style.display = "none";
+      $("backupRow").style.display = "none";
       $("matchingBox").classList.add("active");
       const targetRole = state.role === "Seeker" ? "Listener" : "Seeker";
       $("matchingTitle").textContent = state.role === "Seeker" ? "🔍 Searching for an online Listener..." : "🔍 Searching for a Seeker...";
-      $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo ${targetRole} online vaste ventane pair avtharu...`;
+      $("matchingSub").textContent = `${LANG_DATA[state.lang].name} lo active peer kosam chusthunnam...`;
 
-      // Show fallback options after 10s so user is never stuck
-      matchFallbackTimer = setTimeout(() => {
+      matchNudgeTimer = setTimeout(() => {
         if (!state.isMatching) return;
-        $("matchingTitle").textContent = "⏳ Opposite user inka Connect nokkaledhu";
-        $("matchingSub").textContent = "Wait cheyyachu, leda Open Lounge / AI Thodu try cheyyandi:";
-        $("fallbackLoungeBtn").style.display = "inline-block";
-        $("fallbackAiBtn").style.display = "inline-block";
-      }, 10000);
+        $("matchingTitle").textContent = "💡 Inka peer dorakaledha? Instant options ready!";
+        $("matchingSub").textContent = "💚 AI Thodu tho ventane matladachu or 🌐 Open Lounge loki vellochu.";
+        $("startAiMatchBtn").classList.add("nudge");
+        $("joinCommonRoomBtn").classList.add("nudge");
+      }, 12000);
 
       const myQueueRef = doc(db, "match_queue", state.user.uid);
       try {
@@ -789,56 +813,69 @@
       if (state.unsubQueue) state.unsubQueue();
       state.unsubQueue = onSnapshot(collection(db, "match_queue"), async (snap) => {
         if (!state.isMatching) return;
+        let preferred = null, fallback = null;
         const now = Date.now();
-        let peer = null;
         snap.forEach((d) => {
           const data = d.data();
-          if (
-            data.uid &&
-            data.uid !== state.user.uid &&
-            data.status === "waiting" &&
-            data.lang === state.lang &&
-            data.role === targetRole &&
-            now - (data.updatedAt || 0) < 180000
-          ) {
-            peer = data;
+          if (data.uid && data.uid !== state.user.uid && data.status === "waiting" && data.lang === state.lang && now - (data.updatedAt || 0) < 180000) {
+            if (!fallback) fallback = data;
+            if (data.role === targetRole) preferred = data;
           }
         });
-        if (peer) {
-          const sharedRoom = "pair_" + [state.user.uid, peer.uid].sort().join("_");
-          await updateDoc(myQueueRef, { status: "matched", room: sharedRoom, updatedAt: Date.now() }).catch(() => {});
-          setTimeout(() => { if (db && state.user) deleteDoc(myQueueRef).catch(() => {}); }, 8000);
+        const candidate = preferred || fallback;
+        if (candidate) {
+          const sharedRoom = "pair_" + [state.user.uid, candidate.uid].sort().join("_");
+          setTimeout(() => { if (db && state.user) deleteDoc(doc(db, "match_queue", state.user.uid)).catch(() => {}); }, 4000);
           await cancelAutoMatch(true);
-          enterRoom(sharedRoom, peer.nickname || targetRole);
+          enterRoom(sharedRoom, candidate.nickname || "Peer");
         }
       });
     }
 
     function formatDuration(sec) { return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`; }
     function startCallTimer() { stopCallTimer(); callSeconds = 0; callTimer = setInterval(() => { callSeconds++; $("callPeerTimer").textContent = formatDuration(callSeconds); }, 1000); }
-    function stopCallTimer() { if (callTimer) clearInterval(callTimer); callTimer = null; if (callTimeout) { clearTimeout(callTimeout); callTimeout = null; } }
+    function stopCallTimer() { if (callTimer) clearInterval(callTimer); callTimer = null; }
 
     function showFullCallScreen(mode, name, sub, incomingData = null) {
       $("callFullscreen").classList.add("active");
-      $("callPeerName").textContent = name || state.activePeerLabel || "Peer";
+      $("callPeerName").textContent = name || "Peer";
       $("callPeerTimer").textContent = sub;
       const grid = $("callControlsGrid");
       if (mode === "incoming") {
         playChime("call");
-        grid.innerHTML = `<div class="phone-btn-wrap"><button class="phone-btn end-btn" id="rejectCallBtn">✖</button><span>Decline</span></div><div class="phone-btn-wrap"><button class="phone-btn accept-btn" id="acceptCallBtn">📞</button><span>Accept</span></div>`;
+        grid.innerHTML = `
+          <div class="phone-btn-wrap"><button class="phone-btn end-btn" id="rejectCallBtn">✖</button><span>Decline</span></div>
+          <div class="phone-btn-wrap"><button class="phone-btn accept-btn" id="acceptCallBtn">📞</button><span>Accept</span></div>
+        `;
         $("acceptCallBtn").onclick = () => answerVoiceCall(incomingData);
         $("rejectCallBtn").onclick = () => hangupVoiceCall(true);
       } else {
-        grid.innerHTML = `<div class="phone-btn-wrap"><button class="phone-btn ${isMuted ? "active-state" : ""}" id="muteCallBtn">${isMuted ? "🔇" : "🎤"}</button><span>${isMuted ? "Unmute" : "Mute"}</span></div><div class="phone-btn-wrap"><button class="phone-btn end-btn" id="endCallBtn">📵</button><span>End</span></div><div class="phone-btn-wrap"><button class="phone-btn ${isSpeakerOn ? "active-state" : ""}" id="speakerCallBtn">🔊</button><span>Speaker</span></div>`;
+        grid.innerHTML = `
+          <div class="phone-btn-wrap"><button class="phone-btn ${isMuted ? "active-state" : ""}" id="muteCallBtn">${isMuted ? "🔇" : "🎤"}</button><span>${isMuted ? "Unmute" : "Mute"}</span></div>
+          <div class="phone-btn-wrap"><button class="phone-btn end-btn" id="endCallBtn">📵</button><span>End</span></div>
+          <div class="phone-btn-wrap"><button class="phone-btn ${isSpeakerOn ? "active-state" : ""}" id="speakerCallBtn">🔊</button><span>Speaker</span></div>
+        `;
         $("muteCallBtn").onclick = () => {
-          if (!localStream) return; isMuted = !isMuted;
+          if (!localStream) return;
+          isMuted = !isMuted;
           localStream.getAudioTracks().forEach((t) => (t.enabled = !isMuted));
-          $("muteCallBtn").classList.toggle("active-state", isMuted); $("muteCallBtn").textContent = isMuted ? "🔇" : "🎤";
+          $("muteCallBtn").classList.toggle("active-state", isMuted);
+          $("muteCallBtn").textContent = isMuted ? "🔇" : "🎤";
+          $("muteCallBtn").nextElementSibling.textContent = isMuted ? "Unmute" : "Mute";
         };
         $("speakerCallBtn").onclick = async () => {
-          isSpeakerOn = !isSpeakerOn; const aud = $("remoteAudio"); aud.volume = isSpeakerOn ? 1.0 : 0.7;
+          isSpeakerOn = !isSpeakerOn;
+          const aud = $("remoteAudio");
+          aud.volume = isSpeakerOn ? 1.0 : 0.7;
           $("speakerCallBtn").classList.toggle("active-state", isSpeakerOn);
-          showToast(isSpeakerOn ? "Speaker mode ON 🔊" : "Normal volume");
+          if (typeof aud.setSinkId === "function" && navigator.mediaDevices?.enumerateDevices) {
+            try {
+              const devices = await navigator.mediaDevices.enumerateDevices();
+              const speaker = devices.find((d) => d.kind === "audiooutput" && /speaker/i.test(d.label));
+              if (speaker && isSpeakerOn) await aud.setSinkId(speaker.deviceId);
+            } catch {}
+          }
+          showToast(isSpeakerOn ? "Speaker mode ON 🔊" : "Normal earpiece volume");
         };
         $("endCallBtn").onclick = () => hangupVoiceCall(true);
       }
@@ -849,7 +886,8 @@
       if (state.unsubCandidates) { state.unsubCandidates(); state.unsubCandidates = null; }
       if (pc) { try { pc.close(); } catch {} pc = null; }
       if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
-      isMuted = false; isSpeakerOn = false; $("remoteAudio").srcObject = null; $("callFullscreen").classList.remove("active");
+      isMuted = false; isSpeakerOn = false; $("remoteAudio").srcObject = null;
+      $("callFullscreen").classList.remove("active");
     }
 
     async function setupPeerConnection(callDocRef, localCol, remoteCol) {
@@ -861,11 +899,7 @@
       pc.onicecandidate = (e) => { if (e.candidate) addDoc(collection(callDocRef, localCol), e.candidate.toJSON()).catch(() => {}); };
       pc.onconnectionstatechange = () => {
         if (!pc) return;
-        if (pc.connectionState === "connected") {
-          if (callTimeout) { clearTimeout(callTimeout); callTimeout = null; }
-          $("callPeerTimer").textContent = "00:00";
-          startCallTimer();
-        }
+        if (pc.connectionState === "connected") { $("callPeerTimer").textContent = "00:00"; startCallTimer(); }
         else if (["disconnected", "failed", "closed"].includes(pc.connectionState)) hangupVoiceCall(true);
       };
       state.unsubCandidates = onSnapshot(collection(callDocRef, remoteCol), (snap) => {
@@ -877,13 +911,7 @@
       if (!db || !state.user || !state.activeRoom || state.isAiMode) return;
       try {
         const ref = doc(db, "rooms", state.activeRoom, "calls", "active");
-        showFullCallScreen("outgoing", state.activePeerLabel, "Ringing...");
-        callTimeout = setTimeout(() => {
-          if ($("callFullscreen").classList.contains("active") && !callTimer) {
-            hangupVoiceCall(true);
-            showToast("Peer answer cheyyaledhu. Try again.");
-          }
-        }, 30000);
+        showFullCallScreen("outgoing", "Calling Peer...", "Ringing...");
         await setupPeerConnection(ref, "callerCandidates", "calleeCandidates");
         const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
         await setDoc(ref, { status: "ringing", callerUid: state.user.uid, callerName: state.nickname, offer: { type: offer.type, sdp: offer.sdp }, createdAt: serverTimestamp() });
@@ -902,7 +930,8 @@
     }
 
     async function hangupVoiceCall(updateRemote = true) {
-      const room = state.activeRoom, wasAi = state.isAiMode; resetCallUI();
+      const room = state.activeRoom, wasAi = state.isAiMode;
+      resetCallUI();
       if (updateRemote && !wasAi && db && room) { try { await setDoc(doc(db, "rooms", room, "calls", "active"), { status: "ended", endedAt: serverTimestamp() }); } catch {} }
     }
 
@@ -920,7 +949,7 @@
     function escapeHtml(s) { return s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
 
     function enterRoom(roomId, label) {
-      state.isAiMode = false; state.activeRoom = roomId; state.activePeerLabel = label || "Peer";
+      state.isAiMode = false; state.activeRoom = roomId;
       $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.add("active");
       $("activeRoomTitle").textContent = `${label} • ${state.mood}`; $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
       $("startCallBtn").style.display = "inline-flex"; setBannerVisibility(true); listenForRoomCalls(roomId);
@@ -944,12 +973,14 @@
     async function enterAiRoom() {
       await cancelAutoMatch(false);
       state.isAiMode = true; $("lobbyView").classList.remove("active"); $("chatView").classList.add("active");
-      $("activeRoomTitle").textContent = `AI Thodu • ${state.mood}`; $("startCallBtn").style.display = "none"; setBannerVisibility(true);
+      $("activeRoomTitle").textContent = `AI Thodu • ${state.mood}`; $("startCallBtn").style.display = "none";
+      setBannerVisibility(true);
       $("messagesArea").innerHTML = `<div class="msg-wrap ai"><div class="msg-bubble ai">Hi ${escapeHtml(state.nickname)}! 💚 Nenu mee 24/7 AI Thodu. Em jarigindho share cheyyandi.</div></div>`;
     }
 
     function openCareWall() {
-      $("lobbyView").classList.remove("active"); $("wallView").classList.add("active"); setBannerVisibility(true);
+      $("lobbyView").classList.remove("active"); $("wallView").classList.add("active");
+      setBannerVisibility(true);
       if (state.unsubWall) state.unsubWall();
       state.unsubWall = onSnapshot(query(collection(db, "care_wall"), limit(50)), (snap) => {
         const list = $("wallList"); list.innerHTML = "";
@@ -971,8 +1002,8 @@
     $("switchRoleBtn").onclick = () => { state.role = state.role === "Seeker" ? "Listener" : "Seeker"; updateUI(); };
     $("startChatBtn").onclick = handleConnectClick;
     $("cancelMatchBtn").onclick = () => cancelAutoMatch(false);
-    $("fallbackLoungeBtn").onclick = async () => { await cancelAutoMatch(false); enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge"); };
-    $("fallbackAiBtn").onclick = enterAiRoom;
+    $("startAiMatchBtn").onclick = enterAiRoom;
+    $("joinCommonRoomBtn").onclick = async () => { await cancelAutoMatch(false); enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge"); };
     $("directAiBtn").onclick = enterAiRoom;
     $("directLoungeBtn").onclick = () => enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge");
     $("startCallBtn").onclick = startVoiceCall;
@@ -986,7 +1017,10 @@
     $("startBreathBtn").onclick = () => { let i = 0; clearInterval(breathInterval); breathInterval = setInterval(() => { const p = ["Inhale (4s)", "Hold (4s)", "Exhale (4s)"][i % 3]; $("breathCircle").textContent = p; $("breathCircle").classList.toggle("expand", i % 3 !== 2); i++; }, 4000); };
     $("openWallBtn").onclick = openCareWall;
     $("closeWallBtn").onclick = () => { if (state.unsubWall) state.unsubWall(); showLobby(); };
-    $("wallForm").onsubmit = async (e) => { e.preventDefault(); const text = $("wallInput").value.trim(); if (!text || !db || !state.user) return; $("wallInput").value = ""; await addDoc(collection(db, "care_wall"), { text, mood: state.mood, hugs: 0, clientTs: Date.now() }); };
+    $("wallForm").onsubmit = async (e) => {
+      e.preventDefault(); const text = $("wallInput").value.trim(); if (!text || !db || !state.user) return; $("wallInput").value = "";
+      await addDoc(collection(db, "care_wall"), { text, mood: state.mood, hugs: 0, clientTs: Date.now() });
+    };
     document.querySelectorAll(".rate-btn").forEach((btn) => btn.onclick = () => { $("feedbackModal").classList.remove("open"); showToast("Thank you for sharing! 💚"); });
     $("skipFeedbackBtn").onclick = () => $("feedbackModal").classList.remove("open");
     $("openSosBtn").onclick = () => $("sosModal").classList.add("open");
@@ -995,8 +1029,16 @@
     $("closeSafetyBtn").onclick = () => $("safetyDrawer").classList.remove("open");
     $("toggleAccountBtn").onclick = () => $("accountDrawer").classList.toggle("open");
     $("closeAccountBtn").onclick = () => $("accountDrawer").classList.remove("open");
-    $("saveNameBtn").onclick = async () => { const val = $("displayNameInput").value.trim(); if (!val) return showToast("Nickname empty ga undakudadhu!"); state.nickname = val; localStorage.setItem("thodu_nick", val); if (auth?.currentUser) { try { await updateProfile(auth.currentUser, { displayName: val }); } catch {} } updateUI(); $("accountDrawer").classList.remove("open"); showToast(`Saved: ${val}`); };
-    $("reportBtn").onclick = async () => { if (db && state.user && state.activeRoom && !state.isAiMode) { try { await addDoc(collection(db, "reports"), { room: state.activeRoom, reporter: state.user.uid, ts: Date.now() }); } catch {} } await hangupVoiceCall(true); showLobby(); showToast("Reported & left room safely. 🛡️"); };
+    $("saveNameBtn").onclick = async () => {
+      const val = $("displayNameInput").value.trim(); if (!val) return showToast("Nickname empty ga undakudadhu!");
+      state.nickname = val; localStorage.setItem("thodu_nick", val);
+      if (auth?.currentUser) { try { await updateProfile(auth.currentUser, { displayName: val }); } catch {} }
+      updateUI(); $("accountDrawer").classList.remove("open"); showToast(`Saved: ${val}`);
+    };
+    $("reportBtn").onclick = async () => {
+      if (db && state.user && state.activeRoom && !state.isAiMode) { try { await addDoc(collection(db, "reports"), { room: state.activeRoom, reporter: state.user.uid, ts: Date.now() }); } catch {} }
+      await hangupVoiceCall(true); showLobby(); showToast("Reported & left room safely. 🛡️");
+    };
     document.querySelectorAll(".q-chip").forEach((ch) => ch.onclick = () => { $("messageInput").value = ch.textContent; $("messageInput").focus(); });
 
     $("messageForm").onsubmit = async (e) => {
@@ -1009,9 +1051,20 @@
       await addDoc(collection(db, "rooms", state.activeRoom, "messages"), { text, sender: state.nickname, role: state.role, uid: state.user.uid, clientTs: Date.now(), createdAt: serverTimestamp() });
     };
 
-    $("gateGuestBtn").onclick = async () => { const nick = $("gateNickInput").value.trim(); if (!nick) return showToast("Nickname enter cheyyandi mama!"); state.nickname = nick; localStorage.setItem("thodu_nick", nick); await signInAnonymously(auth); };
-    $("emailLoginBtn").onclick = async () => { const email = $("emailInput").value.trim(), pass = $("passwordInput").value; if (!email || !pass) return showToast("Email & password enter cheyyandi."); state.nickname = email.split("@")[0]; localStorage.setItem("thodu_nick", state.nickname); await signInWithEmailAndPassword(auth, email, pass); };
-    $("emailSignupBtn").onclick = async () => { const email = $("emailInput").value.trim(), pass = $("passwordInput").value; if (!email || pass.length < 6) return showToast("Valid email & 6+ char password enter cheyyandi."); state.nickname = email.split("@")[0]; localStorage.setItem("thodu_nick", state.nickname); await createUserWithEmailAndPassword(auth, email, pass); };
+    $("gateGuestBtn").onclick = async () => {
+      const nick = $("gateNickInput").value.trim(); if (!nick) return showToast("Nickname enter cheyyandi mama!");
+      state.nickname = nick; localStorage.setItem("thodu_nick", nick); await signInAnonymously(auth);
+    };
+    $("emailLoginBtn").onclick = async () => {
+      const email = $("emailInput").value.trim(), pass = $("passwordInput").value;
+      if (!email || !pass) return showToast("Email & password enter cheyyandi.");
+      state.nickname = email.split("@")[0]; localStorage.setItem("thodu_nick", state.nickname); await signInWithEmailAndPassword(auth, email, pass);
+    };
+    $("emailSignupBtn").onclick = async () => {
+      const email = $("emailInput").value.trim(), pass = $("passwordInput").value;
+      if (!email || pass.length < 6) return showToast("Valid email & 6+ char password enter cheyyandi.");
+      state.nickname = email.split("@")[0]; localStorage.setItem("thodu_nick", state.nickname); await createUserWithEmailAndPassword(auth, email, pass);
+    };
     $("logoutBtn").onclick = async () => { await cancelAutoMatch(false); await hangupVoiceCall(true); localStorage.removeItem("thodu_nick"); await signOut(auth); showWelcomeScreen(); };
 
     checkInAppBrowser(); initTheme(); setupPwa(); initFirebase(FIREBASE_CONFIG);

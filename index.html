@@ -846,6 +846,16 @@
 
     const $ = (id) => document.getElementById(id);
 
+    /* ================= AUTO-BLOCK PHONE / INSTA / LINKS ================= */
+    function hasRestrictedContactInfo(text) {
+      const compactDigits = text.replace(/[^\d]/g, "");
+      if (/(?:\+?\d[\d\s\-().]{7,}\d)/.test(text) || compactDigits.length >= 10) return true;
+      if (/(^|\s)@[a-zA-Z0-9._]{2,}/.test(text)) return true;
+      if (/\b(insta|instagram|ig|snap|snapchat|telegram|whatsapp|wa\.me|t\.me|fb|facebook)\b/i.test(text)) return true;
+      if (/(https?:\/\/|www\.|\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b|\b[a-z0-9-]+\.(com|in|net|org|co|io|me|link)\b)/i.test(text)) return true;
+      return false;
+    }
+
     function pushChatBackGuard() {
       if (state.chatGuardPushed) return;
       try { history.pushState({ thoduChatGuard: true }, ""); state.chatGuardPushed = true; } catch {}
@@ -1163,7 +1173,12 @@
     $("installHomeBtn").onclick = handleInstallClick; $("closeInstallBtn").onclick = () => $("installModal").classList.remove("open");
     $("openBreathLobbyBtn").onclick = () => $("breathModal").classList.add("open"); $("openBreathChatBtn").onclick = () => $("breathModal").classList.add("open"); $("startBreathBtn").onclick = startBreathing; $("closeBreathBtn").onclick = () => { stopBreathing(); $("breathModal").classList.remove("open"); };
     $("openWallBtn").onclick = openCareWall; $("closeWallBtn").onclick = () => { if (state.unsubWall) state.unsubWall(); showLobby(); };
-    $("wallForm").onsubmit = async (e) => { e.preventDefault(); const text = $("wallInput").value.trim(); if (!text || !db || !state.user) return; $("wallInput").value = ""; try { await addDoc(collection(db, "care_wall"), { text, mood: state.mood, hugs: 0, clientTs: Date.now() }); showToast("Shared anonymously on Care Wall! 💚"); } catch (err) { showToast("Post failed: " + err.message); } };
+    $("wallForm").onsubmit = async (e) => {
+      e.preventDefault(); const text = $("wallInput").value.trim(); if (!text || !db || !state.user) return;
+      if (hasRestrictedContactInfo(text)) { showToast("⚠️ Phone number, Insta ID, or links share cheyyadam allowed kaadhu!"); return; }
+      $("wallInput").value = "";
+      try { await addDoc(collection(db, "care_wall"), { text, mood: state.mood, hugs: 0, clientTs: Date.now() }); showToast("Shared anonymously on Care Wall! 💚"); } catch (err) { showToast("Post failed: " + err.message); }
+    };
     document.querySelectorAll(".q-chip").forEach((chip) => chip.onclick = () => { $("messageInput").value = chip.textContent; $("messageInput").focus(); });
     $("messageInput").addEventListener("input", () => { if (state.isAiMode || !db || !state.user || !state.activeRoom || typingTimeout) return; setDoc(doc(db, "rooms", state.activeRoom, "typing", state.user.uid), { uid: state.user.uid, name: state.nickname, ts: Date.now() }).catch(() => {}); typingTimeout = setTimeout(() => { typingTimeout = null; }, 2000); });
 
@@ -1180,7 +1195,13 @@
     $("skipFeedbackBtn").onclick = () => $("feedbackModal").classList.remove("open");
 
     $("messageForm").onsubmit = async (e) => {
-      e.preventDefault(); const input = $("messageInput"), text = input.value.trim(); if (!text) return; input.value = "";
+      e.preventDefault(); const input = $("messageInput"), text = input.value.trim(); if (!text) return;
+      if (!state.isAiMode && hasRestrictedContactInfo(text)) {
+        input.value = "";
+        showToast("⚠️ Safety Alert: Phone number, Insta ID, or links block ayyayi!");
+        return;
+      }
+      input.value = "";
       if (state.isAiMode) { appendLocalBubble(state.nickname, state.role, text, true, false); setTimeout(() => { if (state.isAiMode) appendLocalBubble("AI Thodu", "24/7 Companion", generateAiReply(text), false, true); }, 650); return; }
       if (!db || !state.user || !state.activeRoom) return;
       try { await addDoc(collection(db, "rooms", state.activeRoom, "messages"), { text, sender: state.nickname, role: state.role, mood: state.mood, uid: state.user.uid, clientTs: Date.now(), reactions: {}, createdAt: serverTimestamp() }); } catch (err) { showToast("Send failed: " + err.message); }

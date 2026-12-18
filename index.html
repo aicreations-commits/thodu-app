@@ -253,43 +253,19 @@
     .sparkle-dot.s2 { animation-delay: 0.45s; }
     .sparkle-dot.s3 { animation-delay: 0.9s; }
 
-    @keyframes strokeDraw {
-      to { stroke-dashoffset: 0; }
-    }
+    @keyframes strokeDraw { to { stroke-dashoffset: 0; } }
     @keyframes logoVideoEnter {
       0% { opacity: 0; transform: scale(0.68) translateY(12px); }
       65% { opacity: 1; transform: scale(1.04) translateY(-2px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-    @keyframes auraReveal {
-      0% { opacity: 0; transform: scale(0.4); }
-      100% { opacity: 1; transform: scale(1.15); }
-    }
-    @keyframes auraPulse {
-      0%, 100% { opacity: 0.85; transform: scale(1.12); }
-      50% { opacity: 1; transform: scale(1.24); }
-    }
-    @keyframes ringExpand {
-      0% { opacity: 0; transform: scale(0.55); }
-      60% { opacity: 0.8; }
-      100% { opacity: 0.25; transform: scale(1.38); }
-    }
-    @keyframes ringBreathe {
-      0%, 100% { opacity: 0.22; transform: scale(1.32); }
-      50% { opacity: 0.55; transform: scale(1.44); }
-    }
-    @keyframes sparklePop {
-      0%, 100% { opacity: 0.25; transform: scale(0.7); }
-      50% { opacity: 1; transform: scale(1.25); }
-    }
-    @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-    @keyframes textRevealUp {
-      0% { opacity: 0; transform: translateY(10px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes auraReveal { 0% { opacity: 0; transform: scale(0.4); } 100% { opacity: 1; transform: scale(1.15); } }
+    @keyframes auraPulse { 0%, 100% { opacity: 0.85; transform: scale(1.12); } 50% { opacity: 1; transform: scale(1.24); } }
+    @keyframes ringExpand { 0% { opacity: 0; transform: scale(0.55); } 60% { opacity: 0.8; } 100% { opacity: 0.25; transform: scale(1.38); } }
+    @keyframes ringBreathe { 0%, 100% { opacity: 0.22; transform: scale(1.32); } 50% { opacity: 0.55; transform: scale(1.44); } }
+    @keyframes sparklePop { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.25); } }
+    @keyframes gentleFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+    @keyframes textRevealUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
 
     .anim-step-1 { animation: textRevealUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both; }
     .anim-step-2 { animation: textRevealUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.72s both; }
@@ -297,66 +273,13 @@
     .anim-step-4 { animation: textRevealUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.04s both; }
     .anim-step-5 { animation: textRevealUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.18s both; }
 
-    .welcome-kicker {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--primary);
-      letter-spacing: 0.2px;
-      margin-top: 2px;
-    }
-    .welcome-brand-en {
-      font-size: 34px;
-      font-weight: 900;
-      color: var(--primary);
-      line-height: 1.05;
-      letter-spacing: -0.5px;
-    }
-    .welcome-brand-te {
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--primary);
-      line-height: 1.15;
-      margin-bottom: 3px;
-    }
-    .welcome-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.45;
-      max-width: 300px;
-      margin-bottom: 5px;
-    }
-    .welcome-install-badge {
-      background: var(--accent-soft);
-      border: 1px solid #cce3dc;
-      color: var(--accent-text);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-    .welcome-cta {
-      width: 100%;
-      max-width: 310px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 14px;
-      padding: 14px 18px;
-      font-size: 14.5px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(20, 61, 51, 0.16);
-    }
-    .replay-intro-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 2px;
-      text-decoration: underline;
-    }
+    .welcome-kicker { font-size: 15.5px; font-weight: 800; color: var(--primary); letter-spacing: 0.2px; margin-top: 2px; }
+    .welcome-brand-en { font-size: 34px; font-weight: 900; color: var(--primary); line-height: 1.05; letter-spacing: -0.5px; }
+    .welcome-brand-te { font-size: 26px; font-weight: 800; color: var(--primary); line-height: 1.15; margin-bottom: 3px; }
+    .welcome-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; max-width: 300px; margin-bottom: 5px; }
+    .welcome-install-badge { background: var(--accent-soft); border: 1px solid #cce3dc; color: var(--accent-text); padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+    .welcome-cta { width: 100%; max-width: 310px; background: var(--primary); color: #fff; border: none; border-radius: 14px; padding: 14px 18px; font-size: 14.5px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(20, 61, 51, 0.16); }
+    .replay-intro-btn { background: none; border: none; color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; margin-top: 2px; text-decoration: underline; }
 
     /* 1. Login Gate Screen */
     .login-gate { display: none; flex-direction: column; gap: 12px; flex: 1; justify-content: center; }
@@ -376,69 +299,34 @@
     .role-badge { background: var(--accent-soft); color: var(--accent-text); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
     .role-badge.listener { background: #fef3c7; color: #92400e; }
     .switch-role-btn { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
-
-    .listener-note {
-      display: none; background: #fffbeb; border: 1px solid #fde68a; color: #78350f;
-      border-radius: 12px; padding: 8px 12px; font-size: 11.5px; font-weight: 700; line-height: 1.35;
-    }
+    .listener-note { display: none; background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 12px; padding: 8px 12px; font-size: 11.5px; font-weight: 700; line-height: 1.35; }
     .listener-note.show { display: block; }
-
     .section-box { border: 1px solid var(--border); border-radius: 18px; padding: 12px; background: var(--card-white); }
     .section-title { font-size: 13.5px; font-weight: 800; margin-bottom: 9px; color: var(--text); }
     .mood-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .mood-card {
-      border: 1.5px solid var(--border); background: var(--card); border-radius: 14px; padding: 10px 8px;
-      display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left;
-    }
+    .mood-card { border: 1.5px solid var(--border); background: var(--card); border-radius: 14px; padding: 10px 8px; display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; }
     .mood-card .emoji { font-size: 18px; flex-shrink: 0; }
     .mood-card .label-main { font-size: 12px; font-weight: 800; color: var(--text); display: block; line-height: 1.2; }
     .mood-card .label-sub { font-size: 10.5px; color: var(--muted); display: block; }
     .mood-card.active { background: var(--heavy-bg); border-color: var(--heavy-border); }
-
     .lang-box { background: var(--accent-soft); border-radius: 14px; padding: 9px 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .lang-box-label { font-size: 10px; font-weight: 800; letter-spacing: 0.5px; color: var(--muted); text-transform: uppercase; }
     .lang-box-val { font-size: 13.5px; font-weight: 800; color: var(--primary); margin-top: 1px; }
     .lang-hint { font-size: 11px; color: var(--muted); font-weight: 600; }
-
     .room-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card-white); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; }
     .room-box span { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
     .room-box input { border: none; background: transparent; font-size: 12.5px; font-weight: 800; color: var(--primary); width: 100%; text-align: right; outline: none; }
-
     .connect-cta { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 14px; padding: 13px 16px; font-size: 14px; font-weight: 800; cursor: pointer; }
-
     .backup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .backup-btn {
-      background: var(--card-white); border: 1.5px solid var(--border); color: var(--primary);
-      border-radius: 12px; padding: 9px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center;
-    }
+    .backup-btn { background: var(--card-white); border: 1.5px solid var(--border); color: var(--primary); border-radius: 12px; padding: 9px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center; }
     .backup-btn.ai { background: #fdf3ee; border-color: #eab99f; color: #9a4419; }
     .backup-btn.calm { background: #eef7f5; border-color: #b7dbd1; color: #145344; }
     .backup-btn.wall { background: #f8f5ff; border-color: #d6c8f5; color: #4c2d8a; }
     .backup-btn.share { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
-    .install-home-btn {
-      grid-column: span 2;
-      background: #143d33;
-      color: #ffffff;
-      border: none;
-      border-radius: 13px;
-      padding: 11px 12px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(20, 61, 51, 0.14);
-    }
-    .install-home-btn.installed {
-      background: #ecfdf5;
-      color: #065f46;
-      border: 1px solid #a7f3d0;
-      box-shadow: none;
-    }
+    .install-home-btn { grid-column: span 2; background: #143d33; color: #ffffff; border: none; border-radius: 13px; padding: 11px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(20, 61, 51, 0.14); }
+    .install-home-btn.installed { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; box-shadow: none; }
     .backup-btn.nudge { box-shadow: 0 0 0 2px #f59e0b; }
-
-    .matching-box {
-      display: none; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 16px;
-      padding: 13px; text-align: center; flex-direction: column; gap: 8px;
-    }
+    .matching-box { display: none; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 16px; padding: 13px; text-align: center; flex-direction: column; gap: 8px; }
     .matching-box.active { display: flex; }
     .matching-title { font-size: 13px; font-weight: 800; color: #92400e; }
     .matching-sub { font-size: 11.5px; color: #78350f; line-height: 1.4; }
@@ -460,12 +348,10 @@
     /* 4. Live Chat & Full-Screen Voice Call View */
     .chat-view { display: none; flex-direction: column; flex: 1; min-height: 360px; }
     .chat-view.active { display: flex; }
-
     .chat-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 5px; background: var(--accent-soft); padding: 9px 10px; border-radius: 12px; margin-bottom: 6px; }
     .chat-room-info { font-size: 12px; font-weight: 800; color: var(--primary); }
     .chat-room-sub { font-size: 10.5px; color: var(--accent-text); }
     .chat-header-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-
     .call-btn { background: var(--green); color: #fff; border: none; border-radius: 8px; padding: 6px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
     .call-btn:disabled { opacity: 0.55; }
     .mini-tool-btn { background: #fff; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 5px 7px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
@@ -474,75 +360,16 @@
     .leave-btn { background: #fff; border: 1px solid var(--border); color: var(--danger); border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
 
     /* Full-Screen Voice Call Overlay */
-    .call-panel {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: linear-gradient(165deg, #143d33 0%, #0b241e 65%, #163a30 100%);
-      color: #fff;
-      padding: 36px 24px 44px;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-    }
+    .call-panel { display: none; position: fixed; inset: 0; z-index: 90; background: linear-gradient(165deg, #143d33 0%, #0b241e 65%, #163a30 100%); color: #fff; padding: 36px 24px 44px; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
     .call-panel.active { display: flex; }
-    .call-panel.ringing {
-      background: linear-gradient(165deg, #1e3a8a 0%, #0f172a 75%);
-    }
-    .call-top-badge {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-    }
-    .call-center-info {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .call-avatar-ring {
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.12);
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 46px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-      margin-bottom: 6px;
-    }
+    .call-panel.ringing { background: linear-gradient(165deg, #1e3a8a 0%, #0f172a 75%); }
+    .call-top-badge { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2); padding: 6px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px; }
+    .call-center-info { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .call-avatar-ring { width: 112px; height: 112px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); border: 2px solid rgba(255, 255, 255, 0.35); display: flex; align-items: center; justify-content: center; font-size: 46px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28); margin-bottom: 6px; }
     .call-status-title { font-size: 24px; font-weight: 900; letter-spacing: -0.3px; }
     .call-status-sub { font-size: 14px; opacity: 0.88; font-weight: 700; }
-    .call-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      width: 100%;
-      max-width: 380px;
-    }
-    .c-ctrl {
-      border: none;
-      border-radius: 18px;
-      padding: 15px 18px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-width: 104px;
-    }
+    .call-controls { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; width: 100%; max-width: 380px; }
+    .c-ctrl { border: none; border-radius: 18px; padding: 15px 18px; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 104px; }
     .c-accept { background: #22c55e; color: #fff; min-width: 132px; }
     .c-mute { background: rgba(255,255,255,0.18); color: #fff; }
     .c-mute.muted { background: #f59e0b; color: #111; }
@@ -550,53 +377,36 @@
     .c-speaker.on { background: #0ea5e9; color: #fff; }
     .c-end { background: #ef4444; color: #fff; min-width: 120px; }
 
-    .messages-area {
-      flex: 1;
-      min-height: 220px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 4px 2px 8px;
-    }
+    .messages-area { flex: 1; min-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px 8px; }
     .empty-chat { text-align: center; color: var(--muted); font-size: 12px; padding: 24px 12px; line-height: 1.5; }
     .msg-wrap { display: flex; flex-direction: column; max-width: 85%; }
     .msg-wrap.me { align-self: flex-end; align-items: flex-end; }
     .msg-wrap.other, .msg-wrap.ai { align-self: flex-start; align-items: flex-start; }
-
     .msg-bubble { padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.42; word-wrap: break-word; width: 100%; }
     .msg-bubble.me { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
     .msg-bubble.other { background: var(--card-white); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
     .msg-bubble.ai { background: #fdf6f2; border: 1px solid #ecc6b2; color: var(--text); border-bottom-left-radius: 4px; }
     .msg-meta { font-size: 9.5px; opacity: 0.78; margin-bottom: 3px; display: flex; justify-content: space-between; gap: 8px; }
-
     .reaction-bar { display: flex; gap: 4px; margin-top: 3px; }
-    .react-chip {
-      background: var(--card-white); border: 1px solid var(--border); border-radius: 999px;
-      padding: 1px 6px; font-size: 10.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px;
-    }
+    .react-chip { background: var(--card-white); border: 1px solid var(--border); border-radius: 999px; padding: 1px 6px; font-size: 10.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
     .react-chip.active { background: #ecfdf5; border-color: #6ee7b7; font-weight: 800; }
-
     .typing-bar { font-size: 11px; color: var(--accent-text); font-weight: 700; min-height: 16px; padding: 0 4px 4px; }
-
     .quick-chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 6px; scrollbar-width: none; }
     .quick-chips::-webkit-scrollbar { display: none; }
-    .q-chip {
-      flex-shrink: 0; background: var(--card-white); border: 1px solid var(--border);
-      color: var(--primary); border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-
+    .q-chip { flex-shrink: 0; background: var(--card-white); border: 1px solid var(--border); color: var(--primary); border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .composer { display: flex; gap: 7px; padding-top: 6px; border-top: 1px solid var(--border); }
     .composer input { flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-white); font-size: 13px; outline: none; }
     .composer button { background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 0 15px; font-size: 13px; font-weight: 800; cursor: pointer; }
 
     /* Footer */
-    .footer-bar { border-top: 1px solid var(--border); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; background: var(--card-white); }
+    .footer-bar { border-top: 1px solid var(--border); padding: 10px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; background: var(--card-white); }
+    .footer-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
     .footer-left { color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 5px; }
     .footer-links { display: flex; align-items: center; gap: 12px; }
     .footer-link { background: none; border: none; font-size: 12px; font-weight: 800; cursor: pointer; }
     .footer-link.safety { color: var(--accent-text); }
     .footer-link.logout { color: var(--danger); }
+    .footer-copy { font-size: 10.5px; color: var(--muted); text-align: center; }
 
     /* Modals */
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52); align-items: center; justify-content: center; padding: 16px; z-index: 60; }
@@ -613,19 +423,10 @@
 
     /* Guided Breathing Circle */
     .breath-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 18px 0; }
-    .breath-circle {
-      width: 110px; height: 110px; border-radius: 50%;
-      background: radial-gradient(circle, #a7f3d0 0%, #143d33 100%);
-      display: flex; align-items: center; justify-content: center;
-      color: #fff; font-weight: 800; font-size: 14px;
-      transition: transform 4s ease-in-out;
-    }
+    .breath-circle { width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, #a7f3d0 0%, #143d33 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 14px; transition: transform 4s ease-in-out; }
     .breath-circle.expand { transform: scale(1.42); }
     .rating-row { display: flex; justify-content: center; gap: 10px; }
-    .rate-btn {
-      width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--border);
-      background: var(--card); font-size: 20px; cursor: pointer;
-    }
+    .rate-btn { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--card); font-size: 20px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -910,11 +711,14 @@
 
     <!-- Footer -->
     <div class="footer-bar">
-      <div class="footer-left">🔒 Anonymous & Safe</div>
-      <div class="footer-links">
-        <button class="footer-link safety" id="openSafetyBtn">Safety Code</button>
-        <button class="footer-link logout" id="logoutBtn" style="display:none;">Logout</button>
+      <div class="footer-top">
+        <div class="footer-left">🔒 Anonymous & Safe</div>
+        <div class="footer-links">
+          <button class="footer-link safety" id="openSafetyBtn">Safety Code</button>
+          <button class="footer-link logout" id="logoutBtn" style="display:none;">Logout</button>
+        </div>
       </div>
+      <div class="footer-copy">© 2026 Thodu (తోడు). All rights reserved.</div>
     </div>
   </div>
 
@@ -1020,40 +824,19 @@
       appId: "1:380657407123:web:1b42e26166d4a6c1066966"
     };
 
-    const ICE_SERVERS = {
-      iceServers: [{ urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }]
-    };
-
+    const ICE_SERVERS = { iceServers: [{ urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }] };
     const REACTION_EMOJIS = ["💚", "🙏", "🫂", "👍"];
 
     const LANG_DATA = {
-      te: {
-        name: "తెలుగు (Telugu)", prompt: "ఇప్పుడు మీ మనసు ఎలా ఉంది?",
-        moodHeavy: "బాధగా ఉంది", moodLonely: "ఒంటరిగా ఉంది", moodStressed: "ఒత్తిడిగా ఉంది", moodTalk: "మాట్లాడాలి అంతే",
-        ctaSeeker: "లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →", ctaListener: "లైవ్ తెలుగు Seeker కి తోడుగా జాయిన్ అవ్వండి →",
-        commonRoom: "thodu-telugu-lobby"
-      },
-      en: {
-        name: "English", prompt: "How is your heart feeling right now?",
-        moodHeavy: "Feeling Heavy", moodLonely: "Feeling Lonely", moodStressed: "Feeling Stressed", moodTalk: "Just Want to Talk",
-        ctaSeeker: "Connect with Live English Listener →", ctaListener: "Join as Live English Listener →",
-        commonRoom: "thodu-english-lobby"
-      },
-      hi: {
-        name: "हिंदी (Hindi)", prompt: "अभी आपका मन कैसा महसूस कर रहा है?",
-        moodHeavy: "मन भारी है", moodLonely: "अकेलापन लग रहा है", moodStressed: "तनाव महसूस हो रहा है", moodTalk: "बस बात करनी है",
-        ctaSeeker: "लाइव हिंदी Listener से जुड़ें →", ctaListener: "लाइव हिंदी Seeker की मदद के लिए जुड़ें →",
-        commonRoom: "thodu-hindi-lobby"
-      }
+      te: { name: "తెలుగు (Telugu)", prompt: "ఇప్పుడు మీ మనసు ఎలా ఉంది?", moodHeavy: "బాధగా ఉంది", moodLonely: "ఒంటరిగా ఉంది", moodStressed: "ఒత్తిడిగా ఉంది", moodTalk: "మాట్లాడాలి అంతే", ctaSeeker: "లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →", ctaListener: "లైవ్ తెలుగు Seeker కి తోడుగా జాయిన్ అవ్వండి →", commonRoom: "thodu-telugu-lobby" },
+      en: { name: "English", prompt: "How is your heart feeling right now?", moodHeavy: "Feeling Heavy", moodLonely: "Feeling Lonely", moodStressed: "Feeling Stressed", moodTalk: "Just Want to Talk", ctaSeeker: "Connect with Live English Listener →", ctaListener: "Join as Live English Listener →", commonRoom: "thodu-english-lobby" },
+      hi: { name: "हिंदी (Hindi)", prompt: "अभी आपका मन कैसा महसूस कर रहा है?", moodHeavy: "मन भारी है", moodLonely: "अकेलापन लग रहा है", moodStressed: "तनाव महसूस हो रहा है", moodTalk: "बस बात करनी है", ctaSeeker: "लाइव हिंदी Listener से जुड़ें →", ctaListener: "लाइव हिंदी Seeker की मदद के लिए जुड़ें →", commonRoom: "thodu-hindi-lobby" }
     };
 
     let state = {
-      lang: "te", role: "Seeker", mood: "Heavy",
-      nickname: "",
-      user: null, activeRoom: "", isAiMode: false, aiTurnCount: 0, isMatching: false,
+      lang: "te", role: "Seeker", mood: "Heavy", nickname: "", user: null, activeRoom: "", isAiMode: false, aiTurnCount: 0, isMatching: false,
       hasSeenWelcomeInSession: false, chatGuardPushed: false, bypassBackGuard: false,
-      unsubMessages: null, unsubCall: null, unsubCandidates: null, unsubQueue: null,
-      unsubPresence: null, unsubTyping: null, unsubWall: null, unsubStats: null, unsubMembers: null
+      unsubMessages: null, unsubCall: null, unsubCandidates: null, unsubQueue: null, unsubPresence: null, unsubTyping: null, unsubWall: null, unsubStats: null, unsubMembers: null
     };
 
     let app = null, auth = null, db = null;
@@ -1063,60 +846,25 @@
 
     const $ = (id) => document.getElementById(id);
 
-    /* ================= PHONE BACK GUARD FOR ACTIVE CHAT ================= */
     function pushChatBackGuard() {
       if (state.chatGuardPushed) return;
-      try {
-        history.pushState({ thoduChatGuard: true }, "");
-        state.chatGuardPushed = true;
-      } catch {}
+      try { history.pushState({ thoduChatGuard: true }, ""); state.chatGuardPushed = true; } catch {}
     }
-
-    function clearChatBackGuard() {
-      state.chatGuardPushed = false;
-    }
-
-    function openExitConfirmModal() {
-      $("exitConfirmModal").classList.add("open");
-    }
-
-    function closeExitConfirmModal() {
-      $("exitConfirmModal").classList.remove("open");
-      if ($("chatView").classList.contains("active")) {
-        pushChatBackGuard();
-      }
-    }
+    function clearChatBackGuard() { state.chatGuardPushed = false; }
+    function openExitConfirmModal() { $("exitConfirmModal").classList.add("open"); }
+    function closeExitConfirmModal() { $("exitConfirmModal").classList.remove("open"); if ($("chatView").classList.contains("active")) pushChatBackGuard(); }
 
     window.addEventListener("popstate", () => {
       const inChat = $("chatView").classList.contains("active");
-      if (state.bypassBackGuard) {
-        state.bypassBackGuard = false;
-        clearChatBackGuard();
-        return;
-      }
-      if (inChat) {
-        state.chatGuardPushed = false;
-        pushChatBackGuard();
-        openExitConfirmModal();
-      }
+      if (state.bypassBackGuard) { state.bypassBackGuard = false; clearChatBackGuard(); return; }
+      if (inChat) { state.chatGuardPushed = false; pushChatBackGuard(); openExitConfirmModal(); }
     });
 
-    /* ================= LIVE INSTALL COUNTER (FIRESTORE) ================= */
-    function isRunningStandalone() {
-      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-    }
-
+    function isRunningStandalone() { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }
     async function recordInstallOnce() {
       if (!db || localStorage.getItem("thodu_install_counted") === "1") return;
-      try {
-        localStorage.setItem("thodu_install_counted", "1");
-        await setDoc(doc(db, "app_stats", "global"), {
-          installs: increment(1),
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-      } catch {}
+      try { localStorage.setItem("thodu_install_counted", "1"); await setDoc(doc(db, "app_stats", "global"), { installs: increment(1), updatedAt: serverTimestamp() }, { merge: true }); } catch {}
     }
-
     function startInstallStatsListener() {
       if (!db) return;
       if (state.unsubStats) state.unsubStats();
@@ -1128,59 +876,24 @@
       }, () => {});
     }
 
-    /* ================= REPLAY INTRO ANIMATION ================= */
     function replayWelcomeAnimation() {
       const ws = $("welcomeScreen");
       ws.classList.remove("hidden");
       ws.querySelectorAll(".welcome-aura, .welcome-ring, .welcome-emblem, .trail-green, .trail-orange, .sparkle-dot, .anim-step-1, .anim-step-2, .anim-step-3, .anim-step-4, .anim-step-5").forEach((el) => {
-        el.style.animation = "none";
-        void el.offsetWidth;
-        el.style.animation = "";
+        el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
       });
     }
 
-    /* ================= INLINE PWA MANIFEST & INSTALL HANDLER ================= */
     function setupInlinePwa() {
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#143d33"/><circle cx="60" cy="60" r="34" fill="#f9f6ef"/><path d="M44 62 C44 48, 76 48, 76 62 C76 76, 60 86, 60 86 C60 86, 44 76, 44 62 Z" fill="#d46a34"/></svg>`;
       const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
-
-      const appleLink = document.createElement("link");
-      appleLink.rel = "apple-touch-icon";
-      appleLink.href = iconUrl;
-      document.head.appendChild(appleLink);
-
-      const manifestObj = {
-        name: "Thodu (తోడు) — Peer Support",
-        short_name: "Thodu",
-        start_url: location.href.split("?")[0],
-        display: "standalone",
-        background_color: "#f4f1ea",
-        theme_color: "#143d33",
-        icons: [{ src: iconUrl, sizes: "any", type: "image/svg+xml", purpose: "any" }]
-      };
+      const appleLink = document.createElement("link"); appleLink.rel = "apple-touch-icon"; appleLink.href = iconUrl; document.head.appendChild(appleLink);
+      const manifestObj = { name: "Thodu (తోడు) — Peer Support", short_name: "Thodu", start_url: location.href.split("?")[0], display: "standalone", background_color: "#f4f1ea", theme_color: "#143d33", icons: [{ src: iconUrl, sizes: "any", type: "image/svg+xml", purpose: "any" }] };
       const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      const manifestLink = document.createElement("link");
-      manifestLink.rel = "manifest";
-      manifestLink.href = URL.createObjectURL(blob);
-      document.head.appendChild(manifestLink);
-
-      if (isRunningStandalone()) {
-        $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen";
-        $("installHomeBtn").classList.add("installed");
-      }
-
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-      });
-
-      window.addEventListener("appinstalled", () => {
-        deferredInstallPrompt = null;
-        $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen";
-        $("installHomeBtn").classList.add("installed");
-        recordInstallOnce();
-        showToast("Thodu home screen lo add ayindhi! 💚");
-      });
+      const manifestLink = document.createElement("link"); manifestLink.rel = "manifest"; manifestLink.href = URL.createObjectURL(blob); document.head.appendChild(manifestLink);
+      if (isRunningStandalone()) { $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen"; $("installHomeBtn").classList.add("installed"); }
+      window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; });
+      window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen"; $("installHomeBtn").classList.add("installed"); recordInstallOnce(); showToast("Thodu home screen lo add ayindhi! 💚"); });
     }
 
     async function handleInstallClick() {
@@ -1188,182 +901,71 @@
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
-        if (choice.outcome === "accepted") {
-          $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen";
-          $("installHomeBtn").classList.add("installed");
-          recordInstallOnce();
-          showToast("Home screen lo add avthundhi! 💚");
-          return;
-        }
+        if (choice.outcome === "accepted") { $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen"; $("installHomeBtn").classList.add("installed"); recordInstallOnce(); showToast("Home screen lo add avthundhi! 💚"); return; }
       }
       $("installModal").classList.add("open");
     }
 
-    function applyUrlRoomParam() {
-      const params = new URLSearchParams(location.search);
-      const roomParam = (params.get("room") || "").trim().toLowerCase();
-      if (roomParam) $("roomCodeInput").value = roomParam;
-    }
-
-    function showToast(msg) {
-      const bar = $("toastBar");
-      bar.textContent = msg;
-      bar.classList.add("show");
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => bar.classList.remove("show"), 3200);
-    }
-
-    function setStatus(type, text, bannerText) {
-      $("statusDot").className = "dot " + (type === "ok" ? "ok" : type === "err" ? "err" : "");
-      $("statusText").textContent = text;
-      $("cloudBanner").className = "cloud-banner" + (type === "ok" ? "" : " warn");
-      if (bannerText) $("bannerMsg").textContent = bannerText;
-    }
+    function applyUrlRoomParam() { const params = new URLSearchParams(location.search); const roomParam = (params.get("room") || "").trim().toLowerCase(); if (roomParam) $("roomCodeInput").value = roomParam; }
+    function showToast(msg) { const bar = $("toastBar"); bar.textContent = msg; bar.classList.add("show"); if (toastTimeout) clearTimeout(toastTimeout); toastTimeout = setTimeout(() => bar.classList.remove("show"), 3200); }
+    function setStatus(type, text, bannerText) { $("statusDot").className = "dot " + (type === "ok" ? "ok" : type === "err" ? "err" : ""); $("statusText").textContent = text; $("cloudBanner").className = "cloud-banner" + (type === "ok" ? "" : " warn"); if (bannerText) $("bannerMsg").textContent = bannerText; }
 
     function showWelcomeScreen() {
-      $("loginGate").classList.remove("active");
-      $("lobbyView").classList.remove("active");
-      $("wallView").classList.remove("active");
-      $("chatView").classList.remove("active");
-      $("welcomeScreen").classList.remove("hidden");
-      $("logoutBtn").style.display = state.user ? "inline-block" : "none";
+      $("loginGate").classList.remove("active"); $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.remove("active");
+      $("welcomeScreen").classList.remove("hidden"); $("logoutBtn").style.display = state.user ? "inline-block" : "none";
       $("enterLoginBtn").textContent = state.user ? "Continue to Thodu →" : "Continue to Login →";
       setStatus(state.user ? "ok" : "", state.user ? "Connected" : "Welcome", "✨ Welcome to Thodu • తోడు");
       replayWelcomeAnimation();
     }
-
-    function handleWelcomeContinue() {
-      state.hasSeenWelcomeInSession = true;
-      if (state.user && state.nickname) {
-        showLobby();
-        updateUI();
-      } else {
-        showLoginGate();
-      }
-    }
-
+    function handleWelcomeContinue() { state.hasSeenWelcomeInSession = true; if (state.user && state.nickname) { showLobby(); updateUI(); } else { showLoginGate(); } }
     function showLoginGate() {
-      state.hasSeenWelcomeInSession = true;
-      $("welcomeScreen").classList.add("hidden");
-      $("loginGate").classList.add("active");
-      $("lobbyView").classList.remove("active");
-      $("wallView").classList.remove("active");
-      $("chatView").classList.remove("active");
-      $("logoutBtn").style.display = "none";
-      $("gateNickInput").value = "";
-      $("gateNickInput").placeholder = "Enter your Nickname (Required)";
+      state.hasSeenWelcomeInSession = true; $("welcomeScreen").classList.add("hidden"); $("loginGate").classList.add("active"); $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.remove("active");
+      $("logoutBtn").style.display = "none"; $("gateNickInput").value = ""; $("gateNickInput").placeholder = "Enter your Nickname (Required)";
       setStatus("", "Login Required", "🔒 Enter a nickname & Login to unlock Chat & Call");
     }
-
     function showLobby() {
-      state.hasSeenWelcomeInSession = true;
-      $("welcomeScreen").classList.add("hidden");
-      $("loginGate").classList.remove("active");
-      $("wallView").classList.remove("active");
-      $("chatView").classList.remove("active");
-      $("lobbyView").classList.add("active");
-      $("logoutBtn").style.display = "inline-block";
+      state.hasSeenWelcomeInSession = true; $("welcomeScreen").classList.add("hidden"); $("loginGate").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.remove("active"); $("lobbyView").classList.add("active"); $("logoutBtn").style.display = "inline-block";
     }
-
     function updateUI() {
       const t = LANG_DATA[state.lang];
-      $("selectedLangDisplay").textContent = t.name;
-      $("moodPromptTitle").textContent = t.prompt;
-      document.querySelector('[data-i18n="moodHeavy"]').textContent = t.moodHeavy;
-      document.querySelector('[data-i18n="moodLonely"]').textContent = t.moodLonely;
-      document.querySelector('[data-i18n="moodStressed"]').textContent = t.moodStressed;
-      document.querySelector('[data-i18n="moodTalk"]').textContent = t.moodTalk;
-
-      const displayNick = state.nickname || "User";
-      const isListener = state.role === "Listener";
-      $("roleBadge").className = "role-badge" + (isListener ? " listener" : "");
-      $("roleBadge").textContent = (isListener ? "🛡️ Active Listener: " : "🌱 Seeker: ") + displayNick;
-      $("switchRoleBtn").textContent = isListener ? "Switch to Seeker →" : "Switch to Listener →";
-      $("listenerNote").classList.toggle("show", isListener);
-      $("startChatBtn").textContent = isListener ? t.ctaListener : t.ctaSeeker;
-      $("displayNameInput").value = displayNick;
-      syncPresence();
+      $("selectedLangDisplay").textContent = t.name; $("moodPromptTitle").textContent = t.prompt;
+      document.querySelector('[data-i18n="moodHeavy"]').textContent = t.moodHeavy; document.querySelector('[data-i18n="moodLonely"]').textContent = t.moodLonely; document.querySelector('[data-i18n="moodStressed"]').textContent = t.moodStressed; document.querySelector('[data-i18n="moodTalk"]').textContent = t.moodTalk;
+      const displayNick = state.nickname || "User", isListener = state.role === "Listener";
+      $("roleBadge").className = "role-badge" + (isListener ? " listener" : ""); $("roleBadge").textContent = (isListener ? "🛡️ Active Listener: " : "🌱 Seeker: ") + displayNick;
+      $("switchRoleBtn").textContent = isListener ? "Switch to Seeker →" : "Switch to Listener →"; $("listenerNote").classList.toggle("show", isListener);
+      $("startChatBtn").textContent = isListener ? t.ctaListener : t.ctaSeeker; $("displayNameInput").value = displayNick; syncPresence();
     }
 
-    /* ================= SHAREABLE INVITE / ROOM LINK ================= */
     async function shareLink(roomCode = "") {
-      const baseUrl = location.href.split("?")[0];
-      const cleanCode = (roomCode || $("roomCodeInput").value || "").trim().toLowerCase();
+      const baseUrl = location.href.split("?")[0], cleanCode = (roomCode || $("roomCodeInput").value || "").trim().toLowerCase();
       const targetUrl = cleanCode ? `${baseUrl}?room=${encodeURIComponent(cleanCode)}` : baseUrl;
-      const shareText = cleanCode
-        ? `Join my Thodu (తోడు) private room "${cleanCode}" here:`
-        : `Talk safely on Thodu (తోడు) — Telugu • English • Hindi peer support:`;
-
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: "Thodu (తోడు)", text: shareText, url: targetUrl });
-          return;
-        } catch {}
-      }
-      try {
-        await navigator.clipboard.writeText(targetUrl);
-        showToast("Link copied! 📋 Paste & share anywhere.");
-      } catch {
-        showToast(targetUrl);
-      }
+      const shareText = cleanCode ? `Join my Thodu (తోడు) private room "${cleanCode}" here:` : `Talk safely on Thodu (తోడు) — Telugu • English • Hindi peer support:`;
+      if (navigator.share) { try { await navigator.share({ title: "Thodu (తోడు)", text: shareText, url: targetUrl }); return; } catch {} }
+      try { await navigator.clipboard.writeText(targetUrl); showToast("Link copied! 📋 Paste & share anywhere."); } catch { showToast(targetUrl); }
     }
 
-    /* ================= GUIDED BREATHING (4-4-4) ================= */
-    function stopBreathing() {
-      if (breathInterval) { clearInterval(breathInterval); breathInterval = null; }
-      $("breathCircle").classList.remove("expand");
-      $("breathCircle").textContent = "Ready";
-      $("breathText").textContent = "Tap Start to begin";
-    }
-
+    function stopBreathing() { if (breathInterval) { clearInterval(breathInterval); breathInterval = null; } $("breathCircle").classList.remove("expand"); $("breathCircle").textContent = "Ready"; $("breathText").textContent = "Tap Start to begin"; }
     function startBreathing() {
       stopBreathing();
-      const phases = [
-        { label: "Inhale", sub: "Slow ga oopiri teesukondi (4s)", expand: true },
-        { label: "Hold", sub: "Hold cheyyandi (4s)", expand: true },
-        { label: "Exhale", sub: "Slow ga vadalandi (4s)", expand: false }
-      ];
+      const phases = [{ label: "Inhale", sub: "Slow ga oopiri teesukondi (4s)", expand: true }, { label: "Hold", sub: "Hold cheyyandi (4s)", expand: true }, { label: "Exhale", sub: "Slow ga vadalandi (4s)", expand: false }];
       let i = 0;
-      const runPhase = () => {
-        const p = phases[i % 3];
-        $("breathCircle").textContent = p.label;
-        $("breathText").textContent = p.sub;
-        $("breathCircle").classList.toggle("expand", p.expand);
-        i++;
-      };
-      runPhase();
-      breathInterval = setInterval(runPhase, 4000);
+      const runPhase = () => { const p = phases[i % 3]; $("breathCircle").textContent = p.label; $("breathText").textContent = p.sub; $("breathCircle").classList.toggle("expand", p.expand); i++; };
+      runPhase(); breathInterval = setInterval(runPhase, 4000);
     }
 
-    /* ================= LIVE PRESENCE ================= */
     async function syncPresence() {
       if (!db || !state.user || !state.nickname) return;
-      try {
-        await setDoc(doc(db, "presence", state.user.uid), {
-          uid: state.user.uid, role: state.role, lang: state.lang, nickname: state.nickname, lastSeen: Date.now()
-        });
-      } catch {}
+      try { await setDoc(doc(db, "presence", state.user.uid), { uid: state.user.uid, role: state.role, lang: state.lang, nickname: state.nickname, lastSeen: Date.now() }); } catch {}
     }
-
     function startPresenceTracking() {
-      if (heartbeatTimer) clearInterval(heartbeatTimer);
-      syncPresence();
-      heartbeatTimer = setInterval(syncPresence, 25000);
+      if (heartbeatTimer) clearInterval(heartbeatTimer); syncPresence(); heartbeatTimer = setInterval(syncPresence, 25000);
       if (state.unsubPresence) state.unsubPresence();
       state.unsubPresence = onSnapshot(collection(db, "presence"), (snap) => {
         if (!state.user) return;
-        const now = Date.now();
+        const now = Date.now(), targetRole = state.role === "Seeker" ? "Listener" : "Seeker";
         let seekers = 0, listeners = 0, targetOnline = false;
-        const targetRole = state.role === "Seeker" ? "Listener" : "Seeker";
-        snap.forEach((d) => {
-          const v = d.data();
-          if (now - (v.lastSeen || 0) < 70000) {
-            if (v.role === "Listener") listeners++; else seekers++;
-            if (v.uid !== state.user.uid && v.role === targetRole && v.lang === state.lang) targetOnline = true;
-          }
-        });
-        const totalActive = seekers + listeners;
-        $("bannerMsg").textContent = `🟢 Active Now: ${totalActive} (${seekers} Seekers • ${listeners} Listeners)`;
+        snap.forEach((d) => { const v = d.data(); if (now - (v.lastSeen || 0) < 70000) { if (v.role === "Listener") listeners++; else seekers++; if (v.uid !== state.user.uid && v.role === targetRole && v.lang === state.lang) targetOnline = true; } });
+        $("bannerMsg").textContent = `🟢 Active Now: ${seekers + listeners} (${seekers} Seekers • ${listeners} Listeners)`;
         if (state.isAiMode) $("switchHumanBtn").style.display = targetOnline ? "inline-block" : "none";
       });
     }
@@ -1371,651 +973,236 @@
     async function initFirebase(cfg) {
       try {
         for (const existing of getApps()) await deleteApp(existing);
-        app = initializeApp(cfg);
-        auth = getAuth(app);
-        db = getFirestore(app);
-        startInstallStatsListener();
-        if (isRunningStandalone()) recordInstallOnce();
+        app = initializeApp(cfg); auth = getAuth(app); db = getFirestore(app);
+        startInstallStatsListener(); if (isRunningStandalone()) recordInstallOnce();
         onAuthStateChanged(auth, async (user) => {
           const sessionNick = (sessionStorage.getItem("thodu_session_nick") || "").trim();
           if (user && sessionNick) {
-            state.user = user;
-            state.nickname = sessionNick;
+            state.user = user; state.nickname = sessionNick;
             $("authStateInfo").textContent = user.isAnonymous ? `Guest Session Active • ${state.nickname}` : `Signed in as ${user.email}`;
-            updateUI();
-            startPresenceTracking();
-            if (!state.hasSeenWelcomeInSession) {
-              showWelcomeScreen();
-            } else {
-              setStatus("ok", "Connected", "🟢 Live peer network connected");
-              showLobby();
-            }
+            updateUI(); startPresenceTracking();
+            if (!state.hasSeenWelcomeInSession) showWelcomeScreen(); else { setStatus("ok", "Connected", "🟢 Live peer network connected"); showLobby(); }
           } else {
             if (user) { try { await signOut(auth); } catch {} }
-            state.user = null;
-            state.nickname = "";
+            state.user = null; state.nickname = "";
             if (heartbeatTimer) clearInterval(heartbeatTimer);
             if (state.unsubPresence) { state.unsubPresence(); state.unsubPresence = null; }
-            $("authStateInfo").textContent = "Not signed in";
-            showWelcomeScreen();
+            $("authStateInfo").textContent = "Not signed in"; showWelcomeScreen();
           }
         });
-      } catch {
-        setStatus("err", "Connection error", "⚠️ Unable to connect right now.");
-      }
+      } catch { setStatus("err", "Connection error", "⚠️ Unable to connect right now."); }
     }
 
-    /* ================= ANONYMOUS CARE WALL ================= */
     function openCareWall() {
-      $("lobbyView").classList.remove("active");
-      $("wallView").classList.add("active");
+      $("lobbyView").classList.remove("active"); $("wallView").classList.add("active");
       if (state.unsubWall) state.unsubWall();
       state.unsubWall = onSnapshot(query(collection(db, "care_wall"), limit(50)), (snap) => {
-        const list = $("wallList");
-        list.innerHTML = "";
-        if (snap.empty) {
-          list.innerHTML = `<div class="empty-chat">Inka posts levu. First anonymous note share cheyyandi! 💚</div>`;
-          return;
-        }
+        const list = $("wallList"); list.innerHTML = "";
+        if (snap.empty) { list.innerHTML = `<div class="empty-chat">Inka posts levu. First anonymous note share cheyyandi! 💚</div>`; return; }
         const docs = [...snap.docs].sort((a, b) => (b.data().clientTs || 0) - (a.data().clientTs || 0));
         docs.forEach((docSnap) => {
-          const d = docSnap.data();
-          const card = document.createElement("div");
-          card.className = "wall-card";
+          const d = docSnap.data(), card = document.createElement("div"); card.className = "wall-card";
           const tStr = d.clientTs ? new Date(d.clientTs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "now";
-          card.innerHTML = `
-            <div class="wall-meta"><span>${escapeHtml(d.mood || "Feeling")} • Anonymous</span><span>${tStr}</span></div>
-            <div class="wall-text">${escapeHtml(d.text || "")}</div>
-            <div class="wall-actions">
-              <button class="hug-btn" data-id="${docSnap.id}">💚 Send Hug (${d.hugs || 0})</button>
-            </div>
-          `;
-          card.querySelector(".hug-btn").onclick = async () => {
-            try { await updateDoc(doc(db, "care_wall", docSnap.id), { hugs: increment(1) }); } catch {}
-          };
+          card.innerHTML = `<div class="wall-meta"><span>${escapeHtml(d.mood || "Feeling")} • Anonymous</span><span>${tStr}</span></div><div class="wall-text">${escapeHtml(d.text || "")}</div><div class="wall-actions"><button class="hug-btn" data-id="${docSnap.id}">💚 Send Hug (${d.hugs || 0})</button></div>`;
+          card.querySelector(".hug-btn").onclick = async () => { try { await updateDoc(doc(db, "care_wall", docSnap.id), { hugs: increment(1) }); } catch {} };
           list.appendChild(card);
         });
       }, (err) => showToast("Care Wall rules check: " + err.message));
     }
 
-    /* ================= AI THODU ================= */
     function getAiGreeting() {
       const name = state.nickname || "Friend";
       if (state.lang === "te") return `Hi ${name}! 💚 15s lo live peer raledhu—nenu mee AI Thodu. Evaraina online vasthe top lo 🔔 Peer! nokki vallaki shift avochu. Em cheppali anipistundho free ga cheppandi.`;
       if (state.lang === "hi") return `Namaste ${name}! 💚 Main aapka AI Thodu hoon. Koi peer online aaye to upar 🔔 Peer! dabakar shift ho sakte hain. Jo mann mein ho share kijiye.`;
       return `Hi ${name}! 💚 I'm your AI Thodu while we wait. If a peer comes online, tap 🔔 Peer! anytime to switch. Share what's on your mind.`;
     }
-
     function generateAiReply(userText) {
-      const txt = userText.toLowerCase();
-      state.aiTurnCount++;
-      const name = state.nickname || "Friend";
+      const txt = userText.toLowerCase(); state.aiTurnCount++; const name = state.nickname || "Friend";
       if (state.lang === "te") {
-        if (txt.includes("job") || txt.includes("work") || txt.includes("money") || txt.includes("salary"))
-          return `Work & financial pressure chala tiring ga untundhi ${name}. Step-by-step bayatapadavachu—ippudu ekkuva em ibbandi peduthundhi?`;
-        if (txt.includes("love") || txt.includes("miss") || txt.includes("alone") || txt.includes("ontari"))
-          return `Manam care chesina vallu dooram ayinappudu aa badha chala deep ga untundhi ${name}. Mee feelings valid—cheppandi, nenu vintunnanu. 💚`;
-        const te = [
-          `Nenu ardham chesukogalanu ${name}. Inkonchem cheppandi, mee manasu telikapaduthundhi. 💚`,
-          `Meeru ontari kadhu ${name}—Thodu eppudu mee pakkane untundhi.`,
-          `Chala dhairyam ga share chesaru ${name}. Inkemaina cheppali anipisthe free ga rayandi.`
-        ];
+        if (txt.includes("job") || txt.includes("work") || txt.includes("money") || txt.includes("salary")) return `Work & financial pressure chala tiring ga untundhi ${name}. Step-by-step bayatapadavachu—ippudu ekkuva em ibbandi peduthundhi?`;
+        if (txt.includes("love") || txt.includes("miss") || txt.includes("alone") || txt.includes("ontari")) return `Manam care chesina vallu dooram ayinappudu aa badha chala deep ga untundhi ${name}. Mee feelings valid—cheppandi, nenu vintunnanu. 💚`;
+        const te = [`Nenu ardham chesukogalanu ${name}. Inkonchem cheppandi, mee manasu telikapaduthundhi. 💚`, `Meeru ontari kadhu ${name}—Thodu eppudu mee pakkane untundhi.`, `Chala dhairyam ga share chesaru ${name}. Inkemaina cheppali anipisthe free ga rayandi.`];
         return te[state.aiTurnCount % te.length];
       }
       return `I hear you, ${name}, and what you're feeling is completely valid. Tell me a little more—I'm here listening. 💚`;
     }
-
     function appendLocalBubble(sender, roleLabel, text, isMe, isAi = false) {
-      const area = $("messagesArea");
-      const empty = area.querySelector(".empty-chat");
-      if (empty) empty.remove();
-      const wrap = document.createElement("div");
-      wrap.className = "msg-wrap " + (isMe ? "me" : isAi ? "ai" : "other");
+      const area = $("messagesArea"), empty = area.querySelector(".empty-chat"); if (empty) empty.remove();
+      const wrap = document.createElement("div"); wrap.className = "msg-wrap " + (isMe ? "me" : isAi ? "ai" : "other");
       const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       wrap.innerHTML = `<div class="msg-bubble ${isMe ? "me" : isAi ? "ai" : "other"}"><div class="msg-meta"><span>${escapeHtml(sender)} (${escapeHtml(roleLabel)})</span><span>${timeStr}</span></div><div>${escapeHtml(text)}</div></div>`;
-      area.appendChild(wrap);
-      area.scrollTop = area.scrollHeight;
+      area.appendChild(wrap); area.scrollTop = area.scrollHeight;
     }
 
     async function enterAiCompanionRoom() {
-      await cancelAutoMatch(false);
-      stopRoomMemberSync();
-      state.isAiMode = true;
-      state.activeRoom = "ai-thodu-companion";
-      state.aiTurnCount = 0;
-      $("lobbyView").classList.remove("active");
-      $("chatView").classList.add("active");
-      pushChatBackGuard();
-      $("activeRoomTitle").textContent = `AI Thodu • ${state.mood}`;
-      $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
-      $("startCallBtn").style.display = "none";
-      $("shareRoomBtn").style.display = "none";
-      $("switchHumanBtn").style.display = "inline-block";
-      $("typingBar").textContent = "";
-      $("messagesArea").innerHTML = "";
-      appendLocalBubble("AI Thodu", "24/7 Companion", getAiGreeting(), false, true);
+      await cancelAutoMatch(false); stopRoomMemberSync(); state.isAiMode = true; state.activeRoom = "ai-thodu-companion"; state.aiTurnCount = 0;
+      $("lobbyView").classList.remove("active"); $("chatView").classList.add("active"); pushChatBackGuard();
+      $("activeRoomTitle").textContent = `AI Thodu • ${state.mood}`; $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
+      $("startCallBtn").style.display = "none"; $("shareRoomBtn").style.display = "none"; $("switchHumanBtn").style.display = "inline-block";
+      $("typingBar").textContent = ""; $("messagesArea").innerHTML = ""; appendLocalBubble("AI Thodu", "24/7 Companion", getAiGreeting(), false, true);
     }
 
-    /* ================= 15s REAL HUMAN MATCHING + AUTO AI FALLBACK ================= */
-    function clearMatchFallback() {
-      if (matchFallbackTimer) { clearTimeout(matchFallbackTimer); matchFallbackTimer = null; }
-      $("startAiMatchBtn").classList.remove("nudge");
-      $("joinCommonRoomBtn").classList.remove("nudge");
-    }
-
+    function clearMatchFallback() { if (matchFallbackTimer) { clearTimeout(matchFallbackTimer); matchFallbackTimer = null; } $("startAiMatchBtn").classList.remove("nudge"); $("joinCommonRoomBtn").classList.remove("nudge"); }
     async function cancelAutoMatch(keepQueueDoc = false) {
-      state.isMatching = false;
-      clearMatchFallback();
-      $("matchingBox").classList.remove("active");
-      $("startChatBtn").style.display = "block";
-      $("backupRow").style.display = "grid";
+      state.isMatching = false; clearMatchFallback(); $("matchingBox").classList.remove("active"); $("startChatBtn").style.display = "block"; $("backupRow").style.display = "grid";
       if (state.unsubQueue) { state.unsubQueue(); state.unsubQueue = null; }
-      if (!keepQueueDoc && db && state.user) {
-        try { await deleteDoc(doc(db, "match_queue", state.user.uid)); } catch {}
-      }
+      if (!keepQueueDoc && db && state.user) { try { await deleteDoc(doc(db, "match_queue", state.user.uid)); } catch {} }
     }
 
     async function handleConnectClick() {
       if (!db || !state.user || !state.nickname) { showToast("Mundhu nickname tho login avvandi mama."); return showLoginGate(); }
       const manualRoom = $("roomCodeInput").value.trim().toLowerCase();
       if (manualRoom) return enterRoom(manualRoom, `Private: ${manualRoom}`);
-
-      state.isMatching = true;
-      clearMatchFallback();
-      $("startChatBtn").style.display = "none";
-      $("backupRow").style.display = "none";
-      $("matchingBox").classList.add("active");
+      state.isMatching = true; clearMatchFallback(); $("startChatBtn").style.display = "none"; $("backupRow").style.display = "none"; $("matchingBox").classList.add("active");
       const targetRole = state.role === "Seeker" ? "Listener" : "Seeker";
       $("matchingTitle").textContent = state.role === "Seeker" ? "🔍 Searching for a real online Listener..." : "🔍 Searching for a real online Seeker...";
       $("matchingSub").textContent = `15 sec lopu peer dorikithe direct connect avtharu...`;
-
-      matchFallbackTimer = setTimeout(() => {
-        if (!state.isMatching) return;
-        showToast("15s ayindhi—AI Thodu ki shift avthunnam (peer vasthe 🔔 Peer! nokkandi)");
-        enterAiCompanionRoom();
-      }, 15000);
-
-      const myQueueRef = doc(db, "match_queue", state.user.uid);
-      try {
-        await setDoc(myQueueRef, {
-          uid: state.user.uid, role: state.role, lang: state.lang, mood: state.mood,
-          nickname: state.nickname, status: "waiting", updatedAt: Date.now()
-        });
-      } catch (err) { return showToast("Queue error: " + err.message); }
-
+      matchFallbackTimer = setTimeout(() => { if (!state.isMatching) return; showToast("15s ayindhi—AI Thodu ki shift avthunnam (peer vasthe 🔔 Peer! nokkandi)"); enterAiCompanionRoom(); }, 15000);
+      try { await setDoc(doc(db, "match_queue", state.user.uid), { uid: state.user.uid, role: state.role, lang: state.lang, mood: state.mood, nickname: state.nickname, status: "waiting", updatedAt: Date.now() }); } catch (err) { return showToast("Queue error: " + err.message); }
       if (state.unsubQueue) state.unsubQueue();
       state.unsubQueue = onSnapshot(collection(db, "match_queue"), async (snap) => {
         if (!state.isMatching) return;
-        let preferred = null, fallback = null;
-        const now = Date.now();
-        snap.forEach((d) => {
-          const data = d.data();
-          if (data.uid && data.uid !== state.user.uid && data.status === "waiting" && data.lang === state.lang && now - (data.updatedAt || 0) < 180000) {
-            if (!fallback) fallback = data;
-            if (data.role === targetRole) preferred = data;
-          }
-        });
+        let preferred = null, fallback = null; const now = Date.now();
+        snap.forEach((d) => { const data = d.data(); if (data.uid && data.uid !== state.user.uid && data.status === "waiting" && data.lang === state.lang && now - (data.updatedAt || 0) < 180000) { if (!fallback) fallback = data; if (data.role === targetRole) preferred = data; } });
         const candidate = preferred || fallback;
         if (candidate) {
           const sharedRoom = "pair_" + [state.user.uid, candidate.uid].sort().join("_");
           setTimeout(() => { if (db && state.user) deleteDoc(doc(db, "match_queue", state.user.uid)).catch(() => {}); }, 4000);
-          await cancelAutoMatch(true);
-          enterRoom(sharedRoom, candidate.nickname || "Peer");
+          await cancelAutoMatch(true); enterRoom(sharedRoom, candidate.nickname || "Peer");
         }
       });
     }
 
-    /* ================= FULL-SCREEN WEBRTC VOICE CALL ================= */
-    function formatDuration(sec) {
-      return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
-    }
-    function startCallTimer() {
-      stopCallTimer(); callSeconds = 0;
-      callTimer = setInterval(() => { callSeconds++; $("callStatusSub").textContent = `Connected • ${formatDuration(callSeconds)}`; }, 1000);
-    }
+    function formatDuration(sec) { return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`; }
+    function startCallTimer() { stopCallTimer(); callSeconds = 0; callTimer = setInterval(() => { callSeconds++; $("callStatusSub").textContent = `Connected • ${formatDuration(callSeconds)}`; }, 1000); }
     function stopCallTimer() { if (callTimer) clearInterval(callTimer); callTimer = null; }
-
     async function applySpeakerMode() {
-      const audioEl = $("remoteAudio");
-      audioEl.volume = isSpeaker ? 1.0 : 0.65;
+      const audioEl = $("remoteAudio"); audioEl.volume = isSpeaker ? 1.0 : 0.65;
       if (typeof audioEl.setSinkId === "function") {
-        try {
-          const devices = await navigator.mediaDevices.enumerateDevices();
-          const outputs = devices.filter((d) => d.kind === "audiooutput");
-          const target = isSpeaker
-            ? outputs.find((d) => /speaker|loud/i.test(d.label)) || outputs.find((d) => d.deviceId === "default")
-            : outputs.find((d) => /earpiece|receiver|headset|wired/i.test(d.label));
-          if (target) await audioEl.setSinkId(target.deviceId);
-        } catch {}
+        try { const devices = await navigator.mediaDevices.enumerateDevices(); const outputs = devices.filter((d) => d.kind === "audiooutput"); const target = isSpeaker ? outputs.find((d) => /speaker|loud/i.test(d.label)) || outputs.find((d) => d.deviceId === "default") : outputs.find((d) => /earpiece|receiver|headset|wired/i.test(d.label)); if (target) await audioEl.setSinkId(target.deviceId); } catch {}
       }
     }
-
     function showCallUI(mode, title, sub, incomingData = null) {
-      const panel = $("callPanel"), controls = $("callControls");
-      panel.classList.add("active");
-      panel.classList.toggle("ringing", mode === "incoming");
-      $("callStatusTitle").textContent = title;
-      $("callStatusSub").textContent = sub;
-      $("startCallBtn").disabled = true;
+      const panel = $("callPanel"), controls = $("callControls"); panel.classList.add("active"); panel.classList.toggle("ringing", mode === "incoming");
+      $("callStatusTitle").textContent = title; $("callStatusSub").textContent = sub; $("startCallBtn").disabled = true;
       if (mode === "incoming") {
         controls.innerHTML = `<button class="c-ctrl c-accept" id="acceptCallBtn">📞 Accept</button><button class="c-ctrl c-end" id="rejectCallBtn">📴 End</button>`;
-        $("acceptCallBtn").onclick = () => answerVoiceCall(incomingData);
-        $("rejectCallBtn").onclick = () => hangupVoiceCall(true);
+        $("acceptCallBtn").onclick = () => answerVoiceCall(incomingData); $("rejectCallBtn").onclick = () => hangupVoiceCall(true);
       } else {
-        controls.innerHTML = `
-          <button class="c-ctrl c-mute ${isMuted ? "muted" : ""}" id="muteCallBtn">${isMuted ? "🔇 Unmute" : "🎙️ Mute"}</button>
-          <button class="c-ctrl c-speaker ${isSpeaker ? "on" : ""}" id="speakerCallBtn">${isSpeaker ? "🔊 Speaker" : "🔈 Earpiece"}</button>
-          <button class="c-ctrl c-end" id="endCallBtn">📴 End Call</button>
-        `;
-        $("muteCallBtn").onclick = () => {
-          if (!localStream) return;
-          isMuted = !isMuted;
-          localStream.getAudioTracks().forEach((t) => (t.enabled = !isMuted));
-          $("muteCallBtn").textContent = isMuted ? "🔇 Unmute" : "🎙️ Mute";
-          $("muteCallBtn").classList.toggle("muted", isMuted);
-          showToast(isMuted ? "Mic muted" : "Mic unmuted");
-        };
-        $("speakerCallBtn").onclick = async () => {
-          isSpeaker = !isSpeaker;
-          await applySpeakerMode();
-          $("speakerCallBtn").textContent = isSpeaker ? "🔊 Speaker" : "🔈 Earpiece";
-          $("speakerCallBtn").classList.toggle("on", isSpeaker);
-          showToast(isSpeaker ? "Speaker ON" : "Earpiece mode");
-        };
+        controls.innerHTML = `<button class="c-ctrl c-mute ${isMuted ? "muted" : ""}" id="muteCallBtn">${isMuted ? "🔇 Unmute" : "🎙️ Mute"}</button><button class="c-ctrl c-speaker ${isSpeaker ? "on" : ""}" id="speakerCallBtn">${isSpeaker ? "🔊 Speaker" : "🔈 Earpiece"}</button><button class="c-ctrl c-end" id="endCallBtn">📴 End Call</button>`;
+        $("muteCallBtn").onclick = () => { if (!localStream) return; isMuted = !isMuted; localStream.getAudioTracks().forEach((t) => (t.enabled = !isMuted)); $("muteCallBtn").textContent = isMuted ? "🔇 Unmute" : "🎙️ Mute"; $("muteCallBtn").classList.toggle("muted", isMuted); showToast(isMuted ? "Mic muted" : "Mic unmuted"); };
+        $("speakerCallBtn").onclick = async () => { isSpeaker = !isSpeaker; await applySpeakerMode(); $("speakerCallBtn").textContent = isSpeaker ? "🔊 Speaker" : "🔈 Earpiece"; $("speakerCallBtn").classList.toggle("on", isSpeaker); showToast(isSpeaker ? "Speaker ON" : "Earpiece mode"); };
         $("endCallBtn").onclick = () => hangupVoiceCall(true);
       }
     }
-
-    function resetCallUI() {
-      stopCallTimer();
-      if (state.unsubCandidates) { state.unsubCandidates(); state.unsubCandidates = null; }
-      if (pc) { try { pc.close(); } catch {} pc = null; }
-      if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
-      isMuted = false; isSpeaker = true;
-      $("remoteAudio").srcObject = null;
-      $("callPanel").classList.remove("active", "ringing");
-      $("startCallBtn").disabled = false;
-    }
-
+    function resetCallUI() { stopCallTimer(); if (state.unsubCandidates) { state.unsubCandidates(); state.unsubCandidates = null; } if (pc) { try { pc.close(); } catch {} pc = null; } if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; } isMuted = false; isSpeaker = true; $("remoteAudio").srcObject = null; $("callPanel").classList.remove("active", "ringing"); $("startCallBtn").disabled = false; }
     async function setupPeerConnection(callDocRef, localCandCol, remoteCandCol) {
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-      pc = new RTCPeerConnection(ICE_SERVERS);
-      localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
-      const remoteStream = new MediaStream();
-      $("remoteAudio").srcObject = remoteStream;
-      await applySpeakerMode();
-      pc.ontrack = (e) => {
-        e.streams[0].getTracks().forEach((t) => remoteStream.addTrack(t));
-        $("remoteAudio").play().catch(() => {});
-      };
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); pc = new RTCPeerConnection(ICE_SERVERS);
+      localStream.getTracks().forEach((t) => pc.addTrack(t, localStream)); const remoteStream = new MediaStream(); $("remoteAudio").srcObject = remoteStream; await applySpeakerMode();
+      pc.ontrack = (e) => { e.streams[0].getTracks().forEach((t) => remoteStream.addTrack(t)); $("remoteAudio").play().catch(() => {}); };
       pc.onicecandidate = (e) => { if (e.candidate) addDoc(collection(callDocRef, localCandCol), e.candidate.toJSON()).catch(() => {}); };
-      pc.onconnectionstatechange = () => {
-        if (!pc) return;
-        if (pc.connectionState === "connected") { $("callPanel").classList.remove("ringing"); $("callStatusTitle").textContent = "🎙️ Live Voice Call"; startCallTimer(); }
-        else if (["disconnected", "failed", "closed"].includes(pc.connectionState)) hangupVoiceCall(true);
-      };
-      state.unsubCandidates = onSnapshot(collection(callDocRef, remoteCandCol), (snap) => {
-        snap.docChanges().forEach((c) => { if (c.type === "added" && pc) pc.addIceCandidate(new RTCIceCandidate(c.doc.data())).catch(() => {}); });
-      });
+      pc.onconnectionstatechange = () => { if (!pc) return; if (pc.connectionState === "connected") { $("callPanel").classList.remove("ringing"); $("callStatusTitle").textContent = "🎙️ Live Voice Call"; startCallTimer(); } else if (["disconnected", "failed", "closed"].includes(pc.connectionState)) hangupVoiceCall(true); };
+      state.unsubCandidates = onSnapshot(collection(callDocRef, remoteCandCol), (snap) => { snap.docChanges().forEach((c) => { if (c.type === "added" && pc) pc.addIceCandidate(new RTCIceCandidate(c.doc.data())).catch(() => {}); }); });
     }
+    async function startVoiceCall() { if (!db || !state.user || !state.activeRoom || state.isAiMode) return; try { const callDocRef = doc(db, "rooms", state.activeRoom, "calls", "active"); showCallUI("outgoing", "📞 Calling...", "Waiting to accept..."); await setupPeerConnection(callDocRef, "callerCandidates", "calleeCandidates"); const offer = await pc.createOffer(); await pc.setLocalDescription(offer); await setDoc(callDocRef, { status: "ringing", callerUid: state.user.uid, callerName: state.nickname, offer: { type: offer.type, sdp: offer.sdp }, createdAt: serverTimestamp() }); } catch (err) { resetCallUI(); showToast("Call error: " + err.message); } }
+    async function answerVoiceCall(callData) { if (!db || !state.user || !callData?.offer) return; try { const callDocRef = doc(db, "rooms", state.activeRoom, "calls", "active"); showCallUI("active", "🎙️ Connecting...", "Setting up audio..."); await setupPeerConnection(callDocRef, "calleeCandidates", "callerCandidates"); await pc.setRemoteDescription(new RTCSessionDescription(callData.offer)); const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); await updateDoc(callDocRef, { status: "connected", calleeUid: state.user.uid, calleeName: state.nickname, answer: { type: answer.type, sdp: answer.sdp } }); } catch (err) { resetCallUI(); showToast("Accept error: " + err.message); } }
+    async function hangupVoiceCall(updateRemote = true) { const room = state.activeRoom, wasAi = state.isAiMode; resetCallUI(); if (updateRemote && !wasAi && db && room) { try { await setDoc(doc(db, "rooms", room, "calls", "active"), { status: "ended", endedAt: serverTimestamp() }); } catch {} } }
+    function listenForRoomCalls(room) { if (state.unsubCall) state.unsubCall(); state.unsubCall = onSnapshot(doc(db, "rooms", room, "calls", "active"), async (snap) => { if (!snap.exists() || !state.user) return; const d = snap.data(); if (d.status === "ringing" && d.callerUid !== state.user.uid && !pc) showCallUI("incoming", `📲 Incoming from ${d.callerName || "Peer"}`, "Tap Accept", d); else if (d.status === "connected" && d.callerUid === state.user.uid && pc && d.answer && !pc.currentRemoteDescription) await pc.setRemoteDescription(new RTCSessionDescription(d.answer)); else if (d.status === "ended" && (pc || $("callPanel").classList.contains("active"))) resetCallUI(); }); }
 
-    async function startVoiceCall() {
-      if (!db || !state.user || !state.activeRoom || state.isAiMode) return;
-      try {
-        const callDocRef = doc(db, "rooms", state.activeRoom, "calls", "active");
-        showCallUI("outgoing", "📞 Calling...", "Waiting to accept...");
-        await setupPeerConnection(callDocRef, "callerCandidates", "calleeCandidates");
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        await setDoc(callDocRef, { status: "ringing", callerUid: state.user.uid, callerName: state.nickname, offer: { type: offer.type, sdp: offer.sdp }, createdAt: serverTimestamp() });
-      } catch (err) { resetCallUI(); showToast("Call error: " + err.message); }
-    }
-
-    async function answerVoiceCall(callData) {
-      if (!db || !state.user || !callData?.offer) return;
-      try {
-        const callDocRef = doc(db, "rooms", state.activeRoom, "calls", "active");
-        showCallUI("active", "🎙️ Connecting...", "Setting up audio...");
-        await setupPeerConnection(callDocRef, "calleeCandidates", "callerCandidates");
-        await pc.setRemoteDescription(new RTCSessionDescription(callData.offer));
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        await updateDoc(callDocRef, { status: "connected", calleeUid: state.user.uid, calleeName: state.nickname, answer: { type: answer.type, sdp: answer.sdp } });
-      } catch (err) { resetCallUI(); showToast("Accept error: " + err.message); }
-    }
-
-    async function hangupVoiceCall(updateRemote = true) {
-      const room = state.activeRoom, wasAi = state.isAiMode;
-      resetCallUI();
-      if (updateRemote && !wasAi && db && room) {
-        try { await setDoc(doc(db, "rooms", room, "calls", "active"), { status: "ended", endedAt: serverTimestamp() }); } catch {}
-      }
-    }
-
-    function listenForRoomCalls(room) {
-      if (state.unsubCall) state.unsubCall();
-      state.unsubCall = onSnapshot(doc(db, "rooms", room, "calls", "active"), async (snap) => {
-        if (!snap.exists() || !state.user) return;
-        const d = snap.data();
-        if (d.status === "ringing" && d.callerUid !== state.user.uid && !pc) showCallUI("incoming", `📲 Incoming from ${d.callerName || "Peer"}`, "Tap Accept", d);
-        else if (d.status === "connected" && d.callerUid === state.user.uid && pc && d.answer && !pc.currentRemoteDescription) await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
-        else if (d.status === "ended" && (pc || $("callPanel").classList.contains("active"))) resetCallUI();
-      });
-    }
-
-    function stopRoomMemberSync() {
-      if (roomMemberTimer) { clearInterval(roomMemberTimer); roomMemberTimer = null; }
-      if (state.unsubMembers) { state.unsubMembers(); state.unsubMembers = null; }
-    }
-
+    function stopRoomMemberSync() { if (roomMemberTimer) { clearInterval(roomMemberTimer); roomMemberTimer = null; } if (state.unsubMembers) { state.unsubMembers(); state.unsubMembers = null; } }
     function startRoomMemberSync(roomId, headerLabel) {
-      stopRoomMemberSync();
-      if (!db || !state.user) return;
-      const writeMember = () => {
-        setDoc(doc(db, "rooms", roomId, "members", state.user.uid), {
-          uid: state.user.uid,
-          nickname: state.nickname,
-          role: state.role,
-          lastSeen: Date.now()
-        }, { merge: true }).catch(() => {});
-      };
-      writeMember();
-      roomMemberTimer = setInterval(writeMember, 15000);
-
+      stopRoomMemberSync(); if (!db || !state.user) return;
+      const writeMember = () => { setDoc(doc(db, "rooms", roomId, "members", state.user.uid), { uid: state.user.uid, nickname: state.nickname, role: state.role, lastSeen: Date.now() }, { merge: true }).catch(() => {}); };
+      writeMember(); roomMemberTimer = setInterval(writeMember, 15000);
       state.unsubMembers = onSnapshot(collection(db, "rooms", roomId, "members"), (snap) => {
         if (state.isAiMode || state.activeRoom !== roomId) return;
-        const now = Date.now();
-        const peers = [];
-        snap.forEach((d) => {
-          const v = d.data();
-          if (v.uid && v.uid !== state.user.uid && now - (v.lastSeen || 0) < 45000) {
-            peers.push(v.nickname || "Peer");
-          }
-        });
-        $("activeRoomTitle").textContent = peers.length
-          ? `${headerLabel} • 🟢 ${peers[0]} live • ${state.mood}`
-          : `${headerLabel} • ${state.mood}`;
+        const now = Date.now(), peers = [];
+        snap.forEach((d) => { const v = d.data(); if (v.uid && v.uid !== state.user.uid && now - (v.lastSeen || 0) < 45000) peers.push(v.nickname || "Peer"); });
+        $("activeRoomTitle").textContent = peers.length ? `${headerLabel} • 🟢 ${peers[0]} live • ${state.mood}` : `${headerLabel} • ${state.mood}`;
       }, () => {});
     }
 
-    /* ================= CHAT ROOM (REAL HUMAN PEER MESSAGES) ================= */
     function enterRoom(roomId, headerLabel) {
-      clearMatchFallback();
-      state.isMatching = false;
-      state.isAiMode = false;
-      state.activeRoom = roomId;
-      $("lobbyView").classList.remove("active");
-      $("wallView").classList.remove("active");
-      $("chatView").classList.add("active");
-      pushChatBackGuard();
-      $("activeRoomTitle").textContent = `${headerLabel} • ${state.mood}`;
-      $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
-      $("startCallBtn").style.display = "inline-flex";
-      $("shareRoomBtn").style.display = "inline-block";
-      $("switchHumanBtn").style.display = "none";
-      $("typingBar").textContent = "";
-
-      if (state.unsubMessages) state.unsubMessages();
-      if (state.unsubTyping) state.unsubTyping();
-      listenForRoomCalls(roomId);
-      startRoomMemberSync(roomId, headerLabel);
-
+      clearMatchFallback(); state.isMatching = false; state.isAiMode = false; state.activeRoom = roomId;
+      $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.add("active"); pushChatBackGuard();
+      $("activeRoomTitle").textContent = `${headerLabel} • ${state.mood}`; $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
+      $("startCallBtn").style.display = "inline-flex"; $("shareRoomBtn").style.display = "inline-block"; $("switchHumanBtn").style.display = "none"; $("typingBar").textContent = "";
+      if (state.unsubMessages) state.unsubMessages(); if (state.unsubTyping) state.unsubTyping();
+      listenForRoomCalls(roomId); startRoomMemberSync(roomId, headerLabel);
       state.unsubTyping = onSnapshot(collection(db, "rooms", roomId, "typing"), (snap) => {
-        const now = Date.now(), typers = [];
-        snap.forEach((d) => {
-          const v = d.data();
-          if (v.uid !== state.user?.uid && now - (v.ts || 0) < 4500) typers.push(v.name || "Peer");
-        });
+        const now = Date.now(), typers = []; snap.forEach((d) => { const v = d.data(); if (v.uid !== state.user?.uid && now - (v.ts || 0) < 4500) typers.push(v.name || "Peer"); });
         $("typingBar").textContent = typers.length ? `✍️ ${typers.join(", ")} typing...` : "";
       });
-
-      state.unsubMessages = onSnapshot(
-        query(collection(db, "rooms", roomId, "messages"), limit(100)),
-        { includeMetadataChanges: true },
-        (snap) => {
-          if (state.isAiMode || state.activeRoom !== roomId) return;
-          const area = $("messagesArea");
-          area.innerHTML = "";
-          if (snap.empty) {
-            area.innerHTML = `<div class="empty-chat">Connected! Kindha message type chesi or top lo <strong>📞 Call</strong> nokki matladandi.</div>`;
-            return;
-          }
-          const sortedDocs = [...snap.docs].sort((a, b) => (a.data().clientTs || 0) - (b.data().clientTs || 0));
-          sortedDocs.forEach((docSnap) => {
-            const d = docSnap.data();
-            const isMe = state.user && d.uid === state.user.uid;
-            const timeStr = d.clientTs ? new Date(d.clientTs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "now";
-            const reactions = d.reactions || {};
-
-            const wrap = document.createElement("div");
-            wrap.className = "msg-wrap " + (isMe ? "me" : "other");
-
-            const reactHtml = REACTION_EMOJIS.map((em) => {
-              const count = reactions[em] || 0;
-              return `<button type="button" class="react-chip ${count > 0 ? "active" : ""}" data-em="${em}">${em}${count > 0 ? " " + count : ""}</button>`;
-            }).join("");
-
-            wrap.innerHTML = `
-              <div class="msg-bubble ${isMe ? "me" : "other"}">
-                <div class="msg-meta"><span>${escapeHtml(d.sender || "Guest")} (${escapeHtml(d.role || "Peer")})</span><span>${timeStr}</span></div>
-                <div>${escapeHtml(d.text || "")}</div>
-              </div>
-              <div class="reaction-bar">${reactHtml}</div>
-            `;
-            wrap.querySelectorAll(".react-chip").forEach((btn) => {
-              btn.onclick = async () => {
-                const em = btn.dataset.em;
-                try { await updateDoc(doc(db, "rooms", roomId, "messages", docSnap.id), { [`reactions.${em}`]: increment(1) }); } catch {}
-              };
-            });
-            area.appendChild(wrap);
-          });
-          area.scrollTop = area.scrollHeight;
-        },
-        (err) => {
-          showToast("Chat sync error: " + err.message);
-          $("messagesArea").innerHTML = `<div class="empty-chat">⚠️ Messages sync issue (${escapeHtml(err.message)}). Firestore rules check cheyyandi.</div>`;
-        }
-      );
+      state.unsubMessages = onSnapshot(query(collection(db, "rooms", roomId, "messages"), limit(100)), { includeMetadataChanges: true }, (snap) => {
+        if (state.isAiMode || state.activeRoom !== roomId) return;
+        const area = $("messagesArea"); area.innerHTML = "";
+        if (snap.empty) { area.innerHTML = `<div class="empty-chat">Connected! Kindha message type chesi or top lo <strong>📞 Call</strong> nokki matladandi.</div>`; return; }
+        const sortedDocs = [...snap.docs].sort((a, b) => (a.data().clientTs || 0) - (b.data().clientTs || 0));
+        sortedDocs.forEach((docSnap) => {
+          const d = docSnap.data(), isMe = state.user && d.uid === state.user.uid, timeStr = d.clientTs ? new Date(d.clientTs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "now", reactions = d.reactions || {};
+          const wrap = document.createElement("div"); wrap.className = "msg-wrap " + (isMe ? "me" : "other");
+          const reactHtml = REACTION_EMOJIS.map((em) => { const count = reactions[em] || 0; return `<button type="button" class="react-chip ${count > 0 ? "active" : ""}" data-em="${em}">${em}${count > 0 ? " " + count : ""}</button>`; }).join("");
+          wrap.innerHTML = `<div class="msg-bubble ${isMe ? "me" : "other"}"><div class="msg-meta"><span>${escapeHtml(d.sender || "Guest")} (${escapeHtml(d.role || "Peer")})</span><span>${timeStr}</span></div><div>${escapeHtml(d.text || "")}</div></div><div class="reaction-bar">${reactHtml}</div>`;
+          wrap.querySelectorAll(".react-chip").forEach((btn) => { btn.onclick = async () => { try { await updateDoc(doc(db, "rooms", roomId, "messages", docSnap.id), { [`reactions.${btn.dataset.em}`]: increment(1) }); } catch {} }; });
+          area.appendChild(wrap);
+        });
+        area.scrollTop = area.scrollHeight;
+      }, (err) => { showToast("Chat sync error: " + err.message); $("messagesArea").innerHTML = `<div class="empty-chat">⚠️ Messages sync issue (${escapeHtml(err.message)}). Firestore rules check cheyyandi.</div>`; });
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
+    function escapeHtml(str) { return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+    document.addEventListener("contextmenu", (e) => { if (!["INPUT", "TEXTAREA"].includes(e.target.tagName)) e.preventDefault(); });
 
-    // Disable right-click / long-press context menu outside input fields
-    document.addEventListener("contextmenu", (e) => {
-      if (!["INPUT", "TEXTAREA"].includes(e.target.tagName)) e.preventDefault();
-    });
-
-    // UI Events
-    $("enterLoginBtn").onclick = handleWelcomeContinue;
-    $("replayIntroBtn").onclick = replayWelcomeAnimation;
-    document.querySelectorAll(".lang-btn").forEach((btn) => btn.onclick = () => {
-      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active"); state.lang = btn.dataset.lang; updateUI();
-    });
-    document.querySelectorAll(".mood-card").forEach((card) => card.onclick = () => {
-      document.querySelectorAll(".mood-card").forEach((c) => c.classList.remove("active"));
-      card.classList.add("active"); state.mood = card.dataset.mood;
-    });
+    $("enterLoginBtn").onclick = handleWelcomeContinue; $("replayIntroBtn").onclick = replayWelcomeAnimation;
+    document.querySelectorAll(".lang-btn").forEach((btn) => btn.onclick = () => { document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); state.lang = btn.dataset.lang; updateUI(); });
+    document.querySelectorAll(".mood-card").forEach((card) => card.onclick = () => { document.querySelectorAll(".mood-card").forEach((c) => c.classList.remove("active")); card.classList.add("active"); state.mood = card.dataset.mood; });
     $("switchRoleBtn").onclick = () => { state.role = state.role === "Seeker" ? "Listener" : "Seeker"; updateUI(); };
-    $("startChatBtn").onclick = handleConnectClick;
-    $("cancelMatchBtn").onclick = () => cancelAutoMatch(false);
-    $("startAiMatchBtn").onclick = enterAiCompanionRoom;
-    $("directAiBtn").onclick = enterAiCompanionRoom;
-    $("joinCommonRoomBtn").onclick = async () => { await cancelAutoMatch(false); enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge"); };
-    $("directLoungeBtn").onclick = () => enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge");
-    $("switchHumanBtn").onclick = () => { state.isAiMode = false; showLobby(); handleConnectClick(); };
-    $("startCallBtn").onclick = startVoiceCall;
-    $("shareInviteBtn").onclick = () => shareLink();
-    $("shareRoomBtn").onclick = () => shareLink(state.activeRoom);
-    $("installHomeBtn").onclick = handleInstallClick;
-    $("closeInstallBtn").onclick = () => $("installModal").classList.remove("open");
+    $("startChatBtn").onclick = handleConnectClick; $("cancelMatchBtn").onclick = () => cancelAutoMatch(false); $("startAiMatchBtn").onclick = enterAiCompanionRoom; $("directAiBtn").onclick = enterAiCompanionRoom;
+    $("joinCommonRoomBtn").onclick = async () => { await cancelAutoMatch(false); enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge"); }; $("directLoungeBtn").onclick = () => enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge");
+    $("switchHumanBtn").onclick = () => { state.isAiMode = false; showLobby(); handleConnectClick(); }; $("startCallBtn").onclick = startVoiceCall; $("shareInviteBtn").onclick = () => shareLink(); $("shareRoomBtn").onclick = () => shareLink(state.activeRoom);
+    $("installHomeBtn").onclick = handleInstallClick; $("closeInstallBtn").onclick = () => $("installModal").classList.remove("open");
+    $("openBreathLobbyBtn").onclick = () => $("breathModal").classList.add("open"); $("openBreathChatBtn").onclick = () => $("breathModal").classList.add("open"); $("startBreathBtn").onclick = startBreathing; $("closeBreathBtn").onclick = () => { stopBreathing(); $("breathModal").classList.remove("open"); };
+    $("openWallBtn").onclick = openCareWall; $("closeWallBtn").onclick = () => { if (state.unsubWall) state.unsubWall(); showLobby(); };
+    $("wallForm").onsubmit = async (e) => { e.preventDefault(); const text = $("wallInput").value.trim(); if (!text || !db || !state.user) return; $("wallInput").value = ""; try { await addDoc(collection(db, "care_wall"), { text, mood: state.mood, hugs: 0, clientTs: Date.now() }); showToast("Shared anonymously on Care Wall! 💚"); } catch (err) { showToast("Post failed: " + err.message); } };
+    document.querySelectorAll(".q-chip").forEach((chip) => chip.onclick = () => { $("messageInput").value = chip.textContent; $("messageInput").focus(); });
+    $("messageInput").addEventListener("input", () => { if (state.isAiMode || !db || !state.user || !state.activeRoom || typingTimeout) return; setDoc(doc(db, "rooms", state.activeRoom, "typing", state.user.uid), { uid: state.user.uid, name: state.nickname, ts: Date.now() }).catch(() => {}); typingTimeout = setTimeout(() => { typingTimeout = null; }, 2000); });
 
-    // Breathing Modal Events
-    $("openBreathLobbyBtn").onclick = () => $("breathModal").classList.add("open");
-    $("openBreathChatBtn").onclick = () => $("breathModal").classList.add("open");
-    $("startBreathBtn").onclick = startBreathing;
-    $("closeBreathBtn").onclick = () => { stopBreathing(); $("breathModal").classList.remove("open"); };
-
-    // Care Wall Events
-    $("openWallBtn").onclick = openCareWall;
-    $("closeWallBtn").onclick = () => { if (state.unsubWall) state.unsubWall(); showLobby(); };
-    $("wallForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const text = $("wallInput").value.trim();
-      if (!text || !db || !state.user) return;
-      $("wallInput").value = "";
-      try {
-        await addDoc(collection(db, "care_wall"), { text, mood: state.mood, hugs: 0, clientTs: Date.now() });
-        showToast("Shared anonymously on Care Wall! 💚");
-      } catch (err) { showToast("Post failed: " + err.message); }
-    };
-
-    // Quick Support Chips
-    document.querySelectorAll(".q-chip").forEach((chip) => chip.onclick = () => {
-      $("messageInput").value = chip.textContent;
-      $("messageInput").focus();
-    });
-
-    // Typing Broadcast
-    $("messageInput").addEventListener("input", () => {
-      if (state.isAiMode || !db || !state.user || !state.activeRoom) return;
-      if (typingTimeout) return;
-      setDoc(doc(db, "rooms", state.activeRoom, "typing", state.user.uid), { uid: state.user.uid, name: state.nickname, ts: Date.now() }).catch(() => {});
-      typingTimeout = setTimeout(() => { typingTimeout = null; }, 2000);
-    });
-
-    // Leave & Feedback Modal + Phone Back Validation
     async function exitActiveChat(showFeedback = true) {
-      await hangupVoiceCall(true);
-      stopRoomMemberSync();
-      clearChatBackGuard();
-      state.isAiMode = false;
-      state.activeRoom = "";
-      if (state.unsubMessages) state.unsubMessages();
-      if (state.unsubCall) state.unsubCall();
-      if (state.unsubTyping) state.unsubTyping();
-      showLobby();
-      if (showFeedback) $("feedbackModal").classList.add("open");
+      await hangupVoiceCall(true); stopRoomMemberSync(); clearChatBackGuard(); state.isAiMode = false; state.activeRoom = "";
+      if (state.unsubMessages) state.unsubMessages(); if (state.unsubCall) state.unsubCall(); if (state.unsubTyping) state.unsubTyping();
+      showLobby(); if (showFeedback) $("feedbackModal").classList.add("open");
     }
-    $("leaveChatBtn").onclick = () => openExitConfirmModal();
-    $("stayInChatBtn").onclick = () => closeExitConfirmModal();
-    $("confirmExitChatBtn").onclick = async () => {
-      $("exitConfirmModal").classList.remove("open");
-      state.bypassBackGuard = true;
-      await exitActiveChat(true);
-    };
+    $("leaveChatBtn").onclick = () => openExitConfirmModal(); $("stayInChatBtn").onclick = () => closeExitConfirmModal();
+    $("confirmExitChatBtn").onclick = async () => { $("exitConfirmModal").classList.remove("open"); state.bypassBackGuard = true; await exitActiveChat(true); };
 
-    // Report Button
-    $("reportBtn").onclick = async () => {
-      if (db && state.user && state.activeRoom && !state.isAiMode) {
-        try { await addDoc(collection(db, "reports"), { room: state.activeRoom, reporter: state.user.uid, ts: Date.now() }); } catch {}
-      }
-      showToast("Reported & left room safely. 🛡️");
-      exitActiveChat(false);
-    };
-
-    // Feedback Ratings
-    document.querySelectorAll(".rate-btn").forEach((btn) => btn.onclick = async () => {
-      if (db && state.user) {
-        try { await addDoc(collection(db, "feedback"), { uid: state.user.uid, rating: Number(btn.dataset.rate), mood: state.mood, ts: Date.now() }); } catch {}
-      }
-      $("feedbackModal").classList.remove("open");
-      showToast("Thank you for sharing! Take care 💚");
-    });
+    $("reportBtn").onclick = async () => { if (db && state.user && state.activeRoom && !state.isAiMode) { try { await addDoc(collection(db, "reports"), { room: state.activeRoom, reporter: state.user.uid, ts: Date.now() }); } catch {} } showToast("Reported & left room safely. 🛡️"); exitActiveChat(false); };
+    document.querySelectorAll(".rate-btn").forEach((btn) => btn.onclick = async () => { if (db && state.user) { try { await addDoc(collection(db, "feedback"), { uid: state.user.uid, rating: Number(btn.dataset.rate), mood: state.mood, ts: Date.now() }); } catch {} } $("feedbackModal").classList.remove("open"); showToast("Thank you for sharing! Take care 💚"); });
     $("skipFeedbackBtn").onclick = () => $("feedbackModal").classList.remove("open");
 
-    // Send Message (Real Human Room vs Explicit AI Companion)
     $("messageForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const input = $("messageInput"), text = input.value.trim();
-      if (!text) return;
-      input.value = "";
-      if (state.isAiMode) {
-        appendLocalBubble(state.nickname, state.role, text, true, false);
-        setTimeout(() => { if (state.isAiMode) appendLocalBubble("AI Thodu", "24/7 Companion", generateAiReply(text), false, true); }, 650);
-        return;
-      }
+      e.preventDefault(); const input = $("messageInput"), text = input.value.trim(); if (!text) return; input.value = "";
+      if (state.isAiMode) { appendLocalBubble(state.nickname, state.role, text, true, false); setTimeout(() => { if (state.isAiMode) appendLocalBubble("AI Thodu", "24/7 Companion", generateAiReply(text), false, true); }, 650); return; }
       if (!db || !state.user || !state.activeRoom) return;
-      try {
-        await addDoc(collection(db, "rooms", state.activeRoom, "messages"), {
-          text, sender: state.nickname, role: state.role, mood: state.mood,
-          uid: state.user.uid, clientTs: Date.now(), reactions: {}, createdAt: serverTimestamp()
-        });
-      } catch (err) { showToast("Send failed: " + err.message); }
+      try { await addDoc(collection(db, "rooms", state.activeRoom, "messages"), { text, sender: state.nickname, role: state.role, mood: state.mood, uid: state.user.uid, clientTs: Date.now(), reactions: {}, createdAt: serverTimestamp() }); } catch (err) { showToast("Send failed: " + err.message); }
     };
 
-    // Drawers & Auth (Any non-empty Nickname allowed + Full Logout)
     $("toggleAccountBtn").onclick = () => { if (!state.user) return showLoginGate(); $("accountDrawer").classList.toggle("open"); };
-    $("closeAccountBtn").onclick = () => $("accountDrawer").classList.remove("open");
-    $("openSafetyBtn").onclick = () => $("safetyDrawer").classList.toggle("open");
-    $("closeSafetyBtn").onclick = () => $("safetyDrawer").classList.remove("open");
-    $("openSosBtn").onclick = () => $("sosModal").classList.add("open");
-    $("closeSosBtn").onclick = () => $("sosModal").classList.remove("open");
+    $("closeAccountBtn").onclick = () => $("accountDrawer").classList.remove("open"); $("openSafetyBtn").onclick = () => $("safetyDrawer").classList.toggle("open"); $("closeSafetyBtn").onclick = () => $("safetyDrawer").classList.remove("open");
+    $("openSosBtn").onclick = () => $("sosModal").classList.add("open"); $("closeSosBtn").onclick = () => $("sosModal").classList.remove("open");
 
-    $("saveNameBtn").onclick = async () => {
-      const val = $("displayNameInput").value.trim();
-      if (!val) return showToast("Nickname empty ga undakudadhu!");
-      state.nickname = val;
-      sessionStorage.setItem("thodu_session_nick", val);
-      if (auth?.currentUser) { try { await updateProfile(auth.currentUser, { displayName: val }); } catch {} }
-      updateUI(); $("accountDrawer").classList.remove("open"); showToast(`Saved: ${val}`);
-    };
-
-    $("gateGuestBtn").onclick = async () => {
-      const entered = $("gateNickInput").value.trim();
-      if (!entered) { $("gateNickInput").focus(); return showToast("Mundhu nickname enter cheyyandi mama!"); }
-      state.nickname = entered;
-      sessionStorage.setItem("thodu_session_nick", entered);
-      try { await signInAnonymously(auth); showToast(`Welcome, ${entered}!`); } catch (err) { showToast("Login error: " + err.message); }
-    };
-
-    $("emailLoginBtn").onclick = async () => {
-      const email = $("emailInput").value.trim(), pass = $("passwordInput").value;
-      if (!email || !pass) return showToast("Email & password enter cheyyandi.");
-      try {
-        const nick = email.split("@")[0];
-        state.nickname = nick;
-        sessionStorage.setItem("thodu_session_nick", nick);
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (err) { showToast("Login error: " + err.message); }
-    };
-
-    $("emailSignupBtn").onclick = async () => {
-      const email = $("emailInput").value.trim(), pass = $("passwordInput").value;
-      if (!email || pass.length < 6) return showToast("Valid email & 6+ char password enter cheyyandi.");
-      try {
-        const nick = email.split("@")[0];
-        state.nickname = nick;
-        sessionStorage.setItem("thodu_session_nick", nick);
-        await createUserWithEmailAndPassword(auth, email, pass);
-      } catch (err) { showToast("Signup error: " + err.message); }
-    };
+    $("saveNameBtn").onclick = async () => { const val = $("displayNameInput").value.trim(); if (!val) return showToast("Nickname empty ga undakudadhu!"); state.nickname = val; sessionStorage.setItem("thodu_session_nick", val); if (auth?.currentUser) { try { await updateProfile(auth.currentUser, { displayName: val }); } catch {} } updateUI(); $("accountDrawer").classList.remove("open"); showToast(`Saved: ${val}`); };
+    $("gateGuestBtn").onclick = async () => { const entered = $("gateNickInput").value.trim(); if (!entered) { $("gateNickInput").focus(); return showToast("Mundhu nickname enter cheyyandi mama!"); } state.nickname = entered; sessionStorage.setItem("thodu_session_nick", entered); try { await signInAnonymously(auth); showToast(`Welcome, ${entered}!`); } catch (err) { showToast("Login error: " + err.message); } };
+    $("emailLoginBtn").onclick = async () => { const email = $("emailInput").value.trim(), pass = $("passwordInput").value; if (!email || !pass) return showToast("Email & password enter cheyyandi."); try { const nick = email.split("@")[0]; state.nickname = nick; sessionStorage.setItem("thodu_session_nick", nick); await signInWithEmailAndPassword(auth, email, pass); } catch (err) { showToast("Login error: " + err.message); } };
+    $("emailSignupBtn").onclick = async () => { const email = $("emailInput").value.trim(), pass = $("passwordInput").value; if (!email || pass.length < 6) return showToast("Valid email & 6+ char password enter cheyyandi."); try { const nick = email.split("@")[0]; state.nickname = nick; sessionStorage.setItem("thodu_session_nick", nick); await createUserWithEmailAndPassword(auth, email, pass); } catch (err) { showToast("Signup error: " + err.message); } };
 
     $("logoutBtn").onclick = async () => {
-      await cancelAutoMatch(false);
-      await hangupVoiceCall(true);
-      stopRoomMemberSync();
-      clearChatBackGuard();
-      state.isAiMode = false;
-      state.activeRoom = "";
-      if (state.unsubMessages) { state.unsubMessages(); state.unsubMessages = null; }
-      if (state.unsubCall) { state.unsubCall(); state.unsubCall = null; }
-      if (state.unsubTyping) { state.unsubTyping(); state.unsubTyping = null; }
-      sessionStorage.removeItem("thodu_session_nick");
-      state.nickname = "";
-      if (auth) { try { await signOut(auth); } catch {} }
-      $("accountDrawer").classList.remove("open");
-      showWelcomeScreen();
-      showToast("Logged out!");
+      await cancelAutoMatch(false); await hangupVoiceCall(true); stopRoomMemberSync(); clearChatBackGuard(); state.isAiMode = false; state.activeRoom = "";
+      if (state.unsubMessages) { state.unsubMessages(); state.unsubMessages = null; } if (state.unsubCall) { state.unsubCall(); state.unsubCall = null; } if (state.unsubTyping) { state.unsubTyping(); state.unsubTyping = null; }
+      sessionStorage.removeItem("thodu_session_nick"); state.nickname = ""; if (auth) { try { await signOut(auth); } catch {} }
+      $("accountDrawer").classList.remove("open"); showWelcomeScreen(); showToast("Logged out!");
     };
 
-    setupInlinePwa();
-    applyUrlRoomParam();
-    updateUI();
-    initFirebase(FIREBASE_CONFIG);
+    setupInlinePwa(); applyUrlRoomParam(); updateUI(); initFirebase(FIREBASE_CONFIG);
   </script>
 </body>
 </html>

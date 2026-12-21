@@ -1111,6 +1111,7 @@
     let recentUserMsgs = [];
     let aiChatHistory = [];
     let aiCurrentTopic = "general";
+    let aiReplyHistory = [];
 
     const $ = (id) => document.getElementById(id);
 
@@ -1384,11 +1385,13 @@
       if (/\b(hi|hello|hey|hlo|yo|mama|gm|gn|good morning|good night)\b/.test(txt) && txt.split(/\s+/).length <= 4) return "greeting";
       if (/\b(how r u|how are you|ela unnav|nuvvela|kya haal|fine|super)\b/.test(txt)) return "status_check";
       if (/\b(topic|matladudhama|ok topic|ready|cheppu)\b/.test(txt) && /\b(topic|matlad|ready)\b/.test(txt)) return "topic_prompt";
+      if (/\b(no response|response ledhu|esthaledhu|reply ledhu|seen|ignore|block|silent|matladatledhu|calls)\b/.test(txt)) return "no_response";
+      if (/\b(badha|hurt|pain|edupu|chethaga|heavy|chala)\b/.test(txt) && txt.split(/\s+/).length <= 3) return "pain_short";
       if (/\b(year|years|yrs|months|back|ago|chala rojulu)\b/.test(txt) && /\b(misunderstanding|dhuram|dooram|break|miss|love)\b/.test(txt)) return "relationship_past";
-      if (/\b(no response|response ledhu|reply ledhu|seen|ignore|block|silent|matladatledhu)\b/.test(txt)) return "no_response";
       if (/\b(misunderstanding|dhuram|dooram|gap|fight|godava|argued|sorry|ego)\b/.test(txt)) return "misunderstanding";
       if (/\b(break|breakup|vidipoyam|over|end|move on|marchipoleka)\b/.test(txt)) return "breakup";
       if (/\b(miss|gurthu|love|gf|bf|crush|partner|asha)\b/.test(txt)) return "missing";
+      if (/\b(lonely|loneliness|ontari|alone)\b/.test(txt)) return "lonely";
       if (/\b(job|work|office|boss|salary|money|debt|loan|financial|business|client)\b/.test(txt)) return "work_money";
       if (/\b(family|parents|intlo|amma|nanna|sister|brother|marriage|pelli)\b/.test(txt)) return "family";
       if (/\b(study|exam|college|degree|fail|career|future)\b/.test(txt)) return "studies";
@@ -1397,85 +1400,111 @@
       return null;
     }
 
+    function pickFreshLine(lines, fallbackText) {
+      const fresh = lines.filter((l) => !aiReplyHistory.includes(l) && l !== lastAiReplyText);
+      const chosen = (fresh.length ? fresh : lines)[Math.floor(Math.random() * (fresh.length ? fresh.length : lines.length))] || fallbackText;
+      lastAiReplyText = chosen;
+      aiReplyHistory.push(chosen);
+      if (aiReplyHistory.length > 10) aiReplyHistory.shift();
+      return chosen;
+    }
+
     function generateFallbackAiReply(userText) {
       const raw = (userText || "").trim();
       const txt = raw.toLowerCase();
       state.aiTurnCount++;
       const name = state.nickname || "mama";
-      recentUserMsgs.push(txt);
+      recentUserMsgs.push(raw);
       if (recentUserMsgs.length > 6) recentUserMsgs.shift();
 
       const detected = detectTopic(txt);
-      if (detected && !["greeting", "status_check", "topic_prompt"].includes(detected)) aiCurrentTopic = detected;
+      if (detected && !["greeting", "status_check", "topic_prompt", "pain_short"].includes(detected)) {
+        aiCurrentTopic = detected;
+      }
 
-      const activeKey = detected || aiCurrentTopic;
+      const key = detected || aiCurrentTopic;
 
-      const topicPools = {
-        greeting: [
+      if (key === "greeting") {
+        return pickFreshLine([
           `Hey mama! Cheppu, em nadusthondi? Emaina help kavala leka casual ga matladadama?`,
           `Hi ${name}! Em sangathulu mama, ivala mood ela undhi?`
-        ],
-        status_check: [
+        ], `Hey mama! Cheppu, em nadusthondi?`);
+      }
+
+      if (key === "status_check") {
+        return pickFreshLine([
           `Nenu super unna mama! Nuvvela unnav? Lunch ayyinda? Emaina work nadusthunda ivvala?`,
           `Mast unna mama! Nee side nundi em nadusthondi—chill ga unnanava leda tension emaina unda?`
-        ],
-        topic_prompt: [
+        ], `Nenu super unna mama! Nuvvela unnav?`);
+      }
+
+      if (key === "topic_prompt") {
+        return pickFreshLine([
           `Pakka mama, cheppu! Ee topic gurinchi matladadam? Nenu ready!`,
           `Sure mama, okka topic pick chesko—free ga matladukundam.`
-        ],
-        relationship_open: [
-          `Pakka mama, cheppu — relationship gurinchi emi nadusthondi manasulo? Emaina misunderstanding vachinda, evarini anna miss avthunnava?`,
-          `Relationship topic ante chala layers untayi mama. Ippudu ekkuva em gurthu vasthondi?`
-        ],
-        relationship_past: [
-          `Intha time gadichina aa old misunderstanding gurthu vasthundhi ante adi meeku entha deep ga touch ayindo artham avthundhi ${name}. Ippudu vallatho okasari calm ga matladali anipistunda leda peace of mind tho move on avvala?`,
-          `Old memories lo manam "appudu ala chesi unte bagundedi" ani chala think chestham ${name}. Aa chapter lo meeku ippudu ekkuva miss ayyedhi aa person na leda appati happiness na?`
-        ],
-        no_response: [
-          `Chala try chesaka kuda response raledhu ante malli malli pampoddu ${name}—adi mee self-respect ni hurt chesthundhi. Vallu seen chesthunnara leda asalu open kuda cheyatledha?`,
-          `Silence kuda oka clear answer eh ${name}. Nuvvu honest ga try chesav, ippudu ball mee court lo ledu. Konchem space ivvadam better.`
-        ],
-        misunderstanding: [
-          `Chinna misunderstanding valla dooram perigithe chala baadhaga untundhi ${name}. Aa roju exact ga em vishayam meedha godava/gap start ayindhi?`,
-          `"Nenu hurt chesa anipisthe sorry, naa intention adhi kadhu" ani calm ga start cheyadam try chesara ${name}?`
-        ],
-        breakup: [
-          `Breakup tarvatha roju chala drag avthundhi ${name}. Ivala anni okesari fix cheyadaniki try cheyakunda, just ee roju ni calm ga gadipandi.`,
-          `Bond aagipoyina mee efforts fake kadhu ${name}. Ippudu ekkuva lonely ga anipisthunda leda kopam/regret ga unda?`
-        ],
-        missing: [
-          `Manam care chesina person ni miss avvadam chala heavy feeling ${name}. Ippudu aa person gurinchi gurthu vachina oka moment share cheyagalava?`,
-          `Aa gurthulu vasthunnappudu em cheste konchem relief vasthundhi ${name}?`
-        ],
-        work_money: [
-          `Work or money pressure unnapudu mind eppudu tension lo untundhi ${name}. Ippudu immediate ga urgent problem enti—job stress ah leda financial pressure ah?`,
-          `Okka roju lo anni solve avvavu ${name}. First edi solve cheyali?`
-        ],
-        family: [
-          `Family/intlo issues chala emotional ga drain chesthayi ${name}. Vallu mee point of view artham cheskovatledha leda expectations ekkuva unnaya?`,
-          `Family madhya expectations & mee peace of mind balance cheyadam tough eh ${name}.`
-        ],
-        studies: [
-          `Studies/career tension chala common ${name}. Ippudu ekkuva ekkada stuck ayyaru?`,
-          `Ivala cheyyagalige oka small target enti ${name}?`
-        ],
-        overthinking: [
-          `Overthinking chesthunnappudu mind oka loop lo tiruguthundhi ${name}. Ippudu exact ga em thought loop lo undhi?`,
-          `Konchem calm down breathing (4-4-4) try cheyyandi ${name}—nenu ikkade unnanu.`
-        ],
-        general: [
-          `Nuvvu cheppindhi naaku artham ayindi ${name}. Inkonchem clear ga cheppu—ee topic gurinchi manam step-by-step matladukundam.`,
-          `Nenu vintunnanu ${name}. Ee situation lo meeku ippudu ekkuva em ibbandi peduthundhi?`
-        ]
-      };
-
-      const pool = topicPools[activeKey] || topicPools.general;
-      let candidate = pool[state.aiTurnCount % pool.length];
-      if (candidate === lastAiReplyText && pool.length > 1) {
-        candidate = pool[(state.aiTurnCount + 1) % pool.length];
+        ], `Pakka mama, cheppu! Ee topic gurinchi matladadam?`);
       }
-      lastAiReplyText = candidate;
-      return candidate;
+
+      if (key === "no_response") {
+        return pickFreshLine([
+          `Calls & messages chesina kuda response raledhu ante nijamga gunde baruvuga untundhi ${name}. Ippudu malli try chese badulu konchem break teesukundama?`,
+          `Evaru reply ivvakapothe manam okallame matladuthunnattu anipisthundi mama. Nee side nundi effort aipoyindi—ippudu konchem space ivvu.`,
+          `Response rakapoyina aa silence ni personal ga teeskoni nee self-respect ni tagginchukoku ${name}.`
+        ], `Silence chala hurt chesthundhi ${name}, ippudu konchem rest teesukundama?`);
+      }
+
+      if (key === "pain_short") {
+        return pickFreshLine([
+          `Aa badha ni words lo pettadam kuda kashtame mama. Evaru chesina tappe anipisthundha leda aa gurthu ventane vellatledha?`,
+          `Chala heavy ga undi kada ${name}. Ippudu okka 2 mins calm ga breath chesi, next em cheyalani anipistundho cheppu.`,
+          `Badha unnapudu "nenu strong ga undali" ani force cheyyaku mama. Nenu vintunnanu, cheppu.`
+        ], `Aa badha naaku artham avthundhi ${name}.`);
+      }
+
+      if (key === "lonely") {
+        return pickFreshLine([
+          `Loneliness evening time lo ekkuva kottesthundhi mama. Ee roju konchem mind divert chese song or walk try chesthava?`,
+          `Chuttu janam unna, manasulo okaru lekapothe lonely ga untundhi ${name}. Ippudu evaraina close friend tho matladagalava?`,
+          `Okka roju lonely ga undadam valla nuvvu weak kadhu mama. Konchem sepu ikkada matladukundam.`
+        ], `Lonely feel avthunnappudu nenu ikkade unnanu ${name}.`);
+      }
+
+      if (key === "relationship_past" || key === "misunderstanding" || key === "relationship_open") {
+        return pickFreshLine([
+          `Chinna misunderstanding valla dooram perigithe "appudu ala chesi unte bagundedi" ane anipisthundi ${name}. Exact ga em vishayam meedha gap vachindi?`,
+          `Ippudu vallu matladakapoyina, aa roju jarigina vishayam lo nee side nundi okka line lo em cheppali anipistundhi mama?`,
+          `Ego lekunda try chesina tarvatha kuda gap unte, aa chapter ni slow ga close cheskovadam better ${name}.`
+        ], `Misunderstanding gurinchi inkonchem clear ga cheppu ${name}.`);
+      }
+
+      if (key === "breakup") {
+        return pickFreshLine([
+          `End ayina bond gurinchi roju alochisthe energy motham drain avthundhi ${name}. Ivala nee kosam oka chinna pani em cheyyagalaru?`,
+          `Move on avvadam oka roju lo avvadu mama. First ee roju ni calm ga gadipithe chalu.`,
+          `Vallu dooram ayina, nee care fake kadhu ${name}. Konchem time ivvu.`
+        ], `Breakup tarvatha time teesukodam normal ${name}.`);
+      }
+
+      if (key === "missing") {
+        return pickFreshLine([
+          `Missing someone hits hardest when everything else goes quiet ${name}. Vallatho gurthu vachina oka manchi moment enti?`,
+          `Gurthu ravadam natural mama, kani old chats malli malli chusthe pain ekkuva avthundhi.`
+        ], `Aa gurthulu vasthunnappudu nenu vintunnanu ${name}.`);
+      }
+
+      if (key === "work_money") {
+        return pickFreshLine([
+          `Work/money tension unnapudu personal life kuda double heavy ga untundhi ${name}. Ippudu urgent ga em solve cheyali?`,
+          `Okka roju lo anni set avvavu mama. Step-by-step chuddam.`
+        ], `Pressure unnapudu konchem calm avvadam better ${name}.`);
+      }
+
+      const clipped = raw.length > 50 ? raw.slice(0, 50) + "..." : raw;
+      return pickFreshLine([
+        `"${clipped}" — idi vintunte naaku artham ayindi ${name}. Deeni venuka unna main feeling enti?`,
+        `Okay mama, nenu vintunnanu. Ippudu neeku clarity kavala leda just manasu telikapadala?`,
+        `Nuvvu cheppindhi note cheskunna ${name}. Inka emaina add cheyalani unda?`
+      ], `Nenu vintunnanu ${name}.`);
     }
 
     function cleanAiText(rawText) {
@@ -1493,14 +1522,16 @@
       if (aiChatHistory.length > 8) aiChatHistory.splice(0, aiChatHistory.length - 8);
 
       const detected = detectTopic(raw.toLowerCase());
-      if (detected && !["greeting", "status_check", "topic_prompt"].includes(detected)) aiCurrentTopic = detected;
+      if (detected && !["greeting", "status_check", "topic_prompt", "pain_short"].includes(detected)) {
+        aiCurrentTopic = detected;
+      }
 
-      const langLabel = state.lang === "hi" ? "Hindi (Hinglish/Hindi)" : state.lang === "en" ? "English" : "Casual Tanglish (Telugu written in English letters, warm friend vibe using 'mama' naturally)";
-      const systemPrompt = `You are AI Thodu, a warm, casual, empathetic best-friend companion inside the Thodu app. Talk like a friendly Telugu buddy ("mama" vibe when appropriate, never robotic or stiff). User nickname: ${name}. Mood: ${state.mood}. Current topic: ${aiCurrentTopic}. Language: ${langLabel}. Reply directly to the user's exact latest message and conversation history—for greetings like "hi mama" or "how r u", reply naturally like a friend; for topics like "relationship" or "misunderstanding", stay on that topic and ask 1 natural follow-up. Keep it concise (2-4 sentences).`;
+      const langLabel = state.lang === "hi" ? "Hindi (Hinglish/Hindi)" : state.lang === "en" ? "English" : "Casual Tanglish (warm friend vibe using 'mama' naturally)";
+      const systemPrompt = `You are AI Thodu, a warm, empathetic best-friend companion in Thodu app. User: ${name}. Mood: ${state.mood}. Topic: ${aiCurrentTopic}. Language: ${langLabel}. Reply directly to the exact latest message and recent context without repeating previous assistant lines. Keep it 1-3 short, natural sentences.`;
 
       const transcript = aiChatHistory.map((m) => `${m.role === "user" ? name : "AI Thodu"}: ${m.content}`).join("\n");
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 7000);
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
 
       try {
         const url = `https://text.pollinations.ai/${encodeURIComponent(systemPrompt + "\n\n" + transcript + "\nAI Thodu:")}`;
@@ -1513,11 +1544,14 @@
             reply.length > 4 &&
             reply.length < 700 &&
             reply !== lastAiReplyText &&
+            !aiReplyHistory.includes(reply) &&
             !hasRestrictedContactInfo(reply) &&
             !hasAbusiveOrCasteContent(reply)
           ) {
             aiChatHistory.push({ role: "assistant", content: reply });
             lastAiReplyText = reply;
+            aiReplyHistory.push(reply);
+            if (aiReplyHistory.length > 10) aiReplyHistory.shift();
             return reply;
           }
         }
@@ -1540,7 +1574,7 @@
 
     async function enterAiCompanionRoom() {
       await cancelAutoMatch(false); stopRoomMemberSync(); state.isAiMode = true; state.activeRoom = "ai-thodu-companion"; state.aiTurnCount = 0;
-      lastAiReplyText = ""; recentUserMsgs = []; aiChatHistory = []; aiCurrentTopic = "general";
+      lastAiReplyText = ""; recentUserMsgs = []; aiChatHistory = []; aiCurrentTopic = "general"; aiReplyHistory = [];
       $("lobbyView").classList.remove("active"); $("chatView").classList.add("active"); pushChatBackGuard();
       $("activeRoomTitle").textContent = `AI Thodu • ${state.mood}`; $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
       $("startCallBtn").style.display = "none"; $("voiceReminderBar").style.display = "none"; $("shareRoomBtn").style.display = "none"; $("switchHumanBtn").style.display = "inline-block";

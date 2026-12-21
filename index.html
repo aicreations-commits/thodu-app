@@ -1109,6 +1109,7 @@
     let suggestedCalmDraft = "";
     let lastAiReplyText = "";
     let recentUserMsgs = [];
+    let aiChatHistory = [];
 
     const $ = (id) => document.getElementById(id);
 
@@ -1377,72 +1378,52 @@
       if (state.lang === "hi") return `Namaste ${name}! 💚 Main aapka AI Thodu hoon. Koi peer online aaye to upar 🔔 Peer! dabakar shift ho sakte hain. Jo mann mein ho share kijiye.`;
       return `Hi ${name}! 💚 I'm your AI Thodu while we wait. If a peer comes online, tap 🔔 Peer! anytime to switch. Share what's on your mind.`;
     }
-    function generateAiReply(userText) {
+
+    function generateFallbackAiReply(userText) {
       const raw = (userText || "").trim();
       const txt = raw.toLowerCase();
       state.aiTurnCount++;
       const name = state.nickname || "Friend";
       recentUserMsgs.push(txt);
-      if (recentUserMsgs.length > 4) recentUserMsgs.shift();
+      if (recentUserMsgs.length > 5) recentUserMsgs.shift();
 
-      const prevCombined = recentUserMsgs.slice(0, -1).join(" ");
       let pool = [];
 
-      if (/\b(no response|response ledhu|reply ledhu|seen|ignore|block|silent|matladatledhu)\b/.test(txt)) {
-        pool = state.lang === "hi"
-          ? [
-              `Jab samne se koi response na aaye to bar-bar message bhejne se apni self-respect hurt hoti hai ${name}. Kya aapne unhe last kab text kiya tha?`,
-              `Silence bhi kabhi-kabhi ek jawab hota hai ${name}. Aapki side se koshish ho gayi—ab thoda space dekar apna mann shaant karna behtar hai.`
-            ]
-          : state.lang === "en"
-          ? [
-              `Repeated silence hurts, ${name}—especially when you're trying to be honest. Pausing messages now protects your self-respect. Have you tried giving it a few days of space?`,
-              `When there's no reply after trying, closure sometimes has to come from you, ${name}. What hurts more right now—the silence or the unfinished words?`
-            ]
-          : [
-              `Chala try chesaka kuda response raledhu ante malli malli pampoddu ${name}—self-respect important. Evaru last ga matladaru?`,
-              `Silence kuda oka answer eh ${name}. Nuvvu honest ga try chesav—ippudu konchem space ivvadam better. Aina aa misunderstanding em topic meedha vachindhi?`
-            ];
-      } else if (/\b(break|breakup|vidipoyam|over|end|move on|marchipoleka)\b/.test(txt)) {
-        pool = state.lang === "hi"
-          ? [
-              `Break ke baad yaadein sabse zyada satati hain ${name}. Aaj ka din sirf khud ko sambhalne par rakhein—ek saath sab fix karne ki koshish mat karein.`,
-              `Agar baat yahin ruk gayi hai to khud ko blame mat kijiye ${name}. Abhi aapko closure chahiye ya thodi shanti?`
-            ]
-          : [
-              `Breakup or distance after a misunderstanding leaves heavy questions, ${name}. You don't have to solve everything tonight—what part of it still loops in your head?`,
-              `Even if the bond ended, your effort wasn't fake, ${name}. Focus on one small thing for yourself today.`
-            ];
-      } else if (/\b(sorry|mistake|tappu|fault|ego|hurt)\b/.test(txt)) {
-        pool = state.lang === "hi"
-          ? [
-              `Apni galti maan lena badi baat hai ${name}, par agar samne wala ready nahi ho to force mat karein.`,
-              `Ego chhodkar sochna mature hai ${name}. Ek short, pressure-free sorry ke baad wait karna hi best.`
-            ]
-          : [
-              `Owning a mistake takes real maturity, ${name}. If they aren't ready to hear it yet, don't chase—let the calm settle first.`,
-              `Intentions and impact can both be real, ${name}. What was the actual misunderstanding about?`
-            ];
-      } else if (/\b(miss|gurthu|lonely|ontari|alone|sad|badha)\b/.test(txt) || state.mood === "Relationship") {
-        const asksNoResp = /\b(response|reply|seen|ignore|break)\b/.test(prevCombined);
-        pool = asksNoResp
-          ? [
-              `Response rakapoyina aa memory ventane velladhu ${name}. Ippudu mee mind ni divert chese oka chinna pani em undhi?`,
-              `Nuvvu care chesina vallu dooram ayinappudu roju chala drag avthundhi ${name}. Konchem breath teesukoni 4-4-4 try chesthara?`
-            ]
-          : [
-              `Missing someone after a fight feels extra heavy ${name}. Mee side nundi em cheppali anipistundho okka line lo cheppandi.`,
-              `Aa misunderstanding lo mee main fear enti ${name}—vallu tappu artham cheskunnara leda malli kalavara?`
-            ];
-      } else if (/\b(job|work|money|salary|stress|pressure)\b/.test(txt)) {
+      if (/\b(year|years|yrs|months|days|back|ago|chala rojulu)\b/.test(txt) && /\b(misunderstanding|dhuram|dooram|break|miss)\b/.test(txt)) {
         pool = [
-          `Work or money pressure unnapudu personal fights kuda double heavy ga anipisthayi ${name}. Ippudu priority edi?`,
-          `Okka roju lo anni fix avvavu ${name}. Evaraina support chese vallu unnara mee daggaralo?`
+          `Intha kalam gadichina kuda aa misunderstanding gurthu vasthundhi ante adi meeku entha close o artham avthundhi ${name}. Ippudu aa memory lo em ekkuva guchuthundhi?`,
+          `${raw.match(/\d+/) ? raw.match(/\d+/)[0] + " years" : "Antha time"} tarvatha kuda manasu baruvuga undi ante, okasari aa chapter ni silent ga close cheyala leda inkemaina clear cheskovalani unda ${name}?`
+        ];
+      } else if (/\b(misunderstanding|dhuram|dooram|gap|fight|godava|argued)\b/.test(txt)) {
+        pool = [
+          `Chinna misunderstanding valla pedda dooram perigithe chala baadhaga untundhi ${name}. Aa roju exact ga em jarigindo okka mata lo cheppagalava?`,
+          `Misunderstanding tarvatha matladukune chance rakapothe "nenu tappu chesa" ane guilt migulthundi ${name}. Mee side nundi em cheppali anipistundhi?`
+        ];
+      } else if (/\b(feelings|share|vent|manasu|cheppali|chepukovachu|emotions)\b/.test(txt)) {
+        pool = [
+          `Sure ${name}, ee space meedhe. Evaru judge cheyyaru — aa person gurinchi mee manasulo unna first feeling enti?`,
+          `Feelings bayata pedithe sagam baruvu tagguthundhi ${name}. Ippudu kopam ekkuva unda, baadha ekkuva unda?`
+        ];
+      } else if (/\b(no response|response ledhu|reply ledhu|seen|ignore|block|silent)\b/.test(txt)) {
+        pool = [
+          `Chala try chesaka kuda response raledhu ante malli malli pampoddu ${name} — self-respect important. Evaru last ga matladaru?`,
+          `Silence kuda oka answer eh ${name}. Nuvvu honest ga try chesav — ippudu konchem space ivvadam better.`
+        ];
+      } else if (/\b(break|breakup|vidipoyam|over|end|move on)\b/.test(txt)) {
+        pool = [
+          `Breakup tarvatha yaadein ekkuva satathayi ${name}. Ivala mee kosam oka chinna pani em cheyyagalaru?`,
+          `Bond aagipoyina mee effort fake kadhu ${name}. Konchem time ivvandi.`
+        ];
+      } else if (/\b(miss|gurthu|lonely|ontari|alone|sad|badha)\b/.test(txt) || state.mood === "Relationship") {
+        pool = [
+          `Missing someone after distance feels heavy ${name}. Vallu ippudu ela unnaru anukuntunnava?`,
+          `Aa gurthulu vasthunnappudu em cheste konchem relief vasthundhi ${name}?`
         ];
       } else {
+        const shortQuote = raw.length > 60 ? raw.slice(0, 60) + "..." : raw;
         pool = [
-          `"${raw.slice(0, 45)}" — idi vintunte naaku artham ayindi ${name}. Inkonchem detail ga cheppagalava?`,
-          `Nenu vintunnanu ${name}. Ee situation lo meeku ippudu em kavali—clarity, comfort, leda just venting?`
+          `Nuvvu "${shortQuote}" annappudu aa context naaku artham ayindi ${name}. Dani venuka unna feeling enti?`,
+          `Okay ${name}, nenu vintunnanu. Ee mata meedha meeku inkemaina add cheyalani unda?`
         ];
       }
 
@@ -1453,6 +1434,41 @@
       lastAiReplyText = candidate;
       return candidate;
     }
+
+    async function generateAiReply(userText) {
+      const raw = (userText || "").trim();
+      const name = state.nickname || "Friend";
+      aiChatHistory.push({ role: "user", content: raw });
+      if (aiChatHistory.length > 8) aiChatHistory.splice(0, aiChatHistory.length - 8);
+
+      const langLabel = state.lang === "hi" ? "Hindi (Hinglish/Hindi)" : state.lang === "en" ? "English" : "Telugu (Tanglish/Telugu matching user style)";
+      const systemPrompt = `You are AI Thodu, an empathetic 24/7 peer-support companion inside the Thodu app. User name: ${name}. Mood: ${state.mood}. Reply in ${langLabel}. Respond directly to the user's exact latest message and conversation history—never repeat a canned template. Keep it warm, concise (2-3 sentences), supportive, no medical/legal claims, no phone/link requests.`;
+
+      const transcript = aiChatHistory.map((m) => `${m.role === "user" ? name : "AI Thodu"}: ${m.content}`).join("\n");
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 6500);
+
+      try {
+        const url = `https://text.pollinations.ai/${encodeURIComponent(systemPrompt + "\n\n" + transcript + "\nAI Thodu:")}`;
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const reply = (await res.text()).trim();
+          if (reply && reply.length > 4 && reply.length < 700 && reply !== lastAiReplyText) {
+            aiChatHistory.push({ role: "assistant", content: reply });
+            lastAiReplyText = reply;
+            return reply;
+          }
+        }
+      } catch {
+        clearTimeout(timeoutId);
+      }
+
+      const fallback = generateFallbackAiReply(raw);
+      aiChatHistory.push({ role: "assistant", content: fallback });
+      return fallback;
+    }
+
     function appendLocalBubble(sender, roleLabel, text, isMe, isAi = false) {
       const area = $("messagesArea"), empty = area.querySelector(".empty-chat"); if (empty) empty.remove();
       const wrap = document.createElement("div"); wrap.className = "msg-wrap " + (isMe ? "me" : isAi ? "ai" : "other");
@@ -1463,7 +1479,7 @@
 
     async function enterAiCompanionRoom() {
       await cancelAutoMatch(false); stopRoomMemberSync(); state.isAiMode = true; state.activeRoom = "ai-thodu-companion"; state.aiTurnCount = 0;
-      lastAiReplyText = ""; recentUserMsgs = [];
+      lastAiReplyText = ""; recentUserMsgs = []; aiChatHistory = [];
       $("lobbyView").classList.remove("active"); $("chatView").classList.add("active"); pushChatBackGuard();
       $("activeRoomTitle").textContent = `AI Thodu • ${state.mood}`; $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
       $("startCallBtn").style.display = "none"; $("voiceReminderBar").style.display = "none"; $("shareRoomBtn").style.display = "none"; $("switchHumanBtn").style.display = "inline-block";
@@ -1512,13 +1528,11 @@
           const data = d.data();
           if (data.uid && data.uid !== state.user.uid && data.status === "waiting" && data.lang === state.lang && now - (data.updatedAt || 0) < 180000) {
             if (isStrictRelationship) {
-              // Strictly match ONLY users with Relationship / Misunderstanding mood
               if (data.mood === "Relationship") {
                 if (data.role === targetRole) preferred = data;
                 else if (!moodMatch) moodMatch = data;
               }
             } else {
-              // Existing normal matching for all other moods (no fallback into Relationship-only users)
               if (data.mood === "Relationship") return;
               if (!fallback) fallback = data;
               if (data.role === targetRole && data.mood === state.mood) preferred = data;
@@ -1678,7 +1692,14 @@
         recordSplitDigits(state.user.uid, text, nowTs);
       }
       input.value = "";
-      if (state.isAiMode) { appendLocalBubble(state.nickname, state.role, text, true, false); setTimeout(() => { if (state.isAiMode) appendLocalBubble("AI Thodu", "24/7 Companion", generateAiReply(text), false, true); }, 650); return; }
+      if (state.isAiMode) {
+        appendLocalBubble(state.nickname, state.role, text, true, false);
+        $("typingBar").textContent = "✍️ AI Thodu typing...";
+        const aiReply = await generateAiReply(text);
+        $("typingBar").textContent = "";
+        if (state.isAiMode) appendLocalBubble("AI Thodu", "24/7 Companion", aiReply, false, true);
+        return;
+      }
       if (!db || !state.user || !state.activeRoom) return;
       try { await addDoc(collection(db, "rooms", state.activeRoom, "messages"), { text, sender: state.nickname, role: state.role, mood: state.mood, uid: state.user.uid, clientTs: Date.now(), reactions: {}, createdAt: serverTimestamp() }); } catch (err) { showToast("Send failed: " + err.message); }
     };

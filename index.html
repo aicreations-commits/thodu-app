@@ -322,7 +322,24 @@
     .backup-btn.ai { background: #fdf3ee; border-color: #eab99f; color: #9a4419; }
     .backup-btn.calm { background: #eef7f5; border-color: #b7dbd1; color: #145344; }
     .backup-btn.wall { background: #f8f5ff; border-color: #d6c8f5; color: #4c2d8a; }
-    .backup-btn.vibe { background: #fff1f5; border-color: #fbcfe8; color: #9d174d; }
+    .backup-btn.vibe {
+      background: #fff1f5;
+      border-color: #f472b6;
+      color: #9d174d;
+      animation: vibeBlinkPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes vibeBlinkPulse {
+      0%, 100% {
+        background: #fff1f5;
+        box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.45);
+        transform: scale(1);
+      }
+      50% {
+        background: #ffe4e6;
+        box-shadow: 0 0 0 7px rgba(236, 72, 153, 0);
+        transform: scale(1.02);
+      }
+    }
     .backup-btn.share { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
     .install-home-btn { grid-column: span 2; background: #143d33; color: #ffffff; border: none; border-radius: 13px; padding: 11px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(20, 61, 51, 0.14); }
     .install-home-btn.installed { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; box-shadow: none; }
@@ -856,17 +873,26 @@
       estalu: [
         { title: "Small Efforts > Heavy Gifts", body: "Pedda gifts kante 'Tinnav? Safe ga vellava?' ani genuine ga adagadam ekkuva connect avuthundhi." },
         { title: "Consistency & Honesty", body: "Fake promises kante cheppina maata meedha nilabadadam chala value isthundhi." },
-        { title: "Respect & Personal Space", body: "Every minute text/call chesi pressure pettakunda, thana time ki respect ivvu." }
+        { title: "Respect & Personal Space", body: "Every minute text/call chesi pressure pettakunda, thana time ki respect ivvu." },
+        { title: "Remember Little Details", body: "Thanaki nachina food, song, leda stress avthunna topic gurthupettukunte instant ga impress avtharu." },
+        { title: "Support Her Dreams", body: "Thana career, studies, leda hobbies ni discourage cheyakunda motivate cheyyi." },
+        { title: "Emotional Safety", body: "Judge cheyakunda open ga matladagalige comfort isthe adhe pedda green flag." }
       ],
       behavior: [
         { title: "Good Listener Avvu", body: "Thana maatalu cut cheyakunda, solution immediate ga ivvakunda first calm ga vinu." },
         { title: "Limit Lo Tease Cheyyi", body: "Comedy ok, kani appearance, friends, or past medha cheap jokes asalu vaddu." },
-        { title: "Zero Interrogation", body: "'Intha late ga enduku reply ichav?' badulu 'Free unnapudu matladadham' ani chill ga adugu." }
+        { title: "Zero Interrogation", body: "'Intha late ga enduku reply ichav?' badulu 'Free unnapudu matladadham' ani chill ga adugu." },
+        { title: "Be Polite to Everyone", body: "Waiters, elders, or strangers tho nuvvu ela matladathav annadhi ammayilu chala observe chestharu." },
+        { title: "Own Your Mistakes", body: "Thappu ayithe ego chupinchakunda simple ga 'Sorry' cheppadam chala maturity." },
+        { title: "Match Her Energy", body: "Thanu short replies isthunte spam cheyakunda space ivvu; interesting ga matladithe warm ga respond avvu." }
       ],
       time: [
         { title: "Zero-Boring Question", body: "Ee week lo ninnu navvinchina biggest comedy moment enti?" },
         { title: "Low-Budget Hangout", body: "Calm chai spot, evening walk, or street food—over-expensive place kante relax vibe better." },
-        { title: "Comfort Silence", body: "Matladadaniki topic lekunte silent ga undadam kuda awkward kaadhu, safe ga unte." }
+        { title: "Comfort Silence", body: "Matladadaniki topic lekunte silent ga undadam kuda awkward kaadhu, safe ga unte." },
+        { title: "Shared Playlist / Song", body: "Oka manchi Telugu melody or trending reel share chesi 'Idhi chusi nuvve gurthochav' ani cheppadam cute." },
+        { title: "Sunset or Long Walk", body: "Phone pakkana petti evening walk ki velthe conversations natural ga flow avuthayi." },
+        { title: "Playful Mini-Game", body: "'This or That' (Tea vs Coffee, Mass movie vs Love story) lanti quick questions boring vibes ni break chesthayi." }
       ]
     };
 

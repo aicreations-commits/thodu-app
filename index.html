@@ -309,6 +309,30 @@
     .mood-card .label-main { font-size: 12px; font-weight: 800; color: var(--text); display: block; line-height: 1.2; }
     .mood-card .label-sub { font-size: 10.5px; color: var(--muted); display: block; }
     .mood-card.active { background: var(--heavy-bg); border-color: var(--heavy-border); }
+    .mood-card.wide { grid-column: span 2; }
+
+    /* Feature 4: Blinking & Rotating Relationship Tips Card */
+    .rel-tip-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      background: #fffbeb;
+      border: 1.5px solid rgba(217, 119, 6, 0.45);
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08);
+      animation: relTipGlow 2.4s ease-in-out infinite;
+    }
+    .rel-tip-dot {
+      width: 10px; height: 10px; min-width: 10px; margin-top: 4px;
+      border-radius: 50%; background: #d97706; box-shadow: 0 0 8px rgba(217, 119, 6, 0.8);
+      animation: relDotBlink 1.1s infinite alternate;
+    }
+    .rel-tip-label { font-size: 10px; font-weight: 900; letter-spacing: 0.7px; color: #92400e; margin-bottom: 2px; }
+    .rel-tip-text { font-size: 12px; line-height: 1.42; color: #451a03; font-weight: 700; transition: opacity 0.35s ease; }
+    @keyframes relDotBlink { 0% { opacity: 0.25; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1.25); } }
+    @keyframes relTipGlow { 0%, 100% { border-color: rgba(217, 119, 6, 0.3); } 50% { border-color: rgba(217, 119, 6, 0.85); } }
+
     .lang-box { background: var(--accent-soft); border-radius: 14px; padding: 9px 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .lang-box-label { font-size: 10px; font-weight: 800; letter-spacing: 0.5px; color: var(--muted); text-transform: uppercase; }
     .lang-box-val { font-size: 13.5px; font-weight: 800; color: var(--primary); margin-top: 1px; }
@@ -329,16 +353,8 @@
       animation: vibeBlinkPulse 1.5s ease-in-out infinite;
     }
     @keyframes vibeBlinkPulse {
-      0%, 100% {
-        background: #fff1f5;
-        box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.45);
-        transform: scale(1);
-      }
-      50% {
-        background: #ffe4e6;
-        box-shadow: 0 0 0 7px rgba(236, 72, 153, 0);
-        transform: scale(1.02);
-      }
+      0%, 100% { background: #fff1f5; box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.45); transform: scale(1); }
+      50% { background: #ffe4e6; box-shadow: 0 0 0 7px rgba(236, 72, 153, 0); transform: scale(1.02); }
     }
     .backup-btn.share { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
     .install-home-btn { grid-column: span 2; background: #143d33; color: #ffffff; border: none; border-radius: 13px; padding: 11px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(20, 61, 51, 0.14); }
@@ -377,6 +393,92 @@
     .switch-human-btn { background: var(--terracotta); color: #fff; border: none; border-radius: 8px; padding: 5px 8px; font-size: 10px; font-weight: 800; cursor: pointer; display: none; }
     .leave-btn { background: #fff; border: 1px solid var(--border); color: var(--danger); border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
 
+    /* Feature 3: Switch to Voice Reminder */
+    .voice-reminder-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: #166534;
+      font-weight: 700;
+    }
+    .voice-reminder-btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Feature 2: Before You Text Draft Helper */
+    .draft-helper-wrap {
+      margin-bottom: 6px;
+      border: 1px solid #e5dfd3;
+      background: var(--card-white);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .draft-toggle-btn {
+      width: 100%;
+      background: #fdf8f4;
+      border: none;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #9a4419;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .draft-helper-body {
+      display: none;
+      padding: 9px 10px;
+      gap: 7px;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+    }
+    .draft-helper-body.open { display: flex; }
+    .draft-textarea {
+      width: 100%;
+      min-height: 54px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      resize: vertical;
+      outline: none;
+    }
+    .draft-tone-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .draft-tone-badge.harsh { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .draft-tone-badge.calm { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .draft-suggestion {
+      background: var(--card);
+      border: 1px dashed var(--sage);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
     /* Full-Screen Voice Call Overlay */
     .call-panel { display: none; position: fixed; inset: 0; z-index: 90; background: linear-gradient(165deg, #143d33 0%, #0b241e 65%, #163a30 100%); color: #fff; padding: 36px 24px 44px; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
     .call-panel.active { display: flex; }
@@ -395,8 +497,8 @@
     .c-speaker.on { background: #0ea5e9; color: #fff; }
     .c-end { background: #ef4444; color: #fff; min-width: 120px; }
 
-    .messages-area { flex: 1; min-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px 8px; }
-    .empty-chat { text-align: center; color: var(--muted); font-size: 12px; padding: 24px 12px; line-height: 1.5; }
+    .messages-area { flex: 1; min-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px 8px; }
+    .empty-chat { text-align: center; color: var(--muted); font-size: 12px; padding: 20px 12px; line-height: 1.5; }
     .msg-wrap { display: flex; flex-direction: column; max-width: 85%; }
     .msg-wrap.me { align-self: flex-end; align-items: flex-end; }
     .msg-wrap.other, .msg-wrap.ai { align-self: flex-start; align-items: flex-start; }
@@ -631,6 +733,19 @@
               <span class="emoji">💬</span>
               <span><span class="label-main" data-i18n="moodTalk">మాట్లాడాలి అంతే</span><span class="label-sub">(Just Talk)</span></span>
             </button>
+            <button class="mood-card wide" data-mood="Relationship">
+              <span class="emoji">💔</span>
+              <span><span class="label-main" data-i18n="moodRelationship">Relationship / Misunderstanding</span><span class="label-sub">(Missing Someone)</span></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Feature 4: Blinking & Rotating Relationship Tips Card -->
+        <div class="rel-tip-card" id="lobbyRelTipCard" role="note" aria-label="Relationship Tip">
+          <span class="rel-tip-dot"></span>
+          <div>
+            <div class="rel-tip-label">RELATIONSHIP TIP</div>
+            <div class="rel-tip-text" id="lobbyRelTipText">Text lo fights kanna call lo 2 mins matladadam better.</div>
           </div>
         </div>
 
@@ -650,6 +765,13 @@
         <div class="matching-box" id="matchingBox">
           <div class="matching-title" id="matchingTitle">🔍 Searching for a real online Listener...</div>
           <div class="matching-sub" id="matchingSub">15 sec lopu peer dorikithe direct connect avtharu...</div>
+          <div class="rel-tip-card" style="text-align:left; margin:2px 0;">
+            <span class="rel-tip-dot"></span>
+            <div>
+              <div class="rel-tip-label">WHILE YOU WAIT</div>
+              <div class="rel-tip-text" id="matchRelTipText">Seen chesi reply ivvakapothe wait chesi self-respect pogottukokandi.</div>
+            </div>
+          </div>
           <div class="matching-actions">
             <button class="btn ai-btn" id="startAiMatchBtn">💚 AI Thodu</button>
             <button class="btn primary" id="joinCommonRoomBtn">Open Lounge</button>
@@ -703,6 +825,12 @@
           </div>
         </div>
 
+        <!-- Feature 3: Switch to Voice Reminder -->
+        <div class="voice-reminder-bar" id="voiceReminderBar">
+          <span>Text lo tone artham kakapothe, oka 2-min voice call matladi clear cheskondi.</span>
+          <button type="button" class="voice-reminder-btn" id="reminderCallBtn">📞 2-Min Call</button>
+        </div>
+
         <div class="call-panel" id="callPanel">
           <div class="call-top-badge">🔒 THODU PRIVATE VOICE CALL</div>
           <div class="call-center-info">
@@ -727,6 +855,25 @@
           <button type="button" class="q-chip">Meeru ontari kadhu 🫂</button>
           <button type="button" class="q-chip">Deep breath teesukondi 🫁</button>
           <button type="button" class="q-chip">Stay strong 🙏</button>
+        </div>
+
+        <!-- Feature 2: Before You Text (Draft Helper) -->
+        <div class="draft-helper-wrap" id="draftHelperWrap">
+          <button type="button" class="draft-toggle-btn" id="draftToggleBtn">
+            <span>✍️ Before You Text (Draft Check)</span>
+            <span id="draftToggleArrow">▼</span>
+          </button>
+          <div class="draft-helper-body" id="draftHelperBody">
+            <textarea class="draft-textarea" id="draftInput" placeholder="Pampalanukuntunna text ikkada paste cheyyandi (tone check kosam)..."></textarea>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn primary" id="checkDraftBtn">Check Tone</button>
+              <button type="button" class="btn" id="useDraftBtn" style="display:none;">Use Calm Draft</button>
+            </div>
+            <div id="draftResultBox" style="display:none; flex-direction:column; gap:5px;">
+              <span class="draft-tone-badge" id="draftToneBadge"></span>
+              <div class="draft-suggestion" id="draftSuggestionText"></div>
+            </div>
+          </div>
         </div>
 
         <form class="composer" id="messageForm">
@@ -869,6 +1016,27 @@
     const ICE_SERVERS = { iceServers: [{ urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }] };
     const REACTION_EMOJIS = ["💚", "🙏", "🫂", "👍"];
 
+    const REL_TIPS_BY_LANG = {
+      te: [
+        "Seen chesi reply ivvakapothe wait chesi self-respect pogottukokandi.",
+        "Kopam lo unte 30 mins break tiskoni calm ga matladandi.",
+        "Text lo fights kanna call lo 2 mins matladadam better.",
+        "Assumption vaddu — doubt unte direct ga adigi clear cheskondi.",
+        "Nenu hurt chesa anipisthe sorry, naa intention adhi kadhu ani start cheyandi."
+      ],
+      en: [
+        "If they leave you on seen, don't chase or lose your self-respect.",
+        "Take a 30-minute cooling break before replying when angry.",
+        "A 2-minute voice call beats hours of tense texting.",
+        "Replace assumptions with calm, direct questions."
+      ],
+      hi: [
+        "Seen karke reply na aaye to self-respect mat khoyein.",
+        "Gusse mein 30 min break lekar shaant hone par baat karein.",
+        "Text fights se behtar 2 min voice call par clear karein."
+      ]
+    };
+
     const VIBE_TIPS_DATA = {
       estalu: [
         { title: "Small Efforts > Heavy Gifts", body: "Pedda gifts kante 'Tinnav? Safe ga vellava?' ani genuine ga adagadam ekkuva connect avuthundhi." },
@@ -897,9 +1065,9 @@
     };
 
     const LANG_DATA = {
-      te: { name: "తెలుగు (Telugu)", prompt: "ఇప్పుడు మీ మనసు ఎలా ఉంది?", moodHeavy: "బాధగా ఉంది", moodLonely: "ఒంటరిగా ఉంది", moodStressed: "ఒత్తిడిగా ఉంది", moodTalk: "మాట్లాడాలి అంతే", ctaSeeker: "లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →", ctaListener: "లైవ్ తెలుగు Seeker కి తోడుగా జాయిన్ అవ్వండి →", commonRoom: "thodu-telugu-lobby" },
-      en: { name: "English", prompt: "How is your heart feeling right now?", moodHeavy: "Feeling Heavy", moodLonely: "Feeling Lonely", moodStressed: "Feeling Stressed", moodTalk: "Just Want to Talk", ctaSeeker: "Connect with Live English Listener →", ctaListener: "Join as Live English Listener →", commonRoom: "thodu-english-lobby" },
-      hi: { name: "हिंदी (Hindi)", prompt: "अभी आपका मन कैसा महसूस कर रहा है?", moodHeavy: "मन भारी है", moodLonely: "अकेलापन लग रहा है", moodStressed: "तनाव महसूस हो रहा है", moodTalk: "बस बात करनी है", ctaSeeker: "लाइव हिंदी Listener से जुड़ें →", ctaListener: "लाइव हिंदी Seeker की मदद के लिए जुड़ें →", commonRoom: "thodu-hindi-lobby" }
+      te: { name: "తెలుగు (Telugu)", prompt: "ఇప్పుడు మీ మనసు ఎలా ఉంది?", moodHeavy: "బాధగా ఉంది", moodLonely: "ఒంటరిగా ఉంది", moodStressed: "ఒత్తిడిగా ఉంది", moodTalk: "మాట్లాడాలి అంతే", moodRelationship: "Relationship / Misunderstanding", ctaSeeker: "లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →", ctaListener: "లైవ్ తెలుగు Seeker కి తోడుగా జాయిన్ అవ్వండి →", commonRoom: "thodu-telugu-lobby" },
+      en: { name: "English", prompt: "How is your heart feeling right now?", moodHeavy: "Feeling Heavy", moodLonely: "Feeling Lonely", moodStressed: "Feeling Stressed", moodTalk: "Just Want to Talk", moodRelationship: "Relationship / Missing Someone", ctaSeeker: "Connect with Live English Listener →", ctaListener: "Join as Live English Listener →", commonRoom: "thodu-english-lobby" },
+      hi: { name: "हिंदी (Hindi)", prompt: "अभी आपका मन कैसा महसूस कर रहा है?", moodHeavy: "मन भारी है", moodLonely: "अकेलापन लग रहा है", moodStressed: "तनाव महसूस हो रहा है", moodTalk: "बस बात करनी है", moodRelationship: "Relationship / Misunderstanding", ctaSeeker: "लाइव हिंदी Listener से जुड़ें →", ctaListener: "लाइव हिंदी Seeker की मदद के लिए जुड़ें →", commonRoom: "thodu-hindi-lobby" }
     };
 
     let state = {
@@ -911,20 +1079,18 @@
     let app = null, auth = null, db = null;
     let pc = null, localStream = null, isMuted = false, isSpeaker = true, callTimer = null, callSeconds = 0;
     let toastTimeout = null, heartbeatTimer = null, matchFallbackTimer = null, typingTimeout = null, roomMemberTimer = null;
-    let breathInterval = null, deferredInstallPrompt = null;
+    let breathInterval = null, deferredInstallPrompt = null, relTipTimer = null, relTipIdx = 0;
     let recentDigitsByUser = new Map();
     let latestRoomDocs = [];
     let safetyStrikeCount = 0;
+    let suggestedCalmDraft = "";
 
     const $ = (id) => document.getElementById(id);
 
     /* ================= AUTO-BLOCK PHONE / NUMBERS / SPLIT DIGITS / INSTA / LINKS / CASTE & ABUSE ================= */
     const BLOCKED_CASTE_ABUSE_PATTERN = /\b(mala|madiga|bapan|bapana|reddy\s*ga|kamma\s*ga|kapu\s*ga|komati|chamar|bhangi|dalit\s*slur|lower\s*caste|upper\s*caste|caste|kulam|kula|matam|matham|lanja|lajja|dengu|dengey|dengei|modda|puku|puka|boshdike|bhosdike|madarchod|behenchod|mc|bc|fuck|bitch|bastard|asshole)\b/i;
 
-    function hasAbusiveOrCasteContent(text) {
-      return BLOCKED_CASTE_ABUSE_PATTERN.test(text || "");
-    }
-
+    function hasAbusiveOrCasteContent(text) { return BLOCKED_CASTE_ABUSE_PATTERN.test(text || ""); }
     function hasRestrictedContactInfo(text) {
       const compactDigits = text.replace(/[^\d]/g, "");
       if (/(?:\+?\d[\d\s\-().]{4,}\d)/.test(text) || compactDigits.length >= 6) return true;
@@ -933,15 +1099,12 @@
       if (/(https?:\/\/|www\.|\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b|\b[a-z0-9-]+\.(com|in|net|org|co|io|me|link)\b)/i.test(text)) return true;
       return false;
     }
-
     function wouldExceedSplitDigitLimit(uid, text, nowTs = Date.now()) {
       const digits = text.replace(/[^\d]/g, "");
       if (!digits) return false;
       const prev = (recentDigitsByUser.get(uid) || []).filter((e) => nowTs - e.ts < 120000);
-      const total = prev.reduce((sum, e) => sum + e.count, 0) + digits.length;
-      return total >= 8;
+      return prev.reduce((sum, e) => sum + e.count, 0) + digits.length >= 8;
     }
-
     function recordSplitDigits(uid, text, nowTs = Date.now()) {
       const digits = text.replace(/[^\d]/g, "");
       if (!digits) return;
@@ -949,103 +1112,94 @@
       prev.push({ ts: nowTs, count: digits.length });
       recentDigitsByUser.set(uid, prev);
     }
-
     function registerSafetyStrike() {
       safetyStrikeCount++;
-      if (safetyStrikeCount >= 3) {
-        safetyStrikeCount = 0;
-        showToast("🚫 3 Safety warnings reached. Returning to lobby.");
-        exitActiveChat(false);
-        return true;
-      }
+      if (safetyStrikeCount >= 3) { safetyStrikeCount = 0; showToast("🚫 3 Safety warnings reached. Returning to lobby."); exitActiveChat(false); return true; }
       return false;
+    }
+
+    /* Feature 2: Before You Text Draft Helper */
+    function analyzeDraftTone(rawText) {
+      const text = (rawText || "").trim();
+      if (!text) return { isHarsh: false, label: "Empty", suggestion: "Mundhu oka draft paste cheyyandi." };
+      const harshRegex = /\b(why|never|always|stupid|idiot|ignore|fake|liar|waste|block|done|hate|worst|enduku|eppudu|chetha|pich|abbaddham)\b/i;
+      const allCaps = text.length > 5 && text === text.toUpperCase();
+      const hasQuestionSpam = /\?{2,}|!{2,}/.test(text);
+      const isHarsh = harshRegex.test(text) || allCaps || hasQuestionSpam;
+      if (!isHarsh) {
+        return { isHarsh: false, label: "✅ Calm & Respectful", suggestion: text };
+      }
+      const suggestion =
+        state.lang === "hi"
+          ? "Jab aap comfortable hon tab baat karein. Jo bhi misunderstanding hui ho, shaanti se clear kar lete hain."
+          : state.lang === "en"
+          ? "No pressure at all—whenever you're comfortable, can we talk calmly and clear up any misunderstanding?"
+          : "Ninnu hurt chesi unte sorry. Force emi ledu, nuvvu comfortable ga unnapudu calm ga matladukundama?";
+      return { isHarsh: true, label: "⚠️ Sounds Harsh / Blaming", suggestion };
+    }
+
+    function startRelTipRotation() {
+      if (relTipTimer) clearInterval(relTipTimer);
+      const applyTip = () => {
+        const list = REL_TIPS_BY_LANG[state.lang] || REL_TIPS_BY_LANG.te;
+        const tip = list[relTipIdx % list.length];
+        const lEl = $("lobbyRelTipText"), mEl = $("matchRelTipText");
+        if (lEl) { lEl.style.opacity = "0"; setTimeout(() => { lEl.textContent = tip; lEl.style.opacity = "1"; }, 220); }
+        if (mEl) { mEl.style.opacity = "0"; setTimeout(() => { mEl.textContent = tip; mEl.style.opacity = "1"; }, 220); }
+        relTipIdx++;
+      };
+      applyTip();
+      relTipTimer = setInterval(applyTip, 4500);
     }
 
     function renderChatMessages(roomId) {
       if (state.isAiMode || state.activeRoom !== roomId) return;
-      const area = $("messagesArea");
-      area.innerHTML = "";
-      if (!latestRoomDocs.length) {
-        area.innerHTML = `<div class="empty-chat">Connected! Kindha message type chesi or top lo <strong>📞 Call</strong> nokki matladandi.</div>`;
-        return;
-      }
-
+      const area = $("messagesArea"); area.innerHTML = "";
+      if (!latestRoomDocs.length) { area.innerHTML = `<div class="empty-chat">Connected! Kindha message type chesi or top lo <strong>📞 Call</strong> nokki matladandi.</div>`; return; }
       const sortedDocs = [...latestRoomDocs].sort((a, b) => (a.data().clientTs || 0) - (b.data().clientTs || 0));
       const windowBuckets = new Map();
-
       sortedDocs.forEach((docSnap) => {
-        const d = docSnap.data();
-        const text = d.text || "";
-        const uid = d.uid || "anon";
-        const ts = d.clientTs || 0;
-
+        const d = docSnap.data(), text = d.text || "", uid = d.uid || "anon", ts = d.clientTs || 0;
         if (hasRestrictedContactInfo(text) || hasAbusiveOrCasteContent(text)) return;
-
         const digits = text.replace(/[^\d]/g, "");
         if (digits) {
           const bucket = (windowBuckets.get(uid) || []).filter((e) => ts - e.ts < 120000);
           const nextTotal = bucket.reduce((sum, e) => sum + e.count, 0) + digits.length;
-          bucket.push({ ts, count: digits.length });
-          windowBuckets.set(uid, bucket);
+          bucket.push({ ts, count: digits.length }); windowBuckets.set(uid, bucket);
           if (nextTotal >= 8) return;
         }
-
         const isMe = state.user && uid === state.user.uid;
         const timeStr = ts ? new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "now";
         const reactions = d.reactions || {};
-        const wrap = document.createElement("div");
-        wrap.className = "msg-wrap " + (isMe ? "me" : "other");
-        const reactHtml = REACTION_EMOJIS.map((em) => {
-          const count = reactions[em] || 0;
-          return `<button type="button" class="react-chip ${count > 0 ? "active" : ""}" data-em="${em}">${em}${count > 0 ? " " + count : ""}</button>`;
-        }).join("");
+        const wrap = document.createElement("div"); wrap.className = "msg-wrap " + (isMe ? "me" : "other");
+        const reactHtml = REACTION_EMOJIS.map((em) => `<button type="button" class="react-chip ${reactions[em] > 0 ? "active" : ""}" data-em="${em}">${em}${reactions[em] > 0 ? " " + reactions[em] : ""}</button>`).join("");
         wrap.innerHTML = `<div class="msg-bubble ${isMe ? "me" : "other"}"><div class="msg-meta"><span>${escapeHtml(d.sender || "Guest")} (${escapeHtml(d.role || "Peer")})</span><span>${timeStr}</span></div><div>${escapeHtml(text)}</div></div><div class="reaction-bar">${reactHtml}</div>`;
-        wrap.querySelectorAll(".react-chip").forEach((btn) => {
-          btn.onclick = async () => {
-            try { await updateDoc(doc(db, "rooms", roomId, "messages", docSnap.id), { [`reactions.${btn.dataset.em}`]: increment(1) }); } catch {}
-          };
-        });
+        wrap.querySelectorAll(".react-chip").forEach((btn) => { btn.onclick = async () => { try { await updateDoc(doc(db, "rooms", roomId, "messages", docSnap.id), { [`reactions.${btn.dataset.em}`]: increment(1) }); } catch {} }; });
         area.appendChild(wrap);
       });
       area.scrollTop = area.scrollHeight;
     }
 
-    function pushChatBackGuard() {
-      if (state.chatGuardPushed) return;
-      try { history.pushState({ thoduChatGuard: true }, ""); state.chatGuardPushed = true; } catch {}
-    }
+    function pushChatBackGuard() { if (state.chatGuardPushed) return; try { history.pushState({ thoduChatGuard: true }, ""); state.chatGuardPushed = true; } catch {} }
     function clearChatBackGuard() { state.chatGuardPushed = false; }
     function openExitConfirmModal() { $("exitConfirmModal").classList.add("open"); }
     function closeExitConfirmModal() { $("exitConfirmModal").classList.remove("open"); if ($("chatView").classList.contains("active")) pushChatBackGuard(); }
-
-    window.addEventListener("popstate", () => {
-      const inChat = $("chatView").classList.contains("active");
-      if (state.bypassBackGuard) { state.bypassBackGuard = false; clearChatBackGuard(); return; }
-      if (inChat) { state.chatGuardPushed = false; pushChatBackGuard(); openExitConfirmModal(); }
-    });
+    window.addEventListener("popstate", () => { const inChat = $("chatView").classList.contains("active"); if (state.bypassBackGuard) { state.bypassBackGuard = false; clearChatBackGuard(); return; } if (inChat) { state.chatGuardPushed = false; pushChatBackGuard(); openExitConfirmModal(); } });
 
     function isRunningStandalone() { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }
-    async function recordInstallOnce() {
-      if (!db || localStorage.getItem("thodu_install_counted") === "1") return;
-      try { localStorage.setItem("thodu_install_counted", "1"); await setDoc(doc(db, "app_stats", "global"), { installs: increment(1), updatedAt: serverTimestamp() }, { merge: true }); } catch {}
-    }
+    async function recordInstallOnce() { if (!db || localStorage.getItem("thodu_install_counted") === "1") return; try { localStorage.setItem("thodu_install_counted", "1"); await setDoc(doc(db, "app_stats", "global"), { installs: increment(1), updatedAt: serverTimestamp() }, { merge: true }); } catch {} }
     function startInstallStatsListener() {
-      if (!db) return;
-      if (state.unsubStats) state.unsubStats();
+      if (!db) return; if (state.unsubStats) state.unsubStats();
       state.unsubStats = onSnapshot(doc(db, "app_stats", "global"), (snap) => {
         const count = snap.exists() ? (snap.data().installs || 0) : 0;
         const label = `📲 ${count} ${count === 1 ? "Install" : "Installs"}`;
-        $("bannerInstallPill").textContent = label;
-        $("welcomeInstallCount").textContent = `${label} • Real-Time`;
+        $("bannerInstallPill").textContent = label; $("welcomeInstallCount").textContent = `${label} • Real-Time`;
       }, () => {});
     }
 
     function replayWelcomeAnimation() {
-      const ws = $("welcomeScreen");
-      ws.classList.remove("hidden");
-      ws.querySelectorAll(".welcome-aura, .welcome-ring, .welcome-emblem, .trail-green, .trail-orange, .sparkle-dot, .anim-step-1, .anim-step-2, .anim-step-3, .anim-step-4, .anim-step-5").forEach((el) => {
-        el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
-      });
+      const ws = $("welcomeScreen"); ws.classList.remove("hidden");
+      ws.querySelectorAll(".welcome-aura, .welcome-ring, .welcome-emblem, .trail-green, .trail-orange, .sparkle-dot, .anim-step-1, .anim-step-2, .anim-step-3, .anim-step-4, .anim-step-5").forEach((el) => { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
     }
 
     function setupInlinePwa() {
@@ -1061,12 +1215,7 @@
     }
 
     async function handleInstallClick() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        if (choice.outcome === "accepted") { $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen"; $("installHomeBtn").classList.add("installed"); recordInstallOnce(); showToast("Home screen lo add avthundhi! 💚"); return; }
-      }
+      if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); const choice = await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; if (choice.outcome === "accepted") { $("installHomeBtn").textContent = "✅ Thodu Added to Home Screen"; $("installHomeBtn").classList.add("installed"); recordInstallOnce(); showToast("Home screen lo add avthundhi! 💚"); return; } }
       $("installModal").classList.add("open");
     }
 
@@ -1075,46 +1224,34 @@
     function setStatus(type, text, bannerText) { $("statusDot").className = "dot " + (type === "ok" ? "ok" : type === "err" ? "err" : ""); $("statusText").textContent = text; $("cloudBanner").className = "cloud-banner" + (type === "ok" ? "" : " warn"); if (bannerText) $("bannerMsg").textContent = bannerText; }
 
     function renderVibeTips(tabKey = "estalu") {
-      const list = $("vibeTipsList");
-      const items = VIBE_TIPS_DATA[tabKey] || VIBE_TIPS_DATA.estalu;
-      list.innerHTML = items.map((item) => `
-        <div class="vibe-tip-card">
-          <strong>${escapeHtml(item.title)}</strong>
-          <div>${escapeHtml(item.body)}</div>
-          <button type="button" class="vibe-copy-btn" data-copy="${escapeHtml(item.body)}">Copy Tip</button>
-        </div>
-      `).join("");
-      list.querySelectorAll(".vibe-copy-btn").forEach((btn) => {
-        btn.onclick = async () => {
-          try { await navigator.clipboard.writeText(btn.dataset.copy); showToast("Tip copied! 📋"); } catch { showToast(btn.dataset.copy); }
-        };
-      });
+      const list = $("vibeTipsList"); const items = VIBE_TIPS_DATA[tabKey] || VIBE_TIPS_DATA.estalu;
+      list.innerHTML = items.map((item) => `<div class="vibe-tip-card"><strong>${escapeHtml(item.title)}</strong><div>${escapeHtml(item.body)}</div><button type="button" class="vibe-copy-btn" data-copy="${escapeHtml(item.body)}">Copy Tip</button></div>`).join("");
+      list.querySelectorAll(".vibe-copy-btn").forEach((btn) => { btn.onclick = async () => { try { await navigator.clipboard.writeText(btn.dataset.copy); showToast("Tip copied! 📋"); } catch { showToast(btn.dataset.copy); } }; });
     }
 
     function showWelcomeScreen() {
       $("loginGate").classList.remove("active"); $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.remove("active");
       $("welcomeScreen").classList.remove("hidden"); $("logoutBtn").style.display = state.user ? "inline-block" : "none";
       $("enterLoginBtn").textContent = state.user ? "Continue to Thodu →" : "Continue to Login →";
-      setStatus(state.user ? "ok" : "", state.user ? "Connected" : "Welcome", "✨ Welcome to Thodu • తోడు");
-      replayWelcomeAnimation();
+      setStatus(state.user ? "ok" : "", state.user ? "Connected" : "Welcome", "✨ Welcome to Thodu • తోడు"); replayWelcomeAnimation();
     }
     function handleWelcomeContinue() { state.hasSeenWelcomeInSession = true; if (state.user && state.nickname) { showLobby(); updateUI(); } else { showLoginGate(); } }
     function showLoginGate() {
       state.hasSeenWelcomeInSession = true; $("welcomeScreen").classList.add("hidden"); $("loginGate").classList.add("active"); $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.remove("active");
-      $("logoutBtn").style.display = "none"; $("gateNickInput").value = ""; $("gateNickInput").placeholder = "Enter your Nickname (Required)";
-      setStatus("", "Login Required", "🔒 Enter a nickname & Login to unlock Chat & Call");
+      $("logoutBtn").style.display = "none"; $("gateNickInput").value = ""; $("gateNickInput").placeholder = "Enter your Nickname (Required)"; setStatus("", "Login Required", "🔒 Enter a nickname & Login to unlock Chat & Call");
     }
-    function showLobby() {
-      state.hasSeenWelcomeInSession = true; $("welcomeScreen").classList.add("hidden"); $("loginGate").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.remove("active"); $("lobbyView").classList.add("active"); $("logoutBtn").style.display = "inline-block";
-    }
+    function showLobby() { state.hasSeenWelcomeInSession = true; $("welcomeScreen").classList.add("hidden"); $("loginGate").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.remove("active"); $("lobbyView").classList.add("active"); $("logoutBtn").style.display = "inline-block"; }
     function updateUI() {
       const t = LANG_DATA[state.lang];
       $("selectedLangDisplay").textContent = t.name; $("moodPromptTitle").textContent = t.prompt;
-      document.querySelector('[data-i18n="moodHeavy"]').textContent = t.moodHeavy; document.querySelector('[data-i18n="moodLonely"]').textContent = t.moodLonely; document.querySelector('[data-i18n="moodStressed"]').textContent = t.moodStressed; document.querySelector('[data-i18n="moodTalk"]').textContent = t.moodTalk;
+      document.querySelector('[data-i18n="moodHeavy"]').textContent = t.moodHeavy; document.querySelector('[data-i18n="moodLonely"]').textContent = t.moodLonely;
+      document.querySelector('[data-i18n="moodStressed"]').textContent = t.moodStressed; document.querySelector('[data-i18n="moodTalk"]').textContent = t.moodTalk;
+      document.querySelector('[data-i18n="moodRelationship"]').textContent = t.moodRelationship;
       const displayNick = state.nickname || "User", isListener = state.role === "Listener";
       $("roleBadge").className = "role-badge" + (isListener ? " listener" : ""); $("roleBadge").textContent = (isListener ? "🛡️ Active Listener: " : "🌱 Seeker: ") + displayNick;
       $("switchRoleBtn").textContent = isListener ? "Switch to Seeker →" : "Switch to Listener →"; $("listenerNote").classList.toggle("show", isListener);
-      $("startChatBtn").textContent = isListener ? t.ctaListener : t.ctaSeeker; $("displayNameInput").value = displayNick; syncPresence();
+      $("startChatBtn").textContent = isListener ? t.ctaListener : t.ctaSeeker; $("displayNameInput").value = displayNick;
+      startRelTipRotation(); syncPresence();
     }
 
     async function shareLink(roomCode = "") {
@@ -1129,15 +1266,11 @@
     function startBreathing() {
       stopBreathing();
       const phases = [{ label: "Inhale", sub: "Slow ga oopiri teesukondi (4s)", expand: true }, { label: "Hold", sub: "Hold cheyyandi (4s)", expand: true }, { label: "Exhale", sub: "Slow ga vadalandi (4s)", expand: false }];
-      let i = 0;
-      const runPhase = () => { const p = phases[i % 3]; $("breathCircle").textContent = p.label; $("breathText").textContent = p.sub; $("breathCircle").classList.toggle("expand", p.expand); i++; };
+      let i = 0; const runPhase = () => { const p = phases[i % 3]; $("breathCircle").textContent = p.label; $("breathText").textContent = p.sub; $("breathCircle").classList.toggle("expand", p.expand); i++; };
       runPhase(); breathInterval = setInterval(runPhase, 4000);
     }
 
-    async function syncPresence() {
-      if (!db || !state.user || !state.nickname) return;
-      try { await setDoc(doc(db, "presence", state.user.uid), { uid: state.user.uid, role: state.role, lang: state.lang, nickname: state.nickname, lastSeen: Date.now() }); } catch {}
-    }
+    async function syncPresence() { if (!db || !state.user || !state.nickname) return; try { await setDoc(doc(db, "presence", state.user.uid), { uid: state.user.uid, role: state.role, lang: state.lang, mood: state.mood, nickname: state.nickname, lastSeen: Date.now() }); } catch {} }
     function startPresenceTracking() {
       if (heartbeatTimer) clearInterval(heartbeatTimer); syncPresence(); heartbeatTimer = setInterval(syncPresence, 25000);
       if (state.unsubPresence) state.unsubPresence();
@@ -1166,8 +1299,7 @@
           } else {
             if (user) { try { await signOut(auth); } catch {} }
             state.user = null; state.nickname = "";
-            if (heartbeatTimer) clearInterval(heartbeatTimer);
-            if (state.unsubPresence) { state.unsubPresence(); state.unsubPresence = null; }
+            if (heartbeatTimer) clearInterval(heartbeatTimer); if (state.unsubPresence) { state.unsubPresence(); state.unsubPresence = null; }
             $("authStateInfo").textContent = "Not signed in"; showWelcomeScreen();
           }
         });
@@ -1182,8 +1314,7 @@
         if (snap.empty) { list.innerHTML = `<div class="empty-chat">Inka posts levu. First anonymous note share cheyyandi! 💚</div>`; return; }
         const docs = [...snap.docs].sort((a, b) => (b.data().clientTs || 0) - (a.data().clientTs || 0));
         docs.forEach((docSnap) => {
-          const d = docSnap.data();
-          if (hasRestrictedContactInfo(d.text || "") || hasAbusiveOrCasteContent(d.text || "")) return;
+          const d = docSnap.data(); if (hasRestrictedContactInfo(d.text || "") || hasAbusiveOrCasteContent(d.text || "")) return;
           const card = document.createElement("div"); card.className = "wall-card";
           const tStr = d.clientTs ? new Date(d.clientTs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "now";
           card.innerHTML = `<div class="wall-meta"><span>${escapeHtml(d.mood || "Feeling")} • Anonymous</span><span>${tStr}</span></div><div class="wall-text">${escapeHtml(d.text || "")}</div><div class="wall-actions"><button class="hug-btn" data-id="${docSnap.id}">💚 Send Hug (${d.hugs || 0})</button></div>`;
@@ -1195,15 +1326,22 @@
 
     function getAiGreeting() {
       const name = state.nickname || "Friend";
+      if (state.mood === "Relationship") {
+        return state.lang === "te"
+          ? `Hi ${name} 💔 Relationship misunderstanding / missing someone gurinchi matladadaniki nenu unnanu. Ego lekunda calm ga em jarigindo cheppandi.`
+          : `Hi ${name} 💔 I'm here to talk through your relationship or missing someone—no judgment, take your time.`;
+      }
       if (state.lang === "te") return `Hi ${name}! 💚 15s lo live peer raledhu—nenu mee AI Thodu. Evaraina online vasthe top lo 🔔 Peer! nokki vallaki shift avochu. Em cheppali anipistundho free ga cheppandi.`;
       if (state.lang === "hi") return `Namaste ${name}! 💚 Main aapka AI Thodu hoon. Koi peer online aaye to upar 🔔 Peer! dabakar shift ho sakte hain. Jo mann mein ho share kijiye.`;
       return `Hi ${name}! 💚 I'm your AI Thodu while we wait. If a peer comes online, tap 🔔 Peer! anytime to switch. Share what's on your mind.`;
     }
     function generateAiReply(userText) {
       const txt = userText.toLowerCase(); state.aiTurnCount++; const name = state.nickname || "Friend";
+      if (state.mood === "Relationship" || txt.includes("miss") || txt.includes("love") || txt.includes("ignore") || txt.includes("seen")) {
+        return `Relationship misunderstanding lo silence chala hurt chesthundhi ${name}. Send chese mundu Draft Check use chesi calm ga matladadam, leda 2-min voice call try cheyadam better. 💚`;
+      }
       if (state.lang === "te") {
         if (txt.includes("job") || txt.includes("work") || txt.includes("money") || txt.includes("salary")) return `Work & financial pressure chala tiring ga untundhi ${name}. Step-by-step bayatapadavachu—ippudu ekkuva em ibbandi peduthundhi?`;
-        if (txt.includes("love") || txt.includes("miss") || txt.includes("alone") || txt.includes("ontari")) return `Manam care chesina vallu dooram ayinappudu aa badha chala deep ga untundhi ${name}. Mee feelings valid—cheppandi, nenu vintunnanu. 💚`;
         const te = [`Nenu ardham chesukogalanu ${name}. Inkonchem cheppandi, mee manasu telikapaduthundhi. 💚`, `Meeru ontari kadhu ${name}—Thodu eppudu mee pakkane untundhi.`, `Chala dhairyam ga share chesaru ${name}. Inkemaina cheppali anipisthe free ga rayandi.`];
         return te[state.aiTurnCount % te.length];
       }
@@ -1221,7 +1359,7 @@
       await cancelAutoMatch(false); stopRoomMemberSync(); state.isAiMode = true; state.activeRoom = "ai-thodu-companion"; state.aiTurnCount = 0;
       $("lobbyView").classList.remove("active"); $("chatView").classList.add("active"); pushChatBackGuard();
       $("activeRoomTitle").textContent = `AI Thodu • ${state.mood}`; $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
-      $("startCallBtn").style.display = "none"; $("shareRoomBtn").style.display = "none"; $("switchHumanBtn").style.display = "inline-block";
+      $("startCallBtn").style.display = "none"; $("voiceReminderBar").style.display = "none"; $("shareRoomBtn").style.display = "none"; $("switchHumanBtn").style.display = "inline-block";
       $("typingBar").textContent = ""; $("messagesArea").innerHTML = ""; appendLocalBubble("AI Thodu", "24/7 Companion", getAiGreeting(), false, true);
     }
 
@@ -1238,16 +1376,23 @@
       if (manualRoom) return enterRoom(manualRoom, `Private: ${manualRoom}`);
       state.isMatching = true; clearMatchFallback(); $("startChatBtn").style.display = "none"; $("backupRow").style.display = "none"; $("matchingBox").classList.add("active");
       const targetRole = state.role === "Seeker" ? "Listener" : "Seeker";
-      $("matchingTitle").textContent = state.role === "Seeker" ? "🔍 Searching for a real online Listener..." : "🔍 Searching for a real online Seeker...";
+      $("matchingTitle").textContent = state.role === "Seeker" ? `🔍 Searching for a Listener (${state.mood})...` : `🔍 Searching for a Seeker (${state.mood})...`;
       $("matchingSub").textContent = `15 sec lopu peer dorikithe direct connect avtharu...`;
       matchFallbackTimer = setTimeout(() => { if (!state.isMatching) return; showToast("15s ayindhi—AI Thodu ki shift avthunnam (peer vasthe 🔔 Peer! nokkandi)"); enterAiCompanionRoom(); }, 15000);
       try { await setDoc(doc(db, "match_queue", state.user.uid), { uid: state.user.uid, role: state.role, lang: state.lang, mood: state.mood, nickname: state.nickname, status: "waiting", updatedAt: Date.now() }); } catch (err) { return showToast("Queue error: " + err.message); }
       if (state.unsubQueue) state.unsubQueue();
       state.unsubQueue = onSnapshot(collection(db, "match_queue"), async (snap) => {
         if (!state.isMatching) return;
-        let preferred = null, fallback = null; const now = Date.now();
-        snap.forEach((d) => { const data = d.data(); if (data.uid && data.uid !== state.user.uid && data.status === "waiting" && data.lang === state.lang && now - (data.updatedAt || 0) < 180000) { if (!fallback) fallback = data; if (data.role === targetRole) preferred = data; } });
-        const candidate = preferred || fallback;
+        let preferred = null, moodMatch = null, fallback = null; const now = Date.now();
+        snap.forEach((d) => {
+          const data = d.data();
+          if (data.uid && data.uid !== state.user.uid && data.status === "waiting" && data.lang === state.lang && now - (data.updatedAt || 0) < 180000) {
+            if (!fallback) fallback = data;
+            if (data.role === targetRole && data.mood === state.mood) preferred = data;
+            else if (data.role === targetRole && !moodMatch) moodMatch = data;
+          }
+        });
+        const candidate = preferred || moodMatch || fallback;
         if (candidate) {
           const sharedRoom = "pair_" + [state.user.uid, candidate.uid].sort().join("_");
           setTimeout(() => { if (db && state.user) deleteDoc(doc(db, "match_queue", state.user.uid)).catch(() => {}); }, 4000);
@@ -1307,11 +1452,10 @@
 
     function enterRoom(roomId, headerLabel) {
       clearMatchFallback(); state.isMatching = false; state.isAiMode = false; state.activeRoom = roomId;
-      latestRoomDocs = [];
-      safetyStrikeCount = 0;
+      latestRoomDocs = []; safetyStrikeCount = 0;
       $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.add("active"); pushChatBackGuard();
       $("activeRoomTitle").textContent = `${headerLabel} • ${state.mood}`; $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
-      $("startCallBtn").style.display = "inline-flex"; $("shareRoomBtn").style.display = "inline-block"; $("switchHumanBtn").style.display = "none"; $("typingBar").textContent = "";
+      $("startCallBtn").style.display = "inline-flex"; $("voiceReminderBar").style.display = "flex"; $("shareRoomBtn").style.display = "inline-block"; $("switchHumanBtn").style.display = "none"; $("typingBar").textContent = "";
       if (state.unsubMessages) state.unsubMessages(); if (state.unsubTyping) state.unsubTyping();
       listenForRoomCalls(roomId); startRoomMemberSync(roomId, headerLabel);
       state.unsubTyping = onSnapshot(collection(db, "rooms", roomId, "typing"), (snap) => {
@@ -1320,8 +1464,7 @@
       });
       state.unsubMessages = onSnapshot(query(collection(db, "rooms", roomId, "messages"), limit(100)), { includeMetadataChanges: true }, (snap) => {
         if (state.isAiMode || state.activeRoom !== roomId) return;
-        latestRoomDocs = [...snap.docs];
-        renderChatMessages(roomId);
+        latestRoomDocs = [...snap.docs]; renderChatMessages(roomId);
       }, (err) => { showToast("Chat sync error: " + err.message); $("messagesArea").innerHTML = `<div class="empty-chat">⚠️ Messages sync issue (${escapeHtml(err.message)}). Firestore rules check cheyyandi.</div>`; });
     }
 
@@ -1334,20 +1477,41 @@
     $("switchRoleBtn").onclick = () => { state.role = state.role === "Seeker" ? "Listener" : "Seeker"; updateUI(); };
     $("startChatBtn").onclick = handleConnectClick; $("cancelMatchBtn").onclick = () => cancelAutoMatch(false); $("startAiMatchBtn").onclick = enterAiCompanionRoom; $("directAiBtn").onclick = enterAiCompanionRoom;
     $("joinCommonRoomBtn").onclick = async () => { await cancelAutoMatch(false); enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge"); }; $("directLoungeBtn").onclick = () => enterRoom(LANG_DATA[state.lang].commonRoom, "Community Lounge");
-    $("switchHumanBtn").onclick = () => { state.isAiMode = false; showLobby(); handleConnectClick(); }; $("startCallBtn").onclick = startVoiceCall; $("shareInviteBtn").onclick = () => shareLink(); $("shareRoomBtn").onclick = () => shareLink(state.activeRoom);
+    $("switchHumanBtn").onclick = () => { state.isAiMode = false; showLobby(); handleConnectClick(); };
+    $("startCallBtn").onclick = startVoiceCall; $("reminderCallBtn").onclick = startVoiceCall;
+    $("shareInviteBtn").onclick = () => shareLink(); $("shareRoomBtn").onclick = () => shareLink(state.activeRoom);
     $("installHomeBtn").onclick = handleInstallClick; $("closeInstallBtn").onclick = () => $("installModal").classList.remove("open");
     $("openBreathLobbyBtn").onclick = () => $("breathModal").classList.add("open"); $("openBreathChatBtn").onclick = () => $("breathModal").classList.add("open"); $("startBreathBtn").onclick = startBreathing; $("closeBreathBtn").onclick = () => { stopBreathing(); $("breathModal").classList.remove("open"); };
     $("openVibeTipsBtn").onclick = () => { renderVibeTips("estalu"); document.querySelectorAll(".vibe-tab").forEach((t, i) => t.classList.toggle("active", i === 0)); $("vibeTipsModal").classList.add("open"); };
     $("closeVibeTipsBtn").onclick = () => $("vibeTipsModal").classList.remove("open");
     document.querySelectorAll(".vibe-tab").forEach((tab) => tab.onclick = () => { document.querySelectorAll(".vibe-tab").forEach((t) => t.classList.remove("active")); tab.classList.add("active"); renderVibeTips(tab.dataset.vibe); });
     $("openWallBtn").onclick = openCareWall; $("closeWallBtn").onclick = () => { if (state.unsubWall) state.unsubWall(); showLobby(); };
+
+    /* Feature 2 Draft Helper Listeners */
+    $("draftToggleBtn").onclick = () => {
+      const open = $("draftHelperBody").classList.toggle("open");
+      $("draftToggleArrow").textContent = open ? "▲" : "▼";
+    };
+    $("checkDraftBtn").onclick = () => {
+      const res = analyzeDraftTone($("draftInput").value);
+      suggestedCalmDraft = res.suggestion;
+      const badge = $("draftToneBadge");
+      badge.textContent = res.label;
+      badge.className = "draft-tone-badge " + (res.isHarsh ? "harsh" : "calm");
+      $("draftSuggestionText").textContent = res.isHarsh ? `Suggested calm version: "${res.suggestion}"` : "Ee message calm ga undi—direct ga send cheyyochu.";
+      $("useDraftBtn").style.display = res.isHarsh ? "inline-block" : "none";
+      $("draftResultBox").style.display = "flex";
+    };
+    $("useDraftBtn").onclick = () => {
+      if (!suggestedCalmDraft) return;
+      $("messageInput").value = suggestedCalmDraft;
+      $("messageInput").focus();
+      showToast("Calm draft input loki vachindhi 💚");
+    };
+
     $("wallForm").onsubmit = async (e) => {
       e.preventDefault(); const text = $("wallInput").value.trim(); if (!text || !db || !state.user) return;
-      if (hasRestrictedContactInfo(text) || hasAbusiveOrCasteContent(text)) {
-        $("wallInput").value = "";
-        showToast("⚠️ Safety Alert: Numbers, links, caste or abusive words allowed kaadhu!");
-        return;
-      }
+      if (hasRestrictedContactInfo(text) || hasAbusiveOrCasteContent(text)) { $("wallInput").value = ""; showToast("⚠️ Safety Alert: Numbers, links, caste or abusive words allowed kaadhu!"); return; }
       $("wallInput").value = "";
       try { await addDoc(collection(db, "care_wall"), { text, mood: state.mood, hugs: 0, clientTs: Date.now() }); showToast("Shared anonymously on Care Wall! 💚"); } catch (err) { showToast("Post failed: " + err.message); }
     };
@@ -1370,16 +1534,8 @@
       e.preventDefault(); const input = $("messageInput"), text = input.value.trim(); if (!text) return;
       if (!state.isAiMode && state.user) {
         const nowTs = Date.now();
-        if (hasAbusiveOrCasteContent(text)) {
-          input.value = "";
-          if (!registerSafetyStrike()) showToast("⚠️ Safety Alert: Caste, religion, or abusive words strict ga prohibited!");
-          return;
-        }
-        if (hasRestrictedContactInfo(text) || wouldExceedSplitDigitLimit(state.user.uid, text, nowTs)) {
-          input.value = "";
-          if (!registerSafetyStrike()) showToast("⚠️ Safety Alert: Phone number, split digits, Insta ID, or links block ayyayi!");
-          return;
-        }
+        if (hasAbusiveOrCasteContent(text)) { input.value = ""; if (!registerSafetyStrike()) showToast("⚠️ Safety Alert: Caste, religion, or abusive words strict ga prohibited!"); return; }
+        if (hasRestrictedContactInfo(text) || wouldExceedSplitDigitLimit(state.user.uid, text, nowTs)) { input.value = ""; if (!registerSafetyStrike()) showToast("⚠️ Safety Alert: Phone number, split digits, Insta ID, or links block ayyayi!"); return; }
         recordSplitDigits(state.user.uid, text, nowTs);
       }
       input.value = "";

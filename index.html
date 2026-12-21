@@ -322,6 +322,7 @@
       border-radius: 14px;
       box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08);
       animation: relTipGlow 2.4s ease-in-out infinite;
+      cursor: pointer;
     }
     .rel-tip-dot {
       width: 10px; height: 10px; min-width: 10px; margin-top: 4px;
@@ -330,6 +331,7 @@
     }
     .rel-tip-label { font-size: 10px; font-weight: 900; letter-spacing: 0.7px; color: #92400e; margin-bottom: 2px; }
     .rel-tip-text { font-size: 12px; line-height: 1.42; color: #451a03; font-weight: 700; transition: opacity 0.35s ease; }
+    .rel-tip-tap { font-size: 10px; font-weight: 800; color: #9a4419; white-space: nowrap; align-self: center; }
     @keyframes relDotBlink { 0% { opacity: 0.25; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1.25); } }
     @keyframes relTipGlow { 0%, 100% { border-color: rgba(217, 119, 6, 0.3); } 50% { border-color: rgba(217, 119, 6, 0.85); } }
 
@@ -740,13 +742,14 @@
           </div>
         </div>
 
-        <!-- Feature 4: Blinking & Rotating Relationship Tips Card -->
-        <div class="rel-tip-card" id="lobbyRelTipCard" role="note" aria-label="Relationship Tip">
+        <!-- Feature 4: Blinking & Rotating Relationship Tips Card (Tap for All Tips Modal) -->
+        <div class="rel-tip-card" id="lobbyRelTipCard" role="button" tabindex="0" aria-label="Open Relationship and Misunderstanding Tips">
           <span class="rel-tip-dot"></span>
-          <div>
+          <div style="flex:1;">
             <div class="rel-tip-label">RELATIONSHIP TIP</div>
             <div class="rel-tip-text" id="lobbyRelTipText">Text lo fights kanna call lo 2 mins matladadam better.</div>
           </div>
+          <span class="rel-tip-tap">Tips →</span>
         </div>
 
         <div class="lang-box">
@@ -765,12 +768,13 @@
         <div class="matching-box" id="matchingBox">
           <div class="matching-title" id="matchingTitle">🔍 Searching for a real online Listener...</div>
           <div class="matching-sub" id="matchingSub">15 sec lopu peer dorikithe direct connect avtharu...</div>
-          <div class="rel-tip-card" style="text-align:left; margin:2px 0;">
+          <div class="rel-tip-card" id="matchRelTipCard" role="button" tabindex="0" style="text-align:left; margin:2px 0;">
             <span class="rel-tip-dot"></span>
-            <div>
+            <div style="flex:1;">
               <div class="rel-tip-label">WHILE YOU WAIT</div>
               <div class="rel-tip-text" id="matchRelTipText">Seen chesi reply ivvakapothe wait chesi self-respect pogottukokandi.</div>
             </div>
+            <span class="rel-tip-tap">Tips →</span>
           </div>
           <div class="matching-actions">
             <button class="btn ai-btn" id="startAiMatchBtn">💚 AI Thodu</button>
@@ -893,6 +897,16 @@
         </div>
       </div>
       <div class="footer-copy">© 2026 Thodu (తోడు). All rights reserved.</div>
+    </div>
+  </div>
+
+  <!-- Relationship & Misunderstanding Tips Modal (Opened by Blinking Card Tap) -->
+  <div class="modal-backdrop" id="relTipsModal">
+    <div class="modal-card">
+      <h3 style="color:#92400e;">💔 Relationship & Misunderstanding Tips</h3>
+      <p style="font-size:12px; color:var(--muted);">Ego perigipokunda, self-respect kolpokunda clear cheskovadaniki quick tips.</p>
+      <div id="relTipsModalList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <button class="btn primary" id="closeRelTipsBtn">Close</button>
     </div>
   </div>
 
@@ -1037,6 +1051,15 @@
       ]
     };
 
+    const REL_MODAL_TIPS = [
+      { title: "1. Text Fight Stop → 2-Min Voice Call", body: "Text lo tone artham kakapothe misunderstanding perigipothundi. Calm ga call lo clear cheskondi." },
+      { title: "2. 30-Min Cooling Rule", body: "Kopam lo unnapudu messages pampoddhu. 30–60 mins break teesukoni calm ayyaka matladandi." },
+      { title: "3. Self-Respect & No Spamming", body: "Chala messages pampina reply raledhu ante malli malli pampoddu. Self-respect important." },
+      { title: "4. Soft Apology First", body: "'Nenu hurt chesa anipisthe sorry, naa intention adhi kadhu' ani start chesthe defense tagguthundhi." },
+      { title: "5. Zero Receipts / Old Chat Wars", body: "Old screenshots teesi prove cheskovadam valla trust pothundi, ego peruguthundhi." },
+      { title: "6. Closure Is Self-Given", body: "Silence kuda oka answer eh. Honest ga try chesaka peace of mind tho munduki vellandi." }
+    ];
+
     const VIBE_TIPS_DATA = {
       estalu: [
         { title: "Small Efforts > Heavy Gifts", body: "Pedda gifts kante 'Tinnav? Safe ga vellava?' ani genuine ga adagadam ekkuva connect avuthundhi." },
@@ -1136,6 +1159,23 @@
           ? "No pressure at all—whenever you're comfortable, can we talk calmly and clear up any misunderstanding?"
           : "Ninnu hurt chesi unte sorry. Force emi ledu, nuvvu comfortable ga unnapudu calm ga matladukundama?";
       return { isHarsh: true, label: "⚠️ Sounds Harsh / Blaming", suggestion };
+    }
+
+    function openRelTipsModal() {
+      const list = $("relTipsModalList");
+      list.innerHTML = REL_MODAL_TIPS.map((item) => `
+        <div class="vibe-tip-card">
+          <strong style="color:#92400e;">${escapeHtml(item.title)}</strong>
+          <div>${escapeHtml(item.body)}</div>
+          <button type="button" class="vibe-copy-btn" data-copy="${escapeHtml(item.body)}">Copy Tip</button>
+        </div>
+      `).join("");
+      list.querySelectorAll(".vibe-copy-btn").forEach((btn) => {
+        btn.onclick = async () => {
+          try { await navigator.clipboard.writeText(btn.dataset.copy); showToast("Tip copied! 📋"); } catch { showToast(btn.dataset.copy); }
+        };
+      });
+      $("relTipsModal").classList.add("open");
     }
 
     function startRelTipRotation() {
@@ -1482,6 +1522,9 @@
     $("shareInviteBtn").onclick = () => shareLink(); $("shareRoomBtn").onclick = () => shareLink(state.activeRoom);
     $("installHomeBtn").onclick = handleInstallClick; $("closeInstallBtn").onclick = () => $("installModal").classList.remove("open");
     $("openBreathLobbyBtn").onclick = () => $("breathModal").classList.add("open"); $("openBreathChatBtn").onclick = () => $("breathModal").classList.add("open"); $("startBreathBtn").onclick = startBreathing; $("closeBreathBtn").onclick = () => { stopBreathing(); $("breathModal").classList.remove("open"); };
+    $("lobbyRelTipCard").onclick = openRelTipsModal;
+    $("matchRelTipCard").onclick = openRelTipsModal;
+    $("closeRelTipsBtn").onclick = () => $("relTipsModal").classList.remove("open");
     $("openVibeTipsBtn").onclick = () => { renderVibeTips("estalu"); document.querySelectorAll(".vibe-tab").forEach((t, i) => t.classList.toggle("active", i === 0)); $("vibeTipsModal").classList.add("open"); };
     $("closeVibeTipsBtn").onclick = () => $("vibeTipsModal").classList.remove("open");
     document.querySelectorAll(".vibe-tab").forEach((tab) => tab.onclick = () => { document.querySelectorAll(".vibe-tab").forEach((t) => t.classList.remove("active")); tab.classList.add("active"); renderVibeTips(tab.dataset.vibe); });

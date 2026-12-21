@@ -1416,10 +1416,27 @@
       if (manualRoom) return enterRoom(manualRoom, `Private: ${manualRoom}`);
       state.isMatching = true; clearMatchFallback(); $("startChatBtn").style.display = "none"; $("backupRow").style.display = "none"; $("matchingBox").classList.add("active");
       const targetRole = state.role === "Seeker" ? "Listener" : "Seeker";
-      $("matchingTitle").textContent = state.role === "Seeker" ? `🔍 Searching for a Listener (${state.mood})...` : `🔍 Searching for a Seeker (${state.mood})...`;
-      $("matchingSub").textContent = `15 sec lopu peer dorikithe direct connect avtharu...`;
-      matchFallbackTimer = setTimeout(() => { if (!state.isMatching) return; showToast("15s ayindhi—AI Thodu ki shift avthunnam (peer vasthe 🔔 Peer! nokkandi)"); enterAiCompanionRoom(); }, 15000);
-      try { await setDoc(doc(db, "match_queue", state.user.uid), { uid: state.user.uid, role: state.role, lang: state.lang, mood: state.mood, nickname: state.nickname, status: "waiting", updatedAt: Date.now() }); } catch (err) { return showToast("Queue error: " + err.message); }
+      const isStrictRelationship = state.mood === "Relationship";
+
+      $("matchingTitle").textContent = isStrictRelationship
+        ? "💔 Searching ONLY for Relationship / Misunderstanding peer..."
+        : (state.role === "Seeker" ? `🔍 Searching for a Listener (${state.mood})...` : `🔍 Searching for a Seeker (${state.mood})...`);
+      $("matchingSub").textContent = isStrictRelationship
+        ? "Vere moods vallatho connect avvadhu. Same feel unna online peer kosam 15 sec wait chesthunnam..."
+        : "15 sec lopu peer dorikithe direct connect avtharu...";
+
+      matchFallbackTimer = setTimeout(() => {
+        if (!state.isMatching) return;
+        showToast(isStrictRelationship ? "15s lo Relationship peer raledhu—AI Thodu ki shift avthunnam!" : "15s ayindhi—AI Thodu ki shift avthunnam (peer vasthe 🔔 Peer! nokkandi)");
+        enterAiCompanionRoom();
+      }, 15000);
+
+      try {
+        await setDoc(doc(db, "match_queue", state.user.uid), { uid: state.user.uid, role: state.role, lang: state.lang, mood: state.mood, nickname: state.nickname, status: "waiting", updatedAt: Date.now() });
+      } catch (err) {
+        return showToast("Queue error: " + err.message);
+      }
+
       if (state.unsubQueue) state.unsubQueue();
       state.unsubQueue = onSnapshot(collection(db, "match_queue"), async (snap) => {
         if (!state.isMatching) return;
@@ -1427,16 +1444,28 @@
         snap.forEach((d) => {
           const data = d.data();
           if (data.uid && data.uid !== state.user.uid && data.status === "waiting" && data.lang === state.lang && now - (data.updatedAt || 0) < 180000) {
-            if (!fallback) fallback = data;
-            if (data.role === targetRole && data.mood === state.mood) preferred = data;
-            else if (data.role === targetRole && !moodMatch) moodMatch = data;
+            if (isStrictRelationship) {
+              // Strictly match ONLY users with Relationship / Misunderstanding mood
+              if (data.mood === "Relationship") {
+                if (data.role === targetRole) preferred = data;
+                else if (!moodMatch) moodMatch = data;
+              }
+            } else {
+              // Existing normal matching for all other moods (no fallback into Relationship-only users)
+              if (data.mood === "Relationship") return;
+              if (!fallback) fallback = data;
+              if (data.role === targetRole && data.mood === state.mood) preferred = data;
+              else if (data.role === targetRole && !moodMatch) moodMatch = data;
+            }
           }
         });
-        const candidate = preferred || moodMatch || fallback;
+        const candidate = isStrictRelationship ? (preferred || moodMatch) : (preferred || moodMatch || fallback);
         if (candidate) {
-          const sharedRoom = "pair_" + [state.user.uid, candidate.uid].sort().join("_");
+          const roomPrefix = isStrictRelationship ? "rel_pair_" : "pair_";
+          const sharedRoom = roomPrefix + [state.user.uid, candidate.uid].sort().join("_");
           setTimeout(() => { if (db && state.user) deleteDoc(doc(db, "match_queue", state.user.uid)).catch(() => {}); }, 4000);
-          await cancelAutoMatch(true); enterRoom(sharedRoom, candidate.nickname || "Peer");
+          await cancelAutoMatch(true);
+          enterRoom(sharedRoom, candidate.nickname || "Peer");
         }
       });
     }

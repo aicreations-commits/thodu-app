@@ -322,6 +322,7 @@
     .backup-btn.ai { background: #fdf3ee; border-color: #eab99f; color: #9a4419; }
     .backup-btn.calm { background: #eef7f5; border-color: #b7dbd1; color: #145344; }
     .backup-btn.wall { background: #f8f5ff; border-color: #d6c8f5; color: #4c2d8a; }
+    .backup-btn.vibe { background: #fff1f5; border-color: #fbcfe8; color: #9d174d; }
     .backup-btn.share { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
     .install-home-btn { grid-column: span 2; background: #143d33; color: #ffffff; border: none; border-radius: 13px; padding: 11px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(20, 61, 51, 0.14); }
     .install-home-btn.installed { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; box-shadow: none; }
@@ -411,7 +412,7 @@
     /* Modals */
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52); align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-    .modal-card { background: #fff; border-radius: 20px; max-width: 390px; width: 100%; padding: 18px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+    .modal-card { background: #fff; border-radius: 20px; max-width: 390px; width: 100%; padding: 18px; display: flex; flex-direction: column; gap: 10px; text-align: center; max-height: 85vh; overflow-y: auto; }
     .modal-card h3 { font-size: 16px; font-weight: 800; color: var(--primary); }
     .helpline-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
     .helpline-item.urgent { background: #fef2f2; border-color: #fecaca; }
@@ -420,6 +421,14 @@
     .helpline-item.urgent span { color: var(--danger); }
     .dial-pill { background: var(--primary); color: #fff; text-decoration: none; padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; flex-shrink: 0; }
     .helpline-item.urgent .dial-pill { background: var(--danger); }
+
+    /* Girls Vibe & Tips Modal */
+    .vibe-tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .vibe-tab { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .vibe-tab.active { background: #9d174d; color: #fff; border-color: #9d174d; }
+    .vibe-tip-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; text-align: left; font-size: 12px; line-height: 1.45; }
+    .vibe-tip-card strong { display: block; color: #9d174d; margin-bottom: 3px; font-size: 12.5px; }
+    .vibe-copy-btn { margin-top: 6px; background: var(--accent-soft); border: 1px solid #cce3dc; color: var(--primary); border-radius: 8px; padding: 4px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
 
     /* Guided Breathing Circle */
     .breath-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 18px 0; }
@@ -633,12 +642,13 @@
 
         <button class="connect-cta" id="startChatBtn">లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →</button>
 
-        <!-- 24/7 Backup + Calm + Care Wall + Share + Install to Home Screen -->
+        <!-- 24/7 Backup + Calm + Care Wall + Girls Vibe Tips + Share + Install to Home Screen -->
         <div class="backup-row" id="backupRow">
           <button class="backup-btn ai" id="directAiBtn">💚 24/7 AI Thodu</button>
           <button class="backup-btn" id="directLoungeBtn">🌐 Open Lounge</button>
           <button class="backup-btn calm" id="openBreathLobbyBtn">🫁 Calm Down (4-4-4)</button>
           <button class="backup-btn wall" id="openWallBtn">🧱 Care Wall</button>
+          <button class="backup-btn vibe" style="grid-column: span 2;" id="openVibeTipsBtn">💝 Girls Vibe & Tips (Estalu, Behavior & Time Spend)</button>
           <button class="backup-btn share" style="grid-column: span 2;" id="shareInviteBtn">🔗 Share Thodu / Room Link</button>
           <button class="install-home-btn" id="installHomeBtn">📲 Click to Install & Add to Home Screen</button>
         </div>
@@ -719,6 +729,21 @@
         </div>
       </div>
       <div class="footer-copy">© 2026 Thodu (తోడు). All rights reserved.</div>
+    </div>
+  </div>
+
+  <!-- Girls Vibe & Tips Modal -->
+  <div class="modal-backdrop" id="vibeTipsModal">
+    <div class="modal-card">
+      <h3 style="color:#9d174d;">💝 Girls Vibe & Tips</h3>
+      <p style="font-size:12px; color:var(--muted);">Respectful ga, genuine ga connect avvadaniki simple Telugu tips.</p>
+      <div class="vibe-tabs">
+        <button type="button" class="vibe-tab active" data-vibe="estalu">Estalu</button>
+        <button type="button" class="vibe-tab" data-vibe="behavior">Ela Unte Nachuthadhi</button>
+        <button type="button" class="vibe-tab" data-vibe="time">Time Spend</button>
+      </div>
+      <div id="vibeTipsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <button class="btn primary" id="closeVibeTipsBtn">Close</button>
     </div>
   </div>
 
@@ -826,6 +851,24 @@
 
     const ICE_SERVERS = { iceServers: [{ urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }] };
     const REACTION_EMOJIS = ["💚", "🙏", "🫂", "👍"];
+
+    const VIBE_TIPS_DATA = {
+      estalu: [
+        { title: "Small Efforts > Heavy Gifts", body: "Pedda gifts kante 'Tinnav? Safe ga vellava?' ani genuine ga adagadam ekkuva connect avuthundhi." },
+        { title: "Consistency & Honesty", body: "Fake promises kante cheppina maata meedha nilabadadam chala value isthundhi." },
+        { title: "Respect & Personal Space", body: "Every minute text/call chesi pressure pettakunda, thana time ki respect ivvu." }
+      ],
+      behavior: [
+        { title: "Good Listener Avvu", body: "Thana maatalu cut cheyakunda, solution immediate ga ivvakunda first calm ga vinu." },
+        { title: "Limit Lo Tease Cheyyi", body: "Comedy ok, kani appearance, friends, or past medha cheap jokes asalu vaddu." },
+        { title: "Zero Interrogation", body: "'Intha late ga enduku reply ichav?' badulu 'Free unnapudu matladadham' ani chill ga adugu." }
+      ],
+      time: [
+        { title: "Zero-Boring Question", body: "Ee week lo ninnu navvinchina biggest comedy moment enti?" },
+        { title: "Low-Budget Hangout", body: "Calm chai spot, evening walk, or street food—over-expensive place kante relax vibe better." },
+        { title: "Comfort Silence", body: "Matladadaniki topic lekunte silent ga undadam kuda awkward kaadhu, safe ga unte." }
+      ]
+    };
 
     const LANG_DATA = {
       te: { name: "తెలుగు (Telugu)", prompt: "ఇప్పుడు మీ మనసు ఎలా ఉంది?", moodHeavy: "బాధగా ఉంది", moodLonely: "ఒంటరిగా ఉంది", moodStressed: "ఒత్తిడిగా ఉంది", moodTalk: "మాట్లాడాలి అంతే", ctaSeeker: "లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →", ctaListener: "లైవ్ తెలుగు Seeker కి తోడుగా జాయిన్ అవ్వండి →", commonRoom: "thodu-telugu-lobby" },
@@ -1004,6 +1047,23 @@
     function applyUrlRoomParam() { const params = new URLSearchParams(location.search); const roomParam = (params.get("room") || "").trim().toLowerCase(); if (roomParam) $("roomCodeInput").value = roomParam; }
     function showToast(msg) { const bar = $("toastBar"); bar.textContent = msg; bar.classList.add("show"); if (toastTimeout) clearTimeout(toastTimeout); toastTimeout = setTimeout(() => bar.classList.remove("show"), 3200); }
     function setStatus(type, text, bannerText) { $("statusDot").className = "dot " + (type === "ok" ? "ok" : type === "err" ? "err" : ""); $("statusText").textContent = text; $("cloudBanner").className = "cloud-banner" + (type === "ok" ? "" : " warn"); if (bannerText) $("bannerMsg").textContent = bannerText; }
+
+    function renderVibeTips(tabKey = "estalu") {
+      const list = $("vibeTipsList");
+      const items = VIBE_TIPS_DATA[tabKey] || VIBE_TIPS_DATA.estalu;
+      list.innerHTML = items.map((item) => `
+        <div class="vibe-tip-card">
+          <strong>${escapeHtml(item.title)}</strong>
+          <div>${escapeHtml(item.body)}</div>
+          <button type="button" class="vibe-copy-btn" data-copy="${escapeHtml(item.body)}">Copy Tip</button>
+        </div>
+      `).join("");
+      list.querySelectorAll(".vibe-copy-btn").forEach((btn) => {
+        btn.onclick = async () => {
+          try { await navigator.clipboard.writeText(btn.dataset.copy); showToast("Tip copied! 📋"); } catch { showToast(btn.dataset.copy); }
+        };
+      });
+    }
 
     function showWelcomeScreen() {
       $("loginGate").classList.remove("active"); $("lobbyView").classList.remove("active"); $("wallView").classList.remove("active"); $("chatView").classList.remove("active");
@@ -1251,6 +1311,9 @@
     $("switchHumanBtn").onclick = () => { state.isAiMode = false; showLobby(); handleConnectClick(); }; $("startCallBtn").onclick = startVoiceCall; $("shareInviteBtn").onclick = () => shareLink(); $("shareRoomBtn").onclick = () => shareLink(state.activeRoom);
     $("installHomeBtn").onclick = handleInstallClick; $("closeInstallBtn").onclick = () => $("installModal").classList.remove("open");
     $("openBreathLobbyBtn").onclick = () => $("breathModal").classList.add("open"); $("openBreathChatBtn").onclick = () => $("breathModal").classList.add("open"); $("startBreathBtn").onclick = startBreathing; $("closeBreathBtn").onclick = () => { stopBreathing(); $("breathModal").classList.remove("open"); };
+    $("openVibeTipsBtn").onclick = () => { renderVibeTips("estalu"); document.querySelectorAll(".vibe-tab").forEach((t, i) => t.classList.toggle("active", i === 0)); $("vibeTipsModal").classList.add("open"); };
+    $("closeVibeTipsBtn").onclick = () => $("vibeTipsModal").classList.remove("open");
+    document.querySelectorAll(".vibe-tab").forEach((tab) => tab.onclick = () => { document.querySelectorAll(".vibe-tab").forEach((t) => t.classList.remove("active")); tab.classList.add("active"); renderVibeTips(tab.dataset.vibe); });
     $("openWallBtn").onclick = openCareWall; $("closeWallBtn").onclick = () => { if (state.unsubWall) state.unsubWall(); showLobby(); };
     $("wallForm").onsubmit = async (e) => {
       e.preventDefault(); const text = $("wallInput").value.trim(); if (!text || !db || !state.user) return;

@@ -1107,6 +1107,8 @@
     let latestRoomDocs = [];
     let safetyStrikeCount = 0;
     let suggestedCalmDraft = "";
+    let lastAiReplyText = "";
+    let recentUserMsgs = [];
 
     const $ = (id) => document.getElementById(id);
 
@@ -1376,16 +1378,80 @@
       return `Hi ${name}! 💚 I'm your AI Thodu while we wait. If a peer comes online, tap 🔔 Peer! anytime to switch. Share what's on your mind.`;
     }
     function generateAiReply(userText) {
-      const txt = userText.toLowerCase(); state.aiTurnCount++; const name = state.nickname || "Friend";
-      if (state.mood === "Relationship" || txt.includes("miss") || txt.includes("love") || txt.includes("ignore") || txt.includes("seen")) {
-        return `Relationship misunderstanding lo silence chala hurt chesthundhi ${name}. Send chese mundu Draft Check use chesi calm ga matladadam, leda 2-min voice call try cheyadam better. 💚`;
+      const raw = (userText || "").trim();
+      const txt = raw.toLowerCase();
+      state.aiTurnCount++;
+      const name = state.nickname || "Friend";
+      recentUserMsgs.push(txt);
+      if (recentUserMsgs.length > 4) recentUserMsgs.shift();
+
+      const prevCombined = recentUserMsgs.slice(0, -1).join(" ");
+      let pool = [];
+
+      if (/\b(no response|response ledhu|reply ledhu|seen|ignore|block|silent|matladatledhu)\b/.test(txt)) {
+        pool = state.lang === "hi"
+          ? [
+              `Jab samne se koi response na aaye to bar-bar message bhejne se apni self-respect hurt hoti hai ${name}. Kya aapne unhe last kab text kiya tha?`,
+              `Silence bhi kabhi-kabhi ek jawab hota hai ${name}. Aapki side se koshish ho gayi—ab thoda space dekar apna mann shaant karna behtar hai.`
+            ]
+          : state.lang === "en"
+          ? [
+              `Repeated silence hurts, ${name}—especially when you're trying to be honest. Pausing messages now protects your self-respect. Have you tried giving it a few days of space?`,
+              `When there's no reply after trying, closure sometimes has to come from you, ${name}. What hurts more right now—the silence or the unfinished words?`
+            ]
+          : [
+              `Chala try chesaka kuda response raledhu ante malli malli pampoddu ${name}—self-respect important. Evaru last ga matladaru?`,
+              `Silence kuda oka answer eh ${name}. Nuvvu honest ga try chesav—ippudu konchem space ivvadam better. Aina aa misunderstanding em topic meedha vachindhi?`
+            ];
+      } else if (/\b(break|breakup|vidipoyam|over|end|move on|marchipoleka)\b/.test(txt)) {
+        pool = state.lang === "hi"
+          ? [
+              `Break ke baad yaadein sabse zyada satati hain ${name}. Aaj ka din sirf khud ko sambhalne par rakhein—ek saath sab fix karne ki koshish mat karein.`,
+              `Agar baat yahin ruk gayi hai to khud ko blame mat kijiye ${name}. Abhi aapko closure chahiye ya thodi shanti?`
+            ]
+          : [
+              `Breakup or distance after a misunderstanding leaves heavy questions, ${name}. You don't have to solve everything tonight—what part of it still loops in your head?`,
+              `Even if the bond ended, your effort wasn't fake, ${name}. Focus on one small thing for yourself today.`
+            ];
+      } else if (/\b(sorry|mistake|tappu|fault|ego|hurt)\b/.test(txt)) {
+        pool = state.lang === "hi"
+          ? [
+              `Apni galti maan lena badi baat hai ${name}, par agar samne wala ready nahi ho to force mat karein.`,
+              `Ego chhodkar sochna mature hai ${name}. Ek short, pressure-free sorry ke baad wait karna hi best.`
+            ]
+          : [
+              `Owning a mistake takes real maturity, ${name}. If they aren't ready to hear it yet, don't chase—let the calm settle first.`,
+              `Intentions and impact can both be real, ${name}. What was the actual misunderstanding about?`
+            ];
+      } else if (/\b(miss|gurthu|lonely|ontari|alone|sad|badha)\b/.test(txt) || state.mood === "Relationship") {
+        const asksNoResp = /\b(response|reply|seen|ignore|break)\b/.test(prevCombined);
+        pool = asksNoResp
+          ? [
+              `Response rakapoyina aa memory ventane velladhu ${name}. Ippudu mee mind ni divert chese oka chinna pani em undhi?`,
+              `Nuvvu care chesina vallu dooram ayinappudu roju chala drag avthundhi ${name}. Konchem breath teesukoni 4-4-4 try chesthara?`
+            ]
+          : [
+              `Missing someone after a fight feels extra heavy ${name}. Mee side nundi em cheppali anipistundho okka line lo cheppandi.`,
+              `Aa misunderstanding lo mee main fear enti ${name}—vallu tappu artham cheskunnara leda malli kalavara?`
+            ];
+      } else if (/\b(job|work|money|salary|stress|pressure)\b/.test(txt)) {
+        pool = [
+          `Work or money pressure unnapudu personal fights kuda double heavy ga anipisthayi ${name}. Ippudu priority edi?`,
+          `Okka roju lo anni fix avvavu ${name}. Evaraina support chese vallu unnara mee daggaralo?`
+        ];
+      } else {
+        pool = [
+          `"${raw.slice(0, 45)}" — idi vintunte naaku artham ayindi ${name}. Inkonchem detail ga cheppagalava?`,
+          `Nenu vintunnanu ${name}. Ee situation lo meeku ippudu em kavali—clarity, comfort, leda just venting?`
+        ];
       }
-      if (state.lang === "te") {
-        if (txt.includes("job") || txt.includes("work") || txt.includes("money") || txt.includes("salary")) return `Work & financial pressure chala tiring ga untundhi ${name}. Step-by-step bayatapadavachu—ippudu ekkuva em ibbandi peduthundhi?`;
-        const te = [`Nenu ardham chesukogalanu ${name}. Inkonchem cheppandi, mee manasu telikapaduthundhi. 💚`, `Meeru ontari kadhu ${name}—Thodu eppudu mee pakkane untundhi.`, `Chala dhairyam ga share chesaru ${name}. Inkemaina cheppali anipisthe free ga rayandi.`];
-        return te[state.aiTurnCount % te.length];
+
+      let candidate = pool[state.aiTurnCount % pool.length];
+      if (candidate === lastAiReplyText && pool.length > 1) {
+        candidate = pool[(state.aiTurnCount + 1) % pool.length];
       }
-      return `I hear you, ${name}, and what you're feeling is completely valid. Tell me a little more—I'm here listening. 💚`;
+      lastAiReplyText = candidate;
+      return candidate;
     }
     function appendLocalBubble(sender, roleLabel, text, isMe, isAi = false) {
       const area = $("messagesArea"), empty = area.querySelector(".empty-chat"); if (empty) empty.remove();
@@ -1397,6 +1463,7 @@
 
     async function enterAiCompanionRoom() {
       await cancelAutoMatch(false); stopRoomMemberSync(); state.isAiMode = true; state.activeRoom = "ai-thodu-companion"; state.aiTurnCount = 0;
+      lastAiReplyText = ""; recentUserMsgs = [];
       $("lobbyView").classList.remove("active"); $("chatView").classList.add("active"); pushChatBackGuard();
       $("activeRoomTitle").textContent = `AI Thodu • ${state.mood}`; $("activeRoleSub").textContent = `${state.role}: ${state.nickname}`;
       $("startCallBtn").style.display = "none"; $("voiceReminderBar").style.display = "none"; $("shareRoomBtn").style.display = "none"; $("switchHumanBtn").style.display = "inline-block";

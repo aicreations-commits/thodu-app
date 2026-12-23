@@ -349,10 +349,18 @@
     .backup-btn.calm { background: #eef7f5; border-color: #b7dbd1; color: #145344; }
     .backup-btn.wall { background: #f8f5ff; border-color: #d6c8f5; color: #4c2d8a; }
     .backup-btn.burn {
+      width: 100%;
       background: linear-gradient(135deg, #ff6a00, #ff2e63);
-      border: none;
+      border: 1.5px solid #ffd09b;
       color: #ffffff;
-      box-shadow: 0 6px 16px rgba(255, 70, 50, 0.25);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      animation: burnBlinkPulse 1.55s ease-in-out infinite;
+    }
+    @keyframes burnBlinkPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 106, 0, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 7px rgba(255, 46, 99, 0); transform: scale(1.015); }
     }
     .backup-btn.vibe {
       background: #fff1f5;
@@ -834,6 +842,9 @@
           </div>
         </div>
 
+        <!-- Blinking Burn the Thought CTA above Relationship Tip -->
+        <button type="button" class="backup-btn burn" id="openBurnBtn">🔥 Burn the Thought (Zero-Save Relief)</button>
+
         <!-- Feature 4: Blinking & Rotating Relationship Tips Card (Tap for All Tips Modal) -->
         <div class="rel-tip-card" id="lobbyRelTipCard" role="button" tabindex="0" aria-label="Open Relationship and Misunderstanding Tips">
           <span class="rel-tip-dot"></span>
@@ -877,13 +888,12 @@
 
         <button class="connect-cta" id="startChatBtn">లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →</button>
 
-        <!-- 24/7 Backup + Calm + Care Wall + Burn Thought + Girls Vibe Tips + Share + Install to Home Screen -->
+        <!-- 24/7 Backup + Calm + Care Wall + Girls Vibe Tips + Share + Install to Home Screen -->
         <div class="backup-row" id="backupRow">
           <button class="backup-btn ai" id="directAiBtn">💚 24/7 AI Thodu</button>
           <button class="backup-btn" id="directLoungeBtn">🌐 Open Lounge</button>
           <button class="backup-btn calm" id="openBreathLobbyBtn">🫁 Calm Down (4-4-4)</button>
           <button class="backup-btn wall" id="openWallBtn">🧱 Care Wall</button>
-          <button class="backup-btn burn" style="grid-column: span 2;" id="openBurnBtn">🔥 Burn the Thought (Zero-Save Relief)</button>
           <button class="backup-btn vibe" style="grid-column: span 2;" id="openVibeTipsBtn">💝 Girls Vibe & Tips (Estalu, Behavior & Time Spend)</button>
           <button class="backup-btn share" style="grid-column: span 2;" id="shareInviteBtn">🔗 Share Thodu / Room Link</button>
           <button class="install-home-btn" id="installHomeBtn">📲 Click to Install & Add to Home Screen</button>

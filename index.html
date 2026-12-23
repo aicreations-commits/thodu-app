@@ -348,6 +348,12 @@
     .backup-btn.ai { background: #fdf3ee; border-color: #eab99f; color: #9a4419; }
     .backup-btn.calm { background: #eef7f5; border-color: #b7dbd1; color: #145344; }
     .backup-btn.wall { background: #f8f5ff; border-color: #d6c8f5; color: #4c2d8a; }
+    .backup-btn.burn {
+      background: linear-gradient(135deg, #ff6a00, #ff2e63);
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(255, 70, 50, 0.25);
+    }
     .backup-btn.vibe {
       background: #fff1f5;
       border-color: #f472b6;
@@ -542,6 +548,92 @@
     .helpline-item.urgent span { color: var(--danger); }
     .dial-pill { background: var(--primary); color: #fff; text-decoration: none; padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; flex-shrink: 0; }
     .helpline-item.urgent .dial-pill { background: var(--danger); }
+
+    /* Burn the Thought Modal */
+    .burn-modal-card {
+      background: radial-gradient(circle at 50% 0%, #221329 0%, #090910 75%);
+      color: #f5f5f8;
+      border: 1px solid rgba(255, 155, 75, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .burn-badge {
+      display: inline-block;
+      align-self: center;
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+      color: #ffd09b;
+      background: rgba(255, 130, 40, 0.16);
+      border: 1px solid rgba(255, 130, 40, 0.32);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .burn-card-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 155, 75, 0.28);
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: left;
+    }
+    .burn-textarea {
+      width: 100%;
+      height: 128px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 13.5px;
+      line-height: 1.5;
+      resize: none;
+    }
+    .burn-textarea::placeholder { color: #8c8ca3; }
+    .burn-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #a6a6bd;
+      margin-top: 6px;
+    }
+    .burn-cta {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff6a00, #ff2e63);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 70, 50, 0.35);
+    }
+    .burn-cta:disabled { opacity: 0.55; cursor: not-allowed; }
+    .burning-anim {
+      animation: burnCardAnim 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+    @keyframes burnCardAnim {
+      0% { filter: brightness(1); transform: translateY(0) scale(1); opacity: 1; }
+      32% { filter: brightness(1.75) sepia(0.7); transform: translateY(-5px) scale(1.02); box-shadow: 0 0 36px #ff5500, 0 0 75px #ffaa00; }
+      70% { filter: brightness(2) blur(4px); transform: translateY(-34px) scale(0.95); opacity: 0.5; }
+      100% { filter: brightness(0.35) blur(14px); transform: translateY(-75px) scale(0.84); opacity: 0; }
+    }
+    .burn-ember {
+      position: fixed;
+      bottom: 28%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff6b8 0%, #ff7b00 65%, transparent 100%);
+      pointer-events: none;
+      z-index: 95;
+      animation: riseBurnEmber var(--dur, 1.7s) ease-out forwards;
+    }
+    @keyframes riseBurnEmber {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx, 0px), var(--dy, -240px)) scale(0.15); opacity: 0; }
+    }
+    .burn-relief-box { display: none; flex-direction: column; gap: 10px; padding: 10px 0; }
+    .burn-relief-box.show { display: flex; }
 
     /* Girls Vibe & Tips Modal */
     .vibe-tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
@@ -785,12 +877,13 @@
 
         <button class="connect-cta" id="startChatBtn">లైవ్ తెలుగు Listener తో కనెక్ట్ అవ్వండి →</button>
 
-        <!-- 24/7 Backup + Calm + Care Wall + Girls Vibe Tips + Share + Install to Home Screen -->
+        <!-- 24/7 Backup + Calm + Care Wall + Burn Thought + Girls Vibe Tips + Share + Install to Home Screen -->
         <div class="backup-row" id="backupRow">
           <button class="backup-btn ai" id="directAiBtn">💚 24/7 AI Thodu</button>
           <button class="backup-btn" id="directLoungeBtn">🌐 Open Lounge</button>
           <button class="backup-btn calm" id="openBreathLobbyBtn">🫁 Calm Down (4-4-4)</button>
           <button class="backup-btn wall" id="openWallBtn">🧱 Care Wall</button>
+          <button class="backup-btn burn" style="grid-column: span 2;" id="openBurnBtn">🔥 Burn the Thought (Zero-Save Relief)</button>
           <button class="backup-btn vibe" style="grid-column: span 2;" id="openVibeTipsBtn">💝 Girls Vibe & Tips (Estalu, Behavior & Time Spend)</button>
           <button class="backup-btn share" style="grid-column: span 2;" id="shareInviteBtn">🔗 Share Thodu / Room Link</button>
           <button class="install-home-btn" id="installHomeBtn">📲 Click to Install & Add to Home Screen</button>
@@ -897,6 +990,48 @@
         </div>
       </div>
       <div class="footer-copy">© 2026 Thodu (తోడు). All rights reserved.</div>
+    </div>
+  </div>
+
+  <!-- Burn the Thought Modal -->
+  <div class="modal-backdrop" id="burnModal">
+    <div class="modal-card burn-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <span class="burn-badge" id="burnBadge">Zero Save • 100% Private</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn" style="padding:4px 8px; font-size:10.5px;" id="burnSoundBtn">🔊 ON</button>
+          <button type="button" class="btn" style="padding:4px 8px; font-size:10.5px;" id="burnLangBtn">TE/EN</button>
+        </div>
+      </div>
+      <h3 style="color:#ff9e44; margin-top:2px;">🔥 Burn the Thought</h3>
+      <p style="font-size:12px; color:#c8c8dc; line-height:1.45;" id="burnSub">
+        Nee manasulo unna badha, stress, leda kopam ikkada rayi. Idi save avvadu—burn chesi vadiley.
+      </p>
+
+      <div id="burnInputView" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="burn-card-box" id="burnCardBox">
+          <textarea class="burn-textarea" id="burnTextarea" maxlength="600" placeholder="Ikkada rayi mawa... evariki cheppukolekapothunna badha..."></textarea>
+          <div class="burn-meta-row">
+            <span id="burnPrivacyNote">Server lo kuda save avvadu</span>
+            <span id="burnCharCount">0 / 600</span>
+          </div>
+        </div>
+        <button type="button" class="burn-cta" id="burnNowBtn">🔥 Burn &amp; Let Go</button>
+      </div>
+
+      <div class="burn-relief-box" id="burnReliefView">
+        <h4 style="color:#7ef9c3; font-size:15px;" id="burnReliefTitle">Ippudu konchem light ga undha? 🌿</h4>
+        <p style="font-size:12.5px; color:#d2d2e3; line-height:1.45;" id="burnReliefDesc">
+          Aa thought ikkaditho vellipoyindi. Matladali anipisthe Thodu always ikkade undi.
+        </p>
+        <div class="btn-row" style="justify-content:center;">
+          <button type="button" class="btn primary" id="burnAgainBtn">Inkokati rayi</button>
+          <button type="button" class="btn" id="closeBurnBtn">Close</button>
+        </div>
+      </div>
+
+      <div style="font-size:11px; color:#9b9bb3;" id="burnCounterText">Ee phone lo burn chesinavi: 0</div>
+      <button type="button" class="btn" id="burnDismissBtn" style="margin-top:2px;">← Back to Thodu</button>
     </div>
   </div>
 
@@ -1113,7 +1248,108 @@
     let aiCurrentTopic = "general";
     let aiReplyHistory = [];
 
+    /* Burn the Thought State */
+    let burnSoundOn = true;
+    let burnTelugu = true;
+    const BURN_STORAGE_KEY = "thodu_burn_count_v1";
+
     const $ = (id) => document.getElementById(id);
+
+    /* ================= BURN THE THOUGHT HELPERS ================= */
+    function updateBurnCounter() {
+      const count = Number(localStorage.getItem(BURN_STORAGE_KEY) || 0);
+      $("burnCounterText").textContent = burnTelugu
+        ? `Ee phone lo burn chesinavi: ${count}`
+        : `Burned on this device: ${count}`;
+    }
+
+    function applyBurnLang() {
+      $("burnBadge").textContent = burnTelugu ? "Save Avvadu • 100% Private" : "Zero Save • 100% Private";
+      $("burnSub").textContent = burnTelugu
+        ? "Nee manasulo unna badha, stress, leda kopam ikkada rayi. Idi save avvadu—burn chesi vadiley."
+        : "Write the stress, anger, or heavy thought here. Nothing is stored—let it burn away.";
+      $("burnTextarea").placeholder = burnTelugu
+        ? "Ikkada rayi mawa... evariki cheppukolekapothunna badha..."
+        : "Type what you want to let go of...";
+      $("burnPrivacyNote").textContent = burnTelugu ? "Server lo kuda save avvadu" : "Never stored on any server";
+      $("burnNowBtn").textContent = "🔥 Burn & Let Go";
+      $("burnReliefTitle").textContent = burnTelugu ? "Ippudu konchem light ga undha? 🌿" : "Does it feel a little lighter? 🌿";
+      $("burnReliefDesc").textContent = burnTelugu
+        ? "Aa thought ikkaditho vellipoyindi. Matladali anipisthe Thodu always ikkade undi."
+        : "That thought is gone. Whenever you need to talk, Thodu is right here.";
+      $("burnAgainBtn").textContent = burnTelugu ? "Inkokati rayi" : "Burn another";
+      updateBurnCounter();
+    }
+
+    function playBurnCrackle() {
+      if (!burnSoundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const duration = 1.6;
+        const bufferSize = ctx.sampleRate * duration;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const env = Math.sin((i / bufferSize) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * env * (Math.random() > 0.96 ? 0.55 : 0.08);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1400;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.25;
+        noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        noise.start();
+        setTimeout(() => ctx.close(), 1800);
+      } catch {}
+    }
+
+    function resetBurnModal() {
+      $("burnTextarea").value = "";
+      $("burnCharCount").textContent = "0 / 600";
+      $("burnCardBox").classList.remove("burning-anim");
+      $("burnNowBtn").disabled = false;
+      $("burnReliefView").classList.remove("show");
+      $("burnInputView").style.display = "flex";
+    }
+
+    function triggerBurnThought() {
+      const val = $("burnTextarea").value.trim();
+      if (!val) {
+        showToast(burnTelugu ? "Mundu edaina okka line rayi mawa!" : "Write something first.");
+        return;
+      }
+      $("burnNowBtn").disabled = true;
+      $("burnCardBox").classList.add("burning-anim");
+      playBurnCrackle();
+
+      for (let i = 0; i < 32; i++) {
+        const ember = document.createElement("div");
+        ember.className = "burn-ember";
+        const size = 5 + Math.random() * 9;
+        ember.style.width = `${size}px`;
+        ember.style.height = `${size}px`;
+        ember.style.left = `${20 + Math.random() * 60}vw`;
+        ember.style.setProperty("--dx", `${(Math.random() * 150 - 75).toFixed(0)}px`);
+        ember.style.setProperty("--dy", `${(-170 - Math.random() * 170).toFixed(0)}px`);
+        ember.style.setProperty("--dur", `${(1.2 + Math.random() * 1.0).toFixed(2)}s`);
+        ember.style.animationDelay = `${(Math.random() * 0.5).toFixed(2)}s`;
+        document.body.appendChild(ember);
+        setTimeout(() => ember.remove(), 2400);
+      }
+
+      const nextCount = Number(localStorage.getItem(BURN_STORAGE_KEY) || 0) + 1;
+      localStorage.setItem(BURN_STORAGE_KEY, String(nextCount));
+      updateBurnCounter();
+
+      setTimeout(() => {
+        $("burnInputView").style.display = "none";
+        $("burnReliefView").classList.add("show");
+      }, 1750);
+    }
 
     /* ================= AUTO-BLOCK PHONE / NUMBERS / SPLIT DIGITS / INSTA / LINKS / CASTE & ABUSE ================= */
     const BLOCKED_CASTE_ABUSE_PATTERN = /\b(mala|madiga|bapan|bapana|reddy\s*ga|kamma\s*ga|kapu\s*ga|komati|chamar|bhangi|dalit\s*slur|lower\s*caste|upper\s*caste|caste|kulam|kula|matam|matham|lanja|lajja|dengu|dengey|dengei|modda|puku|puka|boshdike|bhosdike|madarchod|behenchod|mc|bc|fuck|bitch|bastard|asshole)\b/i;
@@ -1735,6 +1971,16 @@
     document.querySelectorAll(".vibe-tab").forEach((tab) => tab.onclick = () => { document.querySelectorAll(".vibe-tab").forEach((t) => t.classList.remove("active")); tab.classList.add("active"); renderVibeTips(tab.dataset.vibe); });
     $("openWallBtn").onclick = openCareWall; $("closeWallBtn").onclick = () => { if (state.unsubWall) state.unsubWall(); showLobby(); };
 
+    /* Burn the Thought Listeners */
+    $("openBurnBtn").onclick = () => { resetBurnModal(); applyBurnLang(); $("burnModal").classList.add("open"); };
+    $("burnTextarea").addEventListener("input", () => { $("burnCharCount").textContent = `${$("burnTextarea").value.length} / 600`; });
+    $("burnSoundBtn").onclick = () => { burnSoundOn = !burnSoundOn; $("burnSoundBtn").textContent = burnSoundOn ? "🔊 ON" : "🔇 OFF"; };
+    $("burnLangBtn").onclick = () => { burnTelugu = !burnTelugu; applyBurnLang(); };
+    $("burnNowBtn").onclick = triggerBurnThought;
+    $("burnAgainBtn").onclick = resetBurnModal;
+    $("closeBurnBtn").onclick = () => $("burnModal").classList.remove("open");
+    $("burnDismissBtn").onclick = () => $("burnModal").classList.remove("open");
+
     /* Feature 2 Draft Helper Listeners */
     $("draftToggleBtn").onclick = () => {
       const open = $("draftHelperBody").classList.toggle("open");
@@ -1815,7 +2061,7 @@
       $("accountDrawer").classList.remove("open"); showWelcomeScreen(); showToast("Logged out!");
     };
 
-    setupInlinePwa(); applyUrlRoomParam(); updateUI(); initFirebase(FIREBASE_CONFIG);
+    setupInlinePwa(); applyUrlRoomParam(); applyBurnLang(); updateUI(); initFirebase(FIREBASE_CONFIG);
   </script>
 </body>
 </html>
